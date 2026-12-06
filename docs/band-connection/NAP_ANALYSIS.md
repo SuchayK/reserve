@@ -110,3 +110,29 @@ imu noise approx std ax/ay/az=None/None/None (last-sample pool n=0)
 partial gap med=None (device_ts units)
 last_pull={'k': 'pull', 'n': 3, 'ms': 515, 'imu': 36, 'lag': 2, 'catchup': 0, 'streamed': True}
 ```
+
+### Tick 2026-12-06 14:21 UTC
+```
+2026-12-06T14:21:49.562475+00:00
+snap=nap_20261206T142149Z.jsonl size_bytes=900000
+pulls=223 imu0=10 bad=0 catchup=0 streamed=233 partial_imu=333/9320 hr=237 bbi=187
+lag med=2 mean=2.09 pull_ms med=497
+hr bpm med=56 conf med=99 last={'k': 'hr', 'ts': 1796566907, 'bpm': 56, 'conf': 99}
+bbi n=187 last={'k': 'bbi', 'ts': 1796566906.33, 'ms': 1016}
+imu sample_shape=[1796566672.6580315, 0.095648, -0.277184, -0.970144]
+imu std ax/ay/az=66.9618/0.1203/0.0754 |mag| std=66.9618 n=9320
+last_pull={'k': 'pull', 'n': 3, 'ms': 471, 'imu': 36, 'lag': 1.8, 'catchup': 0, 'streamed': True}
+```
+
+### Tick 2026-12-06 14:22 UTC — IMU noise (corrected axes)
+IMU mid-pull rows are `[ts, ax, ay, az]` (not `[ax,ay,az]`). Prior tick misread timestamp as ax.
+```
+2026-12-06T14:22:04.393625+00:00
+snap=nap_20261206T142149Z.jsonl size_bytes=900000 session_size=3242138 reserve_pid=19434
+pulls=223 imu0=10 bad=0 catchup=0 streamed=233 partial_imu=333/9320 hr=237 bbi=187
+lag med=2 mean=2.087 pull_ms med=497
+hr last={'k': 'hr', 'ts': 1796566907, 'bpm': 56, 'conf': 99}
+bbi last={'k': 'bbi', 'ts': 1796566906.33, 'ms': 1016}
+imu sample=[ts,ax,ay,az]; resting std ax/ay/az=0.1203/0.0754/0.1197; |mag| med=1.0103268963578076 std=0.1424; approx_hz=49.84
+```
+Resting-band noise (g): ax/ay/az std above; |mag| near 1g expected while still.

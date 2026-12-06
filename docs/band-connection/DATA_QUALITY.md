@@ -54,3 +54,9 @@ Capture near lights-out (session `session_075900` / first snapshot):
 ## Nap experiment: POLL_MS 1000 → 500
 
 See `NAP_ANALYSIS.md`. Goal: cut IMU lag toward ~1–1.5 s. New helpers in `app/band_signal.js` for HR median-hold and wave downsample. Treat SNR `-1` as unknown, not “good”.
+
+
+## IMU row layout (Reserve session JSONL)
+
+Mid-pull / raw IMU samples are arrays: `[device_ts_seconds, ax_g, ay_g, az_g]`.
+Approx rate while streaming: ~50 Hz. Resting |mag| ≈ 1g; use axis std for noise floor.
