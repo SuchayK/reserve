@@ -41,3 +41,11 @@ Updated as overnight soak produces evidence. Early findings below; see `snapshot
 2. SNR / HR conf distribution while asleep vs brief wake movement.
 3. Bad-pull / CRC frequency overnight.
 4. Whether wave/BBI remain continuous all night.
+
+## Overnight baseline (start of soak)
+
+Capture near lights-out (session `session_075900` / first snapshot):
+
+- Pulls healthy, **0** bad; lag med **~1.8–2.0 s**
+- HR ~71 bpm, confidence **~57** (not sleep-stable yet — expect rise in conf after stillness)
+- SNR samples present; continue using qualitative lock, not raw thresholds alone
