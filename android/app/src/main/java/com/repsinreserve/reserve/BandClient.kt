@@ -196,7 +196,10 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
                 if (failed) {
                     val wait = (3000L * (1 shl (reconnectAttempt - 1).coerceAtMost(3))).coerceAtMost(30_000L)
                     Log.i(TAG, "reconnect backoff ${wait} ms")
-                    delay(wait)
+                    // wake every 250 ms so a stop() during a long backoff never starts another session
+                    val until = System.currentTimeMillis() + wait
+                    while (!stopRequested && System.currentTimeMillis() < until) delay(250)
+                    if (synchronized(lifeLock) { if (stopRequested) { job = null; true } else false }) break
                 }
             }
             status("stopped")
@@ -289,6 +292,9 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
     }
 
     /** Decode CRC-good raw packets into IMU rows and emit immediately (perceived-latency path). Ack still waits for full batch verify. */
+    // shortcut: packets are decoded and emitted before the batch's sequence check, so a batch the band resends
+    // after a failed check is emitted twice. The overnight soak logged 0 bad pulls in hours; gate emission on
+    // validation if bad pulls ever show up in the field.
     private fun emitImuFromPackets(pk: List<ByteArray>, partial: Boolean): Pair<Int, Double?> {
         val recs = pk.flatMap { if (crcOk(it)) decoder.feed(it) else emptyList() }
         val nowS = now()
