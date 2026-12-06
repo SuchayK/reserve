@@ -1,0 +1,24 @@
+/* Reserve's look, shared by the landing page and the dashboard (and the Android WebView).
+   Idea: a lifter's training log in ink and bone; the band's live signal is the only thing that glows.
+   Fonts are OFL (licences beside each file). */
+@font-face { font-family: 'Gloock'; src: url('assets/fonts/gloock/gloock-400.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url('assets/fonts/space-grotesk/space-grotesk-400-500-600.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Space Mono'; src: url('assets/fonts/space-mono/space-mono-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+:root {
+  --f-display: 'Gloock', Georgia, 'Times New Roman', serif;          /* headlines and the big numbers' captions */
+  --f-ui: 'Space Grotesk', system-ui, -apple-system, sans-serif;      /* interface and running text */
+  --f-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* labels, units, small numbers */
+  --ink: #0f1213;        /* page */
+  --ink-2: #161a1c;      /* cards */
+  --ink-3: #1d2225;      /* raised controls */
+  --rule: rgba(236, 230, 218, .11);
+  --rule-2: rgba(236, 230, 218, .2);
+  --bone: #ece6da;       /* text */
+  --bone-2: #b9b3a8;     /* secondary text */
+  --bone-3: #8a857c;     /* captions, fine print */
+  --sage: #9cc0ae;       /* live, good, the one glow */
+  --sage-dim: rgba(156, 192, 174, .16);
+  --amber: #d8b26a;      /* watch */
+  --clay: #cf7d64;       /* stop, near failure */
+  --radius: 14px;
+}

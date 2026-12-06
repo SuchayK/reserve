@@ -211,7 +211,8 @@ Rules:
     const flag = new URLSearchParams(loc.search || '').get('coach');
     if (flag === 'off') return null;
     if (flag === 'on') return REMOTE;
-    if (isNative || (loc.protocol !== 'http:' && loc.protocol !== 'https:')) return null;
+    if (isNative) return REMOTE;   // the Android app loads file://, so it calls the deployed function (needs INTERNET)
+    if (loc.protocol !== 'http:' && loc.protocol !== 'https:') return null;
     if (/(^|\.)vercel\.app$/.test(loc.hostname) || loc.hostname.includes('reserve-waveform')) return '/api/coach';
     return loc.hostname === 'localhost' || loc.hostname === '127.0.0.1' ? REMOTE : null;
   };

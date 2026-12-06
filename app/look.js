@@ -4,7 +4,7 @@
 // Loaded after the page's inline script, inside an IIFE, so no name here can clash with it.
 (function () {
   const el = id => document.getElementById(id);
-  const REPLAY = !!window.RESERVE_REPLAY;
+  let REPLAY = !!window.RESERVE_REPLAY;   // also turned on when the Android app's Demo mode starts a replay (status 'replay')
 
   /* ---------- gauge: R1's tick ring, filled by rep slowdown (0 to 50%) ---------- */
   const N = 61, CX = 150, CY = 138, RI = 100, RO = 118, A0 = -210, SPAN = 240;
@@ -75,7 +75,6 @@
     if (!ap.hidden) { ap.textContent = `Set the buzz to ${t} left`; ap.onclick = () => { const b = document.querySelector(`#target button[data-v="${t}"]`); if (b) b.click(); ap.hidden = true; }; }
     if (question === 'set') {
       lastAdvice = nx.action ? { action: nx.action, target: t ?? null } : null;
-      if (VOICE.on && VOICE.unlocked) speak(out.headline);
     }
     if (question === 'workout') {
       const box = document.querySelector('#summary .coachtake') || document.querySelector('#summary .sumcard').insertBefore(document.createElement('div'), el('sumtiles'));
@@ -94,7 +93,10 @@
     const key = JSON.stringify(payload);
     if (cache.has(key)) return show(cache.get(key), question);
     busy = true; el('coach').classList.add('thinking'); el('coachchips').querySelectorAll('button').forEach(b => { b.disabled = true; });
-    let res = await Agent.ask(payload, { url });
+    // Only the opt-in sends anything off the device. The web replay holds nothing but the recorded set, so it may call the
+    // model; the Android Demo mode may still hold live sets from earlier in the session, so without the opt-in it stays offline.
+    const remoteOK = localStorage.getItem('reserve.coach') === 'on' || !!window.RESERVE_REPLAY;
+    let res = await Agent.ask(payload, { url: remoteOK ? url : null });
     if (res.source !== 'live' && REPLAY) res = (await recordedFor(payload)) || res;
     busy = false; el('coach').classList.remove('thinking'); el('coachchips').querySelectorAll('button').forEach(b => { b.disabled = false; });
     if (res.source !== 'offline') cache.set(key, res);   // an offline answer (rate limit, timeout) may go live on a retry
@@ -116,23 +118,47 @@
   if (!isOn()) el('coachoptin').hidden = false;
   el('finish').addEventListener('click', () => { if (history.length) setTimeout(() => ask('workout'), 50); });
 
+  /* ---------- spoken cues in a recorded human voice (Qwen3-TTS, speaker Ryan), not the system voice ----------
+     Every cue the page says is a short fixed sentence, so each one is pre-recorded in assets/voice/. A sentence with
+     no recording stays silent rather than falling back to the robotic system voice. */
+  let voiceMap = null, voiceQ = [], voiceEl = null;
+  { const vs = document.createElement('script'); vs.src = 'assets/voice/manifest.js'; vs.onload = () => { voiceMap = window.RESERVE_VOICE_MAP || null; }; document.head.appendChild(vs); }   // a script, not fetch: works from file:// in the Android WebView
+  const voiceKey = sentence => sentence.toLowerCase().replace(/[.!?]+$/, '').trim();
+  function playNext() {
+    if (voiceEl || !voiceQ.length) return;
+    voiceEl = new Audio(voiceQ.shift());
+    voiceEl.onended = voiceEl.onerror = () => { voiceEl = null; playNext(); };
+    voiceEl.play().catch(() => { voiceEl = null; playNext(); });
+  }
+  function humanSpeak(text) {
+    if (!voiceMap) return;
+    const files = String(text).split(/(?<=[.!?])\s+/).map(s => voiceMap[voiceKey(s)]);
+    if (!files.length || files.some(f => !f)) { console.warn('no recorded voice for:', text); return; }
+    if (voiceEl) { voiceEl.pause(); voiceEl = null; }   // a new cue replaces one still playing, like speechSynthesis.cancel()
+    voiceQ = files.map(f => `assets/voice/${f}`); playNext();
+  }
+  if (typeof cues !== 'undefined' && cues) cues.out = humanSpeak;
+  if (typeof window.speak === 'function') window.speak = humanSpeak;
+
   /* ---------- message bus for the add-on cards (#24-#26): the page's onMessage calls the global handle(), so wrap it once ---------- */
   if (typeof window.handle === 'function') {
     const pageHandle = window.handle;
     window.handle = m => { pageHandle(m); window.dispatchEvent(new CustomEvent('reserve:msg', { detail: m })); };
   }
-  for (const name of ['setcard', 'fingerprint', 'signaldeck']) {
+  for (const name of ['setcard', 'fingerprint', 'signaldeck', 'bholdmode', 'exhale', 'debrief', 'spotter', 'workoutlog']) {
     const s = document.createElement('script'); s.src = `${name}.js`; s.defer = true; s.onerror = () => {}; document.body.appendChild(s);
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${name}.css`; document.head.appendChild(l);
   }
 
-  /* ---------- judge tour (#21): replay only, six steps, one sentence each ---------- */
+  /* ---------- judge tour (#21): replay only, eight steps, one sentence each ---------- */
   const STEPS = [
-    ['.m-gauge', 'Reps in reserve', 'Each rep is timed against your first ones. About 10% slower means 3 left, 40% slower means you are at failure.'],
-    ['#target', 'The buzz', 'Pick how many reps you want left. The band vibrates your wrist at that point, so you stop without looking.'],
-    ['.m-speed', 'Rep speed', 'One bar per rep. Green is still fast, amber is slowing, red is near failure. The dashed line is your first reps.'],
-    ['.m-hr', 'Heart rate and trust', 'Live from the band\'s optical sensor. The bars under it say how much to trust the reading while your wrist moves.'],
-    ['.m-rest', 'Recovery', 'Between sets it times your rest and buzzes when your heart rate has come back down, so you know when to go again.'],
+    ['.m-gauge', 'Reps in reserve', 'Each rep is timed against your first three. Under 10% slower means 4 or more left, 40% slower or more means 0.'],
+    ['#target', 'The buzz', 'Pick how many reps you want left. The band vibrates your wrist at that number, so you rack the bar without looking.'],
+    ['.m-rest', 'Recovery', 'Between sets it times your rest and buzzes when your heart rate has come back down for your goal: strength, muscle or endurance.'],
+    ['.m-hr', 'Trust the reading', 'The bars under your heart rate say how far to trust it while your wrist moves.'],
+    ['#movetile', 'Breath-hold check', 'An experimental check watches for a held breath while you are still. It is not a medical alarm.'],
+    ['.m-rest', 'Fatigue drift', 'If a set has 30% fewer reps than set 1, or twice the recovery time, the log marks it as fatigue.'],
+    ['#progress', 'Your workout', 'Each set lands in today\'s workout with your split, and past sessions chart your progress.'],
     ['#coach', 'AI coach', 'After every set it compares you with your earlier sets and suggests the next move. Ask it anything with the chips.'],
   ];
   let step = -1, box = null;
@@ -148,7 +174,8 @@
     box.querySelector('.tn').textContent = i === STEPS.length - 1 ? 'Done' : 'Next';
     box.hidden = false;
   }
-  if (REPLAY) {
+  function mountTour() {
+    if (box) return;
     box = document.createElement('div'); box.id = 'tour'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Tour');
     box.innerHTML = '<span class="tc"></span><b></b><p></p><div><button class="ts">Skip</button><button class="tn">Next</button></div>';   // fixed markup, text set with textContent
     document.body.appendChild(box);
@@ -159,6 +186,21 @@
     go.onclick = () => tourShow(0);
     el('coach').querySelector('.who').appendChild(go);
   }
+  if (REPLAY) mountTour();
+  // Android Demo mode replays the same recording natively and says so with a status message: treat it like the web replay
+  // Android: Demo mode replays natively and says so with status 'replay'; 'Use band' switches back without a reload,
+  // so any other status turns replay mode off again and live sets need the opt-in before anything is sent.
+  window.addEventListener('reserve:msg', e => {
+    const m = e.detail;
+    if (!m || m.k !== 'status' || window.RESERVE_REPLAY) return;
+    if (m.s === 'replay' && !REPLAY) { REPLAY = true; el('coachoptin').hidden = true; mountTour(); if (history.length) ask('set'); }
+    else if (m.s !== 'replay' && REPLAY) {
+      REPLAY = false; tourShow(-1);
+      const go = el('tourgo'); if (go) go.remove();
+      if (box) { box.remove(); box = null; }
+      if (!isOn()) el('coachoptin').hidden = false;
+    }
+  });
 
   /* ---------- rail and replay end ---------- */
   document.querySelectorAll('.rail a[data-go]').forEach(a => { a.onclick = e => { e.preventDefault(); const t = document.querySelector(a.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });

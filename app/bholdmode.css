@@ -1,0 +1,5 @@
+.bmcard { grid-column: 1 / -1; }
+.bmsw { display: flex; gap: 8px; margin-top: 8px; }
+.bmbtn { background: transparent; color: var(--dim); border: 1px solid var(--rule-2); border-radius: 8px; padding: 6px 16px; font: inherit; cursor: pointer; }
+.bmbtn.on { color: var(--text); border-color: var(--bone); background: var(--ink-3); }
+.bmmsg { margin: 8px 0 0; font-size: 14px; color: var(--dim); }

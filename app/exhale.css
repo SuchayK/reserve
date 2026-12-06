@@ -1,0 +1,9 @@
+.excard { grid-column: 1 / -1; }
+.exrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 15px; color: var(--text); }
+.exflash { margin-top: 10px; font-size: 34px; color: var(--sage); font-family: var(--f-display); font-weight: 400; opacity: 0; letter-spacing: .02em; text-transform: uppercase; }
+.exflash.show { animation: exfade 1.1s ease-out forwards; }
+.excard.pulse { animation: expulse .6s ease-out; }
+.exmsg { margin: 8px 0 0; font-size: 14px; color: var(--dim); }
+@keyframes exfade { 0% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes expulse { 0% { box-shadow: 0 0 0 0 var(--acc); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@media (prefers-reduced-motion: reduce) { .exflash.show, .excard.pulse { animation: none; } .exflash.show { opacity: 1; } }

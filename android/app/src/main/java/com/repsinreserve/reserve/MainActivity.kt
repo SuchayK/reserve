@@ -200,6 +200,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        main.removeCallbacks(backgroundStop)
+        if (started) return   // back within the grace period: the session never stopped
         started = true
         startSources()
     }
@@ -211,13 +213,22 @@ class MainActivity : AppCompatActivity() {
         else post(JSONObject().put("k", "status").put("s", "Bluetooth permission needed (or tap Demo)"))
     }
 
+    // Keep the BLE session across brief backgrounding (notification shade, recents), but never hold the band's
+    // only connection indefinitely: stop after a grace period unless the app comes back first.
+    private val backgroundStop = Runnable { if (started) { started = false; stopSources() } }
+
     override fun onStop() {
-        started = false
-        stopSources()
+        if (isFinishing) {
+            started = false
+            stopSources()
+        } else main.postDelayed(backgroundStop, BACKGROUND_GRACE_MS)
         super.onStop()
     }
 
     override fun onDestroy() {
+        main.removeCallbacks(backgroundStop)
+        started = false
+        stopSources()
         tts?.shutdown()
         web.destroy()
         super.onDestroy()
@@ -225,6 +236,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val FLUSH_MS = 50L
+        private const val BACKGROUND_GRACE_MS = 60_000L
         private const val STRIP_DP = 26
         /** Debug builds: every 10 s log long tasks (>50 ms), page frame rate and time spent handling messages. */
         private const val PERF_PROBE = """
