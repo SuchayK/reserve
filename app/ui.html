@@ -311,7 +311,7 @@
     <div class="card f1 m-rest"><h2>Recovery and fatigue <span class="k" id="restk">starts when a set ends</span></h2>
       <div class="rest">
         <div class="timer" id="resttimer">–</div>
-        <div><div id="reststatus" class="sub" style="font-size:13px;margin:0">Do a set, then rest here. The band buzzes when your heart rate has come back down for your goal.</div>
+        <div><div id="reststatus" class="sub" style="font-size:13px;margin:0">Do a set, then rest here. The band buzzes when your heart rate has recovered.</div>
           <div class="bar"><i id="restbar"></i></div></div>
       </div>
       <div class="drift" id="drift"></div>
@@ -559,7 +559,7 @@ function renderHistory() {
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function tickRest() {
   if (!REST.on) { setText($('resttimer'), '–'); setStyle($('restbar'), 'width', '0'); setText($('restk'), 'starts when a set ends');
-    setText($('reststatus'), rc.phase === 'active' ? 'Set in progress. Rest starts when it ends.' : 'Do a set, then rest here. The band buzzes when your heart rate has come back down for your goal.');
+    setText($('reststatus'), rc.phase === 'active' ? 'Set in progress. Rest starts when it ends.' : 'Do a set, then rest here. The band buzzes when your heart rate has recovered.');
     setStyle($('reststatus'), 'color', ''); return; }
   const el = (Date.now() - REST.t0) / 1000; setText($('resttimer'), fmt(el));
   const paused = S.trust === 'poor';   // don't judge recovery from a heart rate we can't trust

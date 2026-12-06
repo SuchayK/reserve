@@ -131,10 +131,10 @@
     ['.m-gauge', 'Reps in reserve', 'Each rep is timed against your first three. Under 10% slower means 4 or more left, 40% slower or more means 0.'],
     ['#target', 'The buzz', 'Pick how many reps you want left. The band vibrates your wrist at that number, so you rack the bar without looking.'],
     ['.m-rest', 'Recovery', 'Between sets it times your rest and buzzes when your heart rate has come back down for your goal: strength, muscle or endurance.'],
-    ['.m-hr', 'Trust the reading', 'The bars under your heart rate say how far to trust it while your wrist moves or grips.'],
+    ['.m-hr', 'Trust the reading', 'The bars under your heart rate say how far to trust it while your wrist moves.'],
     ['#movetile', 'Breath-hold check', 'An experimental check watches for a held breath while you are still. It is not a medical alarm.'],
     ['.m-rest', 'Fatigue drift', 'If a set has 30% fewer reps than set 1, or twice the recovery time, the log marks it as fatigue.'],
-    ['#progress', 'Progress', 'Splits and progress over time, across your sets and workouts.'],
+    ['#progress', 'Your workout', 'Each set lands in today\'s workout with your split, and past sessions chart your progress.'],
     ['#coach', 'AI coach', 'After every set it compares you with your earlier sets and suggests the next move. Ask it anything with the chips.'],
   ];
   let step = -1, box = null;
@@ -164,10 +164,18 @@
   }
   if (REPLAY) mountTour();
   // Android Demo mode replays the same recording natively and says so with a status message: treat it like the web replay
+  // Android: Demo mode replays natively and says so with status 'replay'; 'Use band' switches back without a reload,
+  // so any other status turns replay mode off again and live sets need the opt-in before anything is sent.
   window.addEventListener('reserve:msg', e => {
-    if (REPLAY || !e.detail || e.detail.k !== 'status' || e.detail.s !== 'replay') return;
-    REPLAY = true; el('coachoptin').hidden = true; mountTour();
-    if (history.length) ask('set');
+    const m = e.detail;
+    if (!m || m.k !== 'status' || window.RESERVE_REPLAY) return;
+    if (m.s === 'replay' && !REPLAY) { REPLAY = true; el('coachoptin').hidden = true; mountTour(); if (history.length) ask('set'); }
+    else if (m.s !== 'replay' && REPLAY) {
+      REPLAY = false; tourShow(-1);
+      const go = el('tourgo'); if (go) go.remove();
+      if (box) { box.remove(); box = null; }
+      if (!isOn()) el('coachoptin').hidden = false;
+    }
   });
 
   /* ---------- rail and replay end ---------- */
