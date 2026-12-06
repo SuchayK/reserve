@@ -392,3 +392,15 @@ bbi last={'k': 'bbi', 'ts': 1796583408.978, 'ms': 836}
 imu std ax/ay/az=0.0734/0.1603/0.2026; |mag| med=1.0023429717217556 std=0.2145; hz~=50.0
 last_pull={'k': 'pull', 'n': 4, 'ms': 439, 'imu': 37, 'lag': 2.6, 'catchup': 0, 'streamed': True}
 ```
+
+### Tick 2026-12-06 19:01 UTC
+```
+2026-12-06T19:01:53.739218+00:00
+snap=nap_20261206T190153Z.jsonl size_bytes=900000 session_size=64609842 reserve_pid=19434
+pulls=223 imu0=16 bad=0 catchup=0 streamed=239 partial_imu=319/9119 hr=242 bbi=239
+lag med=2.7 mean=2.756 max=4.5 ge3=35 pull_ms med=501 lag>=3 pull_ms med=485
+hr bpm med=65.0 conf med=99.0 conf<70=3 last={'k': 'hr', 'ts': 1796583711, 'bpm': 96, 'conf': 67}
+bbi last={'k': 'bbi', 'ts': 1796583709.786, 'ms': 665}
+imu std ax/ay/az=0.0588/0.2868/0.1575; |mag| med=1.0099567640963647 std=0.2393; hz~=50.0
+last_pull={'k': 'pull', 'n': 5, 'ms': 444, 'imu': 32, 'lag': 2.5, 'catchup': 0, 'streamed': True}
+```
