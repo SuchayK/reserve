@@ -145,8 +145,10 @@ def parse_hrm(b):
 
 async def replay(a, stop):
     """Play a recorded session through the dashboard (demo backup). Loops until Ctrl-C."""
-    rows = [json.loads(l) for l in open(a.replay)]
+    rows = [json.loads(l) for l in open(a.replay) if l.strip()]
     rows = [r for r in rows if r["m"].get("k") != "status"]
+    if not rows:
+        print(f"nothing to replay: {a.replay} has no recorded messages"); return
     print(f"replaying {len(rows)} messages from {a.replay} ({(rows[-1]['t'] - rows[0]['t']) / 60:.1f} min), looping")
     while not stop.is_set():
         while not CLIENTS and not stop.is_set(): await asyncio.sleep(0.2)
