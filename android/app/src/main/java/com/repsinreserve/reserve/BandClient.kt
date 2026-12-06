@@ -155,6 +155,10 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
     private var rawLog: FileOutputStream? = null
     private var sessionLog: FileOutputStream? = null
 
+    /** Consecutive bad raw pulls (CRC/seq/no end). Too many → drop link and reconnect. */
+    private var badPulls = 0
+    private var reconnectAttempt = 0
+
     val running get() = job != null
 
     // ---------------- public API ----------------
@@ -165,14 +169,19 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
     fun start() = synchronized(lifeLock) {
         stopRequested = false
         if (job != null) return@synchronized
+        reconnectAttempt = 0
         job = scope.launch {
             openLogs()
             while (true) {
+                var failed = false
                 try {
                     session()
+                    reconnectAttempt = 0
                 } catch (e: Exception) {
+                    failed = true
                     if (!stopRequested) {
-                        Log.w(TAG, "band connection problem: $e; retrying in 3 s")
+                        reconnectAttempt = (reconnectAttempt + 1).coerceAtMost(6)
+                        Log.w(TAG, "band connection problem: $e; will retry (attempt $reconnectAttempt)")
                         status("reconnecting to band…")
                     }
                 } finally {
@@ -180,7 +189,11 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
                 }
                 val exit = synchronized(lifeLock) { if (stopRequested) { job = null; true } else false }
                 if (exit) break
-                delay(3000)
+                if (failed) {
+                    val wait = (3000L * (1 shl (reconnectAttempt - 1).coerceAtMost(3))).coerceAtMost(30_000L)
+                    Log.i(TAG, "reconnect backoff ${wait} ms")
+                    delay(wait)
+                }
             }
             status("stopped")
         }
@@ -297,9 +310,19 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
         val good = end != null && crcOk(end) && pk.all { crcOk(it) } && contiguous
         if (!good) {
             val why = if (end == null) "no end-of-batch packet" else "CRC or sequence check failed"
-            Log.w(TAG, "batch of ${pk.size} not acknowledged ($why); will pull again")
+            badPulls++
+            Log.w(TAG, "batch of ${pk.size} not acknowledged ($why); badPulls=$badPulls")
+            emit(JSONObject().put("k", "pull").put("n", pk.size).put("ms", System.currentTimeMillis() - t0)
+                .put("imu", 0).put("lag", JSONObject.NULL).put("catchup", 0).put("bad", true).put("why", why))
+            // Persistent verify failures usually mean a wedged GATT link — reconnect cleanly.
+            if (badPulls >= 5) {
+                badPulls = 0
+                prefs.edit().putBoolean("direct", false).apply()
+                throw IllegalStateException("too many bad raw pulls ($why)")
+            }
             return
         }
+        badPulls = 0
         replies.clear(); send(main, byteArrayOf(0x09, 0x01), 50)
         val recs = pk.flatMap { decoder.feed(it) }
         val nowS = now()
@@ -365,7 +388,19 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
         val mgr = ctx.getSystemService(BluetoothManager::class.java)
         val ad = mgr.adapter ?: throw IllegalStateException("no bluetooth")
         if (!ad.isEnabled) { status("turn Bluetooth on"); throw IllegalStateException("bluetooth off") }
-        prefs.getString("address", null)?.let { if (prefs.getBoolean("direct", true)) return ad.getRemoteDevice(it) }
+        // Prefer a live scan after failures; otherwise try the last address / bonded match.
+        val saved = prefs.getString("address", null)
+        if (prefs.getBoolean("direct", true) && saved != null) {
+            Log.i(TAG, "direct connect to $saved")
+            return ad.getRemoteDevice(saved)
+        }
+        ad.bondedDevices?.firstOrNull { d ->
+            val n = d.name ?: ""
+            NAME.matches(n) || n.contains("Sensr", ignoreCase = true) || d.address.equals(saved, true)
+        }?.let {
+            Log.i(TAG, "using bonded band ${it.name} ${it.address}")
+            return it
+        }
         status("scanning for band…")
         val scanner = ad.bluetoothLeScanner ?: throw IllegalStateException("no scanner")
         val found = CompletableDeferred<BluetoothDevice>()
@@ -394,11 +429,14 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
         gatt = dev.connectGatt(ctx, false, callback, BluetoothDevice.TRANSPORT_LE)
         val ok = withTimeoutOrNull(20000) { w.await() } ?: false
         if (!ok) {
-            // the saved address may be stale (or the band out of range): scan next time
+            // Stale address / Android GATT 133 / out of range — force a scan next time.
             prefs.edit().putBoolean("direct", false).apply()
+            try { gatt?.close() } catch (_: Exception) {}
+            gatt = null
             throw IllegalStateException("connect failed")
         }
         prefs.edit().putBoolean("direct", true).apply()
+        badPulls = 0
         Log.i(TAG, "connected to ${dev.address}")
     }
 
@@ -471,9 +509,15 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
                 connected = true; connectWait?.complete(true)
             } else {
                 connected = false
-                Log.i(TAG, "gatt state $newState status $status")
+                // 133 = GATT_ERROR on many Pixels after a raced connect; next findBand() should scan.
+                if (status != BluetoothGatt.GATT_SUCCESS) {
+                    Log.w(TAG, "gatt state $newState status $status (forcing scan on next connect)")
+                    prefs.edit().putBoolean("direct", false).apply()
+                } else {
+                    Log.i(TAG, "gatt state $newState status $status")
+                }
                 connectWait?.complete(false)
-                pending?.completeExceptionally(IllegalStateException("disconnected"))
+                pending?.completeExceptionally(IllegalStateException("disconnected status=$status"))
             }
         }
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) { pending?.complete(status) }
