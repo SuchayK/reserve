@@ -74,6 +74,15 @@
   .drift:empty { display:none; }
   .drift.warn { color:var(--mid); font-weight:600; }
   .hist .fat { color:var(--mid); font-weight:600; }
+  .tiles > .tile { min-width:0; }
+  .trust { display:flex; align-items:center; gap:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .trust .dots { display:inline-flex; gap:3px; flex:none; }
+  .trust .dots i { width:14px; height:6px; border-radius:3px; background:#2a3039; }
+  .trust.good .dots i { background:var(--good); }
+  .trust.fair .dots i:nth-child(-n+2) { background:var(--mid); }
+  .trust.poor .dots i:first-child { background:var(--bad); }
+  .trust.good #hrconf { color:var(--dim); } .trust.fair #hrconf { color:var(--mid); } .trust.poor #hrconf { color:var(--bad); }
+  .hr.untrusted .big { opacity:.35; filter:grayscale(1); transition:opacity .4s; }
   /* buzz toast */
   #toast { position:fixed; left:50%; top:18px; transform:translate(-50%, -250%); visibility:hidden; background:#2a2140; border:1px solid #5b47a0; color:#fff; padding:12px 22px; border-radius:14px;
            font-size:18px; font-weight:700; box-shadow:0 10px 40px rgba(0,0,0,.5); transition:transform .25s; z-index:9; }
@@ -123,7 +132,7 @@
 <section class="tiles">
   <div class="tile hr m-hr"><div class="label">Heart rate</div>
     <div class="big"><span class="heart" id="heart">♥</span> <span id="hr">–</span><small>bpm</small></div>
-    <div class="sub" id="hrconf">waiting for pulse…</div></div>
+    <div class="sub trust" id="trust" title="How much to trust the heart rate right now: HR confidence, optical signal quality and wrist movement"><span class="dots"><i></i><i></i><i></i></span><span id="hrconf">waiting for pulse…</span></div></div>
   <div class="tile"><div class="label">Beat interval</div><div class="big" id="bbi">–<small>ms</small></div><div class="sub">time between the last two heartbeats</div></div>
   <div class="tile"><div class="label">HRV</div><div class="big" id="hrv">–<small>ms</small></div><div class="sub" id="hrvsub">beat-to-beat variability (RMSSD)</div></div>
   <div class="tile"><div class="label">Breathing</div><div class="big" id="rr">–<small>/min</small></div><div class="sub">breaths per minute, from the pulse</div></div>
@@ -200,7 +209,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const S = { imu: [], wave: [], bbi: [], sig: [], hrs: [], hr: null, lastBandBBI: 0, target: 2, goal: 'growth' };
+const S = { imu: [], wave: [], bbi: [], sig: [], hrs: [], confs: [], snrs: [], trust: null, trustHold: 0, moveSd: 0, hr: null, lastBandBBI: 0, target: 2, goal: 'growth' };
 const rc = new RepCounter();
 const dg = new Deglitch();   // drops decoding glitches while the wrist is at rest
 const SET = { hrStart: null, hrPeak: null, buzzed: false, n: 0 };
@@ -275,6 +284,7 @@ function handle(m) {
       if (Date.now() - S.lastBandBBI > 5000) for (const r of m.rr) addBBI(r);
       break;
     case 'bbi': if (m.ms > 250 && m.ms < 2000) { S.lastBandBBI = Date.now(); addBBI(m.ms); } break;
+    case 'snr': S.snrs.push([Date.now() / 1000, m.v]); trimT(S.snrs, Date.now() / 1000, 10); break;
     case 'rr': if (m.v > 0 && m.v < 60) $('rr').innerHTML = `${m.v}<small>/min</small>`; break;
     case 'wave': if (isFinite(m.v)) { S.wave.push([m.ts, m.v]); trimT(S.wave, m.ts, 10); } break;
     case 'imu': for (const p of m.d) for (const q of dg.push(p)) addIMU(q); break;
@@ -291,8 +301,29 @@ function handle(m) {
 function setHR(bpm, conf) {
   if (conf !== undefined) S.hrFromStream = true;
   S.hr = bpm; $('hr').textContent = bpm; S.hrs.push([Date.now() / 1000, bpm]); trimT(S.hrs, Date.now() / 1000, 180);
-  if (conf !== undefined) $('hrconf').textContent = conf >= 50 ? `signal confidence ${conf}%` : `weak signal (${conf}%): snug the band`;
-  if (rc.phase === 'active') { SET.hrPeak = Math.max(SET.hrPeak || 0, bpm); if (SET.hrStart != null) $('hrrise').textContent = '+' + Math.max(0, SET.hrPeak - SET.hrStart); }
+  S.lastHrT = Date.now() / 1000;
+  if (conf !== undefined) { S.confs.push([S.lastHrT, conf]); trimT(S.confs, S.lastHrT, 6); }
+  if (rc.phase === 'active' && S.trust !== 'poor') { SET.hrPeak = Math.max(SET.hrPeak || 0, bpm); if (SET.hrStart != null) $('hrrise').textContent = '+' + Math.max(0, SET.hrPeak - SET.hrStart); }
+}
+// ---------- signal trust: green / amber / red; red greys out the HR and pauses the recovery logic ----------
+function updateTrust() {
+  const t = Date.now() / 1000;
+  if (S.lastHrT == null) return;
+  const recent = S.hrs.filter(p => p[0] > t - 10).map(p => p[1]).sort((a, b) => a - b);
+  const jump = recent.length >= 4 ? Math.abs(S.hr - recent[recent.length >> 1]) : 0;
+  const tr = Coach.trust({ conf: S.confs.filter(p => p[0] > t - 6).map(p => p[1]), hrAge: t - S.lastHrT, moveSd: S.moveSd,
+                           snr: S.snrs.filter(p => p[0] > t - 10).map(p => p[1]), jump });
+  // get worse at once, get better only after 3 s, so the meter doesn't flicker
+  const rank = { good: 0, fair: 1, poor: 2 };
+  if (S.trust && rank[tr.level] < rank[S.trust] && t - S.trustHold < 3) return;
+  if (tr.level !== S.trust) S.trustHold = t;
+  S.trust = tr.level;
+  const lastConf = S.confs.length ? S.confs[S.confs.length - 1][1] : null;
+  $('trust').className = 'sub trust ' + tr.level;
+  $('hrconf').textContent = tr.level === 'good' ? `signal good${lastConf != null ? ` · confidence ${lastConf}%` : ''}`
+    : `${tr.level === 'fair' ? 'signal fair' : 'signal poor, HR paused'}: ${tr.reasons[0]}`;
+  $('trust').title = tr.reasons.length ? `Signal ${tr.level}: ${tr.reasons.join(', ')}` : 'Signal good';
+  document.querySelector('.tile.hr').classList.toggle('untrusted', tr.level === 'poor');
 }
 function baselineHR() {   // median HR over the 20 s before now
   const t = Date.now() / 1000, v = S.hrs.filter(p => p[0] > t - 20).map(p => p[1]).sort((a, b) => a - b);
@@ -331,7 +362,7 @@ function endSet() {
   const sm = rc.summary();
   history.unshift({ n: SET.n, reps: rc.reps.length, rir: sm.rir ?? '–', vl: sm.vl, peak: SET.hrPeak, start: SET.hrStart, rest: null });
   cues.say(`end${SET.n}`, `Set ${SET.n} done. ${rc.reps.length} reps.`, nowS());
-  REST.on = true; REST.ready = false; REST.t0 = Date.now(); REST.hrEnd = Math.max(S.hr || 0, SET.hrPeak || 0) || null; REST.hrBase = SET.hrStart; REST.readyAt = null;
+  REST.on = true; REST.ready = false; REST.t0 = Date.now(); REST.hrEnd = Math.max(S.hr || 0, SET.hrPeak || 0) || null; REST.hrBase = SET.hrStart; REST.readyAt = null; REST.lastRec = null;
   renderHistory(); updateDrift();
 }
 // ---------- fatigue drift: this set vs set 1 (>= 30% fewer reps or >= 2x the recovery time) ----------
@@ -378,15 +409,17 @@ function tickRest() {
     $('reststatus').textContent = rc.phase === 'active' ? 'Set in progress. Rest starts when it ends.' : 'Do a set, then rest here. The band buzzes when your heart rate has recovered.';
     $('reststatus').style.color = ''; return; }
   const el = (Date.now() - REST.t0) / 1000; $('resttimer').textContent = fmt(el);
-  if (el < 20 && S.hr > (REST.hrEnd || 0)) REST.hrEnd = S.hr;   // HR often peaks just after the last rep
+  const paused = S.trust === 'poor';   // don't judge recovery from a heart rate we can't trust
+  if (el < 20 && !paused && S.hr > (REST.hrEnd || 0)) REST.hrEnd = S.hr;   // HR often peaks just after the last rep
   const base = REST.hrBase ?? S.hr, end = Math.max(REST.hrEnd ?? S.hr, base + 1), now = S.hr ?? end;
-  const recovered = Math.max(0, Math.min(1, (end - now) / Math.max(1, end - base)));   // share of the HR rise that is gone
+  let recovered = Math.max(0, Math.min(1, (end - now) / Math.max(1, end - base)));   // share of the HR rise that is gone
+  if (paused) recovered = REST.lastRec ?? 0; else REST.lastRec = recovered;
   const G = Coach.GOALS[S.goal], prog = Coach.recoveryProgress(S.goal, recovered, el);
   $('restbar').style.width = (prog * 100).toFixed(0) + '%';
   $('restbar').style.background = prog >= 1 ? css('--good') : css('--mid');
   $('restk').textContent = `HR ${end} → ${now} bpm · baseline ${base}`;
-  if (!REST.ready && prog >= 1) { REST.ready = true; REST.readyAt = el; if (history[0]) history[0].recov = el; updateDrift(); buzz('recovered', 'pulse', 2); led('recovered', 0, 1, 0, 0, 5); cues.say(`ready${history.length + 1}`, `Recovered. Ready for set ${history.length + 1}`, nowS(), true); }
-  $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone (goal ${Math.round(G.frac * 100)}%)${el < G.min ? ` · minimum rest ${fmt(G.min)}` : ''}${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}.`;
+  if (!REST.ready && prog >= 1 && (!paused || el >= G.max)) { REST.ready = true; REST.readyAt = el; if (history[0]) history[0].recov = el; updateDrift(); buzz('recovered', 'pulse', 2); led('recovered', 0, 1, 0, 0, 5); cues.say(`ready${history.length + 1}`, `Recovered. Ready for set ${history.length + 1}`, nowS(), true); }
+  $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : paused ? 'Recovery check paused: the heart-rate signal is unreliable right now.' : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone (goal ${Math.round(G.frac * 100)}%)${el < G.min ? ` · minimum rest ${fmt(G.min)}` : ''}${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}.`;
   $('reststatus').style.color = REST.ready ? css('--good') : '';
   if (!REST.ready) updateDrift();
 }
@@ -448,6 +481,7 @@ function movement() {
   if (S.imu.length < 20) return;
   const tN = S.imu[S.imu.length - 1][0], r = S.imu.filter(p => p[0] > tN - 2).map(p => Math.hypot(p[1], p[2], p[3]));
   const m = r.reduce((a, b) => a + b, 0) / r.length, sd = Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / r.length);
+  S.moveSd = sd;
   $('move').textContent = sd < 0.03 ? 'still' : sd < 0.15 ? 'light' : 'active';
   $('move').style.color = sd < 0.03 ? css('--dim') : sd < 0.15 ? css('--x') : css('--acc');
 }
@@ -460,7 +494,7 @@ function frame() {
   if (performance.now() - lastSlow > 250) { lastSlow = performance.now();
     const sm = rc.summary(); bars($('repbars'), sm.speeds, sm.ref);
     plot($('hrline'), [{ d: S.hrs, c: css('--hr'), w: 2 }], 180, { tNow: Date.now() / 1000, minSpan: 20, ticks: [60, 120], tickFmt: k => `-${k / 60}m`, yLabels: true, wait: 'waiting for heart rate…' });
-    movement(); tickRest(); }
+    movement(); updateTrust(); tickRest(); }
   requestAnimationFrame(frame);
 }
 connect(); frame();

@@ -31,6 +31,7 @@ def main():
     p.add_argument("--until", type=float, default=None, help="stop after this many session seconds")
     p.add_argument("--query", default="", help="extra query string for ui.html, e.g. led=0")
     p.add_argument("--eval", action="append", default=[], help="JS to run on the page after load (e.g. clicks)")
+    p.add_argument("--every", default="", help="JS expression evaluated after every step; distinct results are printed with session time")
     a = p.parse_args()
 
     rows = [json.loads(l) for l in open(a.session)]
@@ -68,7 +69,7 @@ def main():
             path = os.path.join(a.out, f"{tag}_{name}.png"); pg.screenshot(path=path, full_page=a.full); print("  screenshot", path)
             pg.clock.pause_at((pg.evaluate("Date.now()") + 20) / 1000)
 
-        i, now = 0, t0
+        i, now, last_every = 0, t0, [None]
         end = rows[-1]["t"] if a.until is None else t0 + a.until
         while now < end:
             now += a.step
@@ -77,6 +78,9 @@ def main():
             pg.clock.fast_forward(int(round(a.step * 1000)))   # jump the fake clock (fires due timers at most once)
             if batch: pg.evaluate("ms => { for (const m of ms) window.onReserveMessage(m); }", batch)
             flush_sent()
+            if a.every:
+                v = pg.evaluate(a.every)
+                if v != last_every[0]: print(f"  {now - t0:7.1f}s  {v}"); last_every[0] = v
             while shots and now - t0 >= shots[0]:
                 shoot(f"{int(shots.pop(0))}s")
         pg.clock.run_for(1000)

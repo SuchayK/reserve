@@ -27,3 +27,16 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   assert(Coach.GOALS.strength.target === 3 && Coach.GOALS.endurance.target === 1, 'targets');
   console.log('goals ok');
 }
+
+// signal trust
+{
+  const T = Coach.trust;
+  assert(T({ conf: [90, 92, 95], hrAge: 1 }).level === 'good', 'good signal');
+  assert(T({ conf: [60, 65, 62], hrAge: 1 }).level === 'fair', 'middling confidence');
+  assert(T({ conf: [20, 30, 90], hrAge: 1 }).level === 'poor', 'median confidence below 40');
+  assert(T({ conf: [95], hrAge: 30 }).level === 'poor', 'stale HR');
+  assert(T({ conf: [95], hrAge: 1, moveSd: 0.3 }).level === 'fair', 'moving wrist');
+  assert(T({ conf: [95], hrAge: 1, snr: [-1, -1, -240] }).level === 'good' && T({ conf: [95], hrAge: 1, snr: [-240, -250, -235, -1] }).level === 'fair', 'snr');
+  assert(T({ conf: [20], hrAge: 1, moveSd: 0.3 }).reasons.length === 2, 'reasons listed');
+  console.log('trust ok');
+}

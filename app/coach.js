@@ -35,5 +35,25 @@
     return Math.min(1, Math.max(Math.min(recovered / g.frac, Math.min(1, elapsed / g.min)), elapsed / g.max));
   };
 
+  // ---- signal trust: can we believe the heart rate right now? ----
+  // conf: HR confidence readings (0-100) from the last ~6 s; hrAge: seconds since the last HR reading;
+  // moveSd: accel magnitude spread over the last 2 s (g); snr: optical SNR readings from the last ~10 s (-1 = none;
+  // more negative looks worse in our recordings, so only a consistently very low median counts); jump: |HR - recent median| in bpm.
+  // Returns level good / fair / poor (worst component wins) and short reasons.
+  Coach.trust = function ({ conf = [], hrAge = Infinity, moveSd = 0, snr = [], jump = 0 } = {}) {
+    const R = [], lv = { good: 0, fair: 1, poor: 2 }; let level = 'good';
+    const worse = (l, why) => { if (lv[l] > lv[level]) level = l; R.push(why); };
+    if (hrAge > 10) worse('poor', 'no pulse reading');
+    else if (conf.length) {
+      const c = [...conf].sort((a, b) => a - b)[conf.length >> 1];
+      if (c < 40) worse('poor', `low confidence (${c}%)`); else if (c < 70) worse('fair', `confidence ${c}%`);
+    }
+    if (moveSd >= 0.15) worse('fair', 'wrist moving');
+    const sv = snr.filter(v => v !== -1).sort((a, b) => a - b);
+    if (sv.length >= 3 && sv[sv.length >> 1] <= -230) worse('fair', 'weak optical signal');
+    if (jump > 25) worse('fair', 'heart rate jumped');
+    return { level, reasons: R };
+  };
+
   if (typeof module !== 'undefined') module.exports = Coach; else root.Coach = Coach;
 })(this);
