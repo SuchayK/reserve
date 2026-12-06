@@ -4,7 +4,7 @@ Live Sensor Bio dashboard server.
 
   python app/server.py [--address <BAND-ADDRESS>]      # live from the band
   python app/server.py --replay app/sessions/demo_curls.jsonl   # recorded set, no band needed
-  -> opens http://localhost:8000  (UI)   websocket ws://localhost:8765 (data)
+  -> opens http://localhost:8000/ui.html?ws=8765  (UI)   websocket ws://localhost:8765 (data)
 
 What it streams:
   * instantly (band's live stream, f3 + standard Heart Rate profile):
@@ -158,9 +158,11 @@ async def main(a):
     LOOP.add_signal_handler(signal.SIGINT, stop.set)
     threading.Thread(target=serve_http, args=(a.http_port,), daemon=True).start()
 
+    url = f"http://localhost:{a.http_port}/ui.html?ws={a.ws_port}"
     async with websockets.serve(ws_handler, "localhost", a.ws_port):
+        print(f"dashboard: {url}")
         if not a.no_browser:
-            webbrowser.open(f"http://localhost:{a.http_port}/ui.html")
+            webbrowser.open(url)
         if a.replay:
             await replay(a, stop); return
         os.makedirs(os.path.join(HERE, "sessions"), exist_ok=True)
