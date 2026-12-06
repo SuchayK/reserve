@@ -55,7 +55,7 @@
 
   const cleanSet = (s, i) => {
     if (!s || typeof s !== 'object' || !Number.isInteger(s.reps) || s.reps < 0 || s.reps > 1000) return null;
-    const w = nn(s.w, 1000) === undefined ? null : nn(s.w, 1000), rir = nn(s.rir, 10), slow = nn(s.slow, 1000), rest = nn(s.rest, 86400), recov = nn(s.recov, 86400);
+    const w = nn(s.w, 1000), rir = nn(s.rir, 10), slow = nn(s.slow, 1000), rest = nn(s.rest, 86400), recov = nn(s.recov, 86400);
     if ([w, rir, slow, rest, recov].includes(undefined)) return null;
     return { n: Number.isInteger(s.n) ? s.n : i + 1, w, reps: s.reps, rir, slow, rest, recov };
   };
