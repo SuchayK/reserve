@@ -116,6 +116,16 @@
   if (!isOn()) el('coachoptin').hidden = false;
   el('finish').addEventListener('click', () => { if (history.length) setTimeout(() => ask('workout'), 50); });
 
+  /* ---------- message bus for the add-on cards (#24-#26): the page's onMessage calls the global handle(), so wrap it once ---------- */
+  if (typeof window.handle === 'function') {
+    const pageHandle = window.handle;
+    window.handle = m => { pageHandle(m); window.dispatchEvent(new CustomEvent('reserve:msg', { detail: m })); };
+  }
+  for (const name of ['setcard', 'fingerprint', 'signaldeck']) {
+    const s = document.createElement('script'); s.src = `${name}.js`; s.defer = true; s.onerror = () => {}; document.body.appendChild(s);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${name}.css`; document.head.appendChild(l);
+  }
+
   /* ---------- rail and replay end ---------- */
   document.querySelectorAll('.rail a[data-go]').forEach(a => { a.onclick = e => { e.preventDefault(); const t = document.querySelector(a.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   el('railfinish').onclick = e => { e.preventDefault(); el('finish').click(); };
