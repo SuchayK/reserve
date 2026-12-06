@@ -8,16 +8,32 @@ what a typed log can't see. It counts reps from live wrist motion, estimates how
 reserve*), **buzzes the band at the number you picked** so you can rack the weight without looking, times your recovery
 from your heart rate, and flags unsafe patterns such as an untrustworthy optical heart rate or fatigue drift.
 
-![Reserve dashboard](docs/dashboard.png)
+![Reserve landing page](docs/img/landing.jpg)
 
 ## Live demo
 
-**https://reserve-waveform.vercel.app** replays a recorded set in the browser, with no band or server needed.
+* **https://reserve-waveform.vercel.app** is the landing page.
+* **https://reserve-waveform.vercel.app/demo** is the dashboard. It replays a recorded Team 8 curl set in the browser, with no
+  band, server or sign-in needed. Press **Take the 60-second tour** for an eight-step walkthrough.
+
+## Screenshots
+
+![The dashboard replaying a recorded set](docs/img/dashboard.jpg)
+
+| Reps-in-reserve gauge | AI coach after a set |
+|---|---|
+| ![Reps-in-reserve gauge](docs/img/gauge.jpg) | ![AI coach card](docs/img/coach.jpg) |
+
+![Today's workout: exercise blocks with set rows and a progress chart](docs/img/workout-log.jpg)
+
+![Landing page: how the band adds to the log](docs/img/landing-bento.jpg)
 
 ## What it does
 
-* **Logs the workout:** today's split, exercises, weight × reps per set, reps left and rest, with sets and volume
-  charted over past sessions. Stored in the browser on your device.
+* **Logs the workout:** pick today's split, add exercises from a picker (bench press, squat, deadlift, curl, overhead
+  press, row, pull-up, or your own), and log each set as a row with weight and reps, last session's numbers alongside
+  and a check to mark it done. Sets the band counts land in the next empty row with their reps left and rest. Sets,
+  reps and volume are charted over past sessions, and everything stays in the browser on your device.
 * **Counts reps live** from the band's accelerometer (50 Hz, ~1 s behind real time).
 * **Estimates reps left** from how much your reps slow down versus your first reps (velocity loss, the same idea behind
   velocity-based training), shown as rep-by-rep speed bars that go green → amber → red.
@@ -32,8 +48,13 @@ from your heart rate, and flags unsafe patterns such as an untrustworthy optical
 * **Between sets:** a breathing pacer next to the live beat-interval chart.
 * **Workout summary:** per-set table, heart-rate recovery in the first minute (HRR60) and a Poincaré view of beat intervals.
 * **Set history** with reps, estimated reps left, peak heart rate and rest time.
-* **AI coach** (opt-in): reads each set against your earlier ones and suggests the next move, with every number checked
-  against your data and an offline fallback.
+* **AI coach** (opt-in): Groq runs `gpt-oss-120b` on each set next to your earlier ones and suggests the next move,
+  such as a new buzz target you can apply with one tap. Every number in the answer is checked against your data,
+  there's no medical wording, and nothing leaves your device until you turn it on. If Groq is slow or rate-limited,
+  the replay uses answers the model already gave for the demo sets, then an offline coach.
+* **Voice:** turn it on and it calls out each rep, your reps left and "rack it" (recorded clips, so it works offline).
+* **Share card:** draws a share image of the set with reps, reps left, slowdown and peak heart rate.
+* **Judge tour:** an eight-step walkthrough of the dashboard, one sentence per feature.
 * **Android app:** the same dashboard on the phone, talking to the band directly, so no laptop is needed at the gym.
 
 ## The hard part: live motion data
@@ -102,6 +123,8 @@ sequence and verify-then-acknowledge raw sync, Sensor Bio's parser is extracted 
 (not committed), and the dashboard runs unchanged in a WebView, with Android text-to-speech for the spoken cues.
 **Demo** mode plays the bundled recording when no band is around.
 
+<img src="docs/img/phone.jpg" alt="Reserve on a phone-sized screen" width="320">
+
 ```bash
 cd android && ./gradlew installDebug     # JDK 17 + Android SDK; phone connected with USB debugging on
 ```
@@ -140,7 +163,7 @@ android/    Android app: BandClient.kt (BLE), DeviceDecoder.kt (Sensor Bio parse
 api/        coach.js, the AI coach function for the web demo
 tools/      the reverse-engineering tools: scanner/GATT dump, decode search, stream and raw-sync tests
 scripts/    fetch_parser.py, build_site.py, swap_demo.py, check_session.js
-docs/       PROTOCOL.md, band-connection notes, dashboard.png
+docs/       PROTOCOL.md, band-connection notes, img/ (README screenshots)
 tests/      tests + recorded data
 ```
 
