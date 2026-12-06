@@ -71,8 +71,8 @@
       else x.forEach((v, i) => check(s.item, v, `${path}[${i}]`, errs));
     } else if (typeof x !== 'object' || Array.isArray(x)) errs.push(`${path}: not an object`);
     else {
-      for (const k of Object.keys(x)) if (!(k in s.keys)) errs.push(`${path}.${k}: unexpected key`);
-      for (const k of Object.keys(s.keys)) { if (k in x) check(s.keys[k], x[k], `${path}.${k}`, errs); else errs.push(`${path}.${k}: missing`); }
+      for (const k of Object.keys(x)) if (!Object.hasOwn(s.keys, k)) errs.push(`${path}.${k}: unexpected key`);
+      for (const k of Object.keys(s.keys)) { if (Object.hasOwn(x, k)) check(s.keys[k], x[k], `${path}.${k}`, errs); else errs.push(`${path}.${k}: missing`); }
     }
   }
   Agent.validate = function (obj) {
@@ -210,7 +210,7 @@ Rules:
   };
 
   // browser: the live answer if it arrives and passes the check, otherwise the offline coach. Never throws.
-  Agent.ask = async function (payload, { fetchImpl, url, timeoutMs = 9000 } = {}) {
+  Agent.ask = async function (payload, { fetchImpl, url, timeoutMs = 12000 } = {}) {
     const valid = Agent.validate(payload).ok ? payload : Agent.buildPayload({});
     const offline = { source: 'offline', out: Agent.localFeedback(valid) };
     if (!url || valid !== payload) return offline;

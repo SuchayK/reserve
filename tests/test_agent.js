@@ -134,6 +134,13 @@ const raw = (o = {}) => ({ mode: 'replay', question: 'set', goal: 'growth', targ
   console.log('localFeedback ok');
 }
 
+// inherited names are not schema keys
+for (const k of ['__proto__', 'constructor', 'toString']) {
+  const bad = JSON.parse(JSON.stringify(Agent.buildPayload(raw())).replace('{', `{"${k}":"x",`));
+  assert.strictEqual(Agent.validate(bad).ok, false, k);
+}
+console.log('own keys ok');
+
 // ask
 (async () => {
   const p = Agent.buildPayload(raw());

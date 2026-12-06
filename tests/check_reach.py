@@ -10,10 +10,10 @@ SESSION = os.path.join(HERE, "..", "app", "sessions", "demo_curls.jsonl")
 IDS = ("accel batt bbi bbiline bhold breathbuzz drift finish goal heart hist hr hrconf hrline hrrise hrv hrvsub lag ledtoggle move "
        "movetile pacer pacerbtn phase poincare poincarewhat ppg repbars reps repsig reset restbar restk reststatus resttimer rir "
        "rirsub rr sigcard status sumclose sumhr summary sumtable sumtiles sumwhen target tempo testbuzz testled toast trust vloss "
-       "voice coach coachhead coachtext coachchips gsvg gval gscale").split()
+       "voice coach coachhead coachtext coachchips gsvg gval gscale railfinish coachon coachapply replayagain").split()
 READOUTS = "reps rir vloss tempo hrrise hr trust bbi hrv rr move bhold repbars repsig accel ppg hrline resttimer reststatus restbar hist gval".split()
 CONTROLS = ["#finish", "#ledtoggle", "#voice", "#reset", "#testbuzz", "#testled", "#pacerbtn", "#breathbuzz",
-            "#goal button", "#target button", "#coachchips button"]
+            "#goal button", "#target button", "#coachchips button", "#coachon"]
 VISIBLE = """id => { const e = document.getElementById(id); if (!e) return false; const r = e.getBoundingClientRect(), s = getComputedStyle(e);
   return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0; }"""
 # per element: found?, hit-test at centre after scrollIntoView, size
@@ -57,7 +57,7 @@ def run(pw, W, H, phone, rows, t0):
         pg.clock.fast_forward(250)
         if batch: pg.evaluate("ms => { for (const m of ms) window.onReserveMessage(m); }", batch)
         if not led_checked and now - t0 > 20:   # mid-set: readouts + non-rest controls
-            sample(); hit("mid", [c for c in CONTROLS if c not in ("#pacerbtn", "#breathbuzz")]); led_checked = True
+            sample(); hit("mid", [c for c in CONTROLS if c not in ("#pacerbtn", "#breathbuzz")] + ([] if phone else ["#railfinish"])); led_checked = True
             # the demo ends mid-set (set-end detection needs 7 s of quiet band data), so #finish ends it: summary opens, rest view follows
     pg.evaluate("document.getElementById('finish').scrollIntoView()")
     pg.wait_for_timeout(300); pg.click("#finish"); pg.clock.fast_forward(500)
