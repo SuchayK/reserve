@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+# Sensor Bio's parser is downloaded by scripts/fetch_parser.py, not committed
+app/vendor/
+# personal recordings
+app/sessions/*
+!app/sessions/demo_curls.jsonl
+*.jsonl.tmp

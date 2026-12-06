@@ -1,0 +1,4 @@
+bleak>=0.22
+websockets>=10
+unicorn>=2.0
+pyelftools>=0.29
