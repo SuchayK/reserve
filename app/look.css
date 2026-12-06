@@ -478,6 +478,7 @@ details.menu .pop { position: absolute; left: 0; bottom: calc(100% + 8px); z-ind
 
 /* ---------- fix round, second pass ---------- */
 .card > h2 { white-space: nowrap; } .card > h2 .k { white-space: normal; }
+#coach > h2#coachhead { white-space: normal; }
 .gauge > h2 .k { display: none; }
 .gauge { justify-content: flex-start; }
 .gauge .gdial { margin-top: auto; margin-bottom: auto; }

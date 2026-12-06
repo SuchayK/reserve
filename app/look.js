@@ -114,7 +114,7 @@
   // replay only: answers the real model gave for the demo sets, saved at build time (scripts/record_coach.mjs)
   async function recordedFor(payload) {
     try {
-      if (!recorded) recorded = await (await fetch('coach_recorded.json')).json();
+      if (!recorded) recorded = window.RESERVE_COACH_RECORDED || await (await fetch('coach_recorded.json')).json();   // the .js copy loads from file:// in the Android WebView, fetch does not
       const hit = recorded[Agent.recordKey(payload)];
       return hit ? { source: 'recorded', out: hit } : null;
     } catch (e) { return null; }
@@ -130,6 +130,7 @@
      Every cue the page says is a short fixed sentence, so each one is pre-recorded in assets/voice/. A sentence with
      no recording stays silent rather than falling back to the robotic system voice. */
   let voiceMap = null, voiceQ = [], voiceEl = null;
+  { const cr = document.createElement('script'); cr.src = 'coach_recorded.js'; document.head.appendChild(cr); }
   { const vs = document.createElement('script'); vs.src = 'assets/voice/manifest.js'; vs.onload = () => { voiceMap = window.RESERVE_VOICE_MAP || null; }; document.head.appendChild(vs); }   // a script, not fetch: works from file:// in the Android WebView
   const voiceKey = sentence => sentence.toLowerCase().replace(/[.!?]+$/, '').trim();
   function playNext() {
