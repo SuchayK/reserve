@@ -212,12 +212,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
-        started = false
-        stopSources()
+        // Keep the BLE session alive across brief backgrounding (notification shade, recents).
+        // Full stop + flag restore happens in onDestroy / explicit demo toggle.
+        if (isFinishing) {
+            started = false
+            stopSources()
+        }
         super.onStop()
     }
 
     override fun onDestroy() {
+        started = false
+        stopSources()
         tts?.shutdown()
         web.destroy()
         super.onDestroy()
