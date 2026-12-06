@@ -118,6 +118,7 @@
   #bbiline { flex:1; }
   button.mini { padding:3px 9px; font-size:11.5px; border-radius:8px; text-transform:none; letter-spacing:0; color:var(--dim); }
   button.mini.on { background:#3a2d5c; color:#fff; border-color:#5b47a0; }
+  #movetile.bhwarn { border-color:#5c4a1f; }
   /* buzz toast */
   #toast { position:fixed; left:50%; top:18px; transform:translate(-50%, -250%); visibility:hidden; background:#2a2140; border:1px solid #5b47a0; color:#fff; padding:12px 22px; border-radius:14px;
            font-size:18px; font-weight:700; box-shadow:0 10px 40px rgba(0,0,0,.5); transition:transform .25s; z-index:9; }
@@ -197,7 +198,7 @@
   <div class="tile"><div class="label">Beat interval</div><div class="big" id="bbi">–<small>ms</small></div><div class="sub">time between the last two heartbeats</div></div>
   <div class="tile"><div class="label">HRV</div><div class="big" id="hrv">–<small>ms</small></div><div class="sub" id="hrvsub">beat-to-beat variability (RMSSD)</div></div>
   <div class="tile"><div class="label">Breathing</div><div class="big" id="rr">–<small>/min</small></div><div class="sub">breaths per minute, from the pulse</div></div>
-  <div class="tile"><div class="label">Movement</div><div class="big" id="move" style="font-size:30px;margin-top:8px">–</div><div class="sub">from the wrist accelerometer</div></div>
+  <div class="tile" id="movetile"><div class="label">Movement</div><div class="big" id="move" style="font-size:30px;margin-top:8px">–</div><div class="sub" id="bhold" title="Experimental: while the wrist is still, watches for beat intervals shortening with a weaker pulse, then a rebound. Not validated; never a medical alarm.">from the wrist accelerometer</div></div>
 </section>
 
 <section class="grid">
@@ -352,7 +353,7 @@ function handle(m) {
     case 'bbi': if (m.ms > 250 && m.ms < 2000) { S.lastBandBBI = Date.now(); addBBI(m.ms); } break;
     case 'snr': S.snrs.push([Date.now() / 1000, m.v]); trimT(S.snrs, Date.now() / 1000, 10); break;
     case 'rr': if (m.v > 0 && m.v < 60) $('rr').innerHTML = `${m.v}<small>/min</small>`; break;
-    case 'wave': if (isFinite(m.v)) { S.wave.push([m.ts, m.v]); trimT(S.wave, m.ts, 10); } break;
+    case 'wave': if (isFinite(m.v)) { S.wave.push([m.ts, m.v]); trimT(S.wave, m.ts, 10); bh.pulse(nowS(), m.v); } break;
     case 'imu': for (const p of m.d) for (const q of dg.push(p)) addIMU(q); break;
     case 'buzzed': if (m.why === 'breath') break; toast((m.why === 'recovered' ? 'Recovered: band buzzed, next set when ready' : m.why === 'target' ? 'Target reached: band buzzed, rack it' : 'Band buzzed') + (m.sim ? ' (replay)' : ''), m.why === 'recovered' ? 'ready' : ''); break;
     case 'pull':
@@ -397,6 +398,7 @@ function baselineHR() {   // median HR over the 20 s before now
   return v.length ? v[v.length >> 1] : S.hr;
 }
 function addBBI(ms) {
+  bh.beat(nowS(), ms);
   S.bbi.push(ms); if (S.bbi.length > 60) S.bbi.shift(); S.bbiAll.push([Date.now() / 1000, ms]);
   $('bbi').innerHTML = `${ms}<small>ms</small>`;
   const h = $('heart'); h.classList.add('beat'); setTimeout(() => h.classList.remove('beat'), 140);
@@ -549,6 +551,18 @@ function drawPacer() {
   else { g.fillText('Slow breathing', tx, cy - 9); g.fillText('may speed recovery.', tx, cy + 8); g.fillText('Try the pacer.', tx, cy + 25); }
 }
 
+// ---------- EXPERIMENTAL breath-hold check (wrist still only; a hint, not an alarm) ----------
+const bh = new Coach.BreathHold();
+function tickBreathHold() {
+  const st = S.trust === 'poor' ? 'off' : bh.update(nowS()), el = $('bhold');
+  el.textContent = st === 'off' ? 'from the wrist accelerometer'
+    : st === 'possible' ? 'possible breath hold? keep breathing (experimental)'
+    : st === 'released' || st === 'rebound' ? 'breathing again, heart settling (experimental)'
+    : 'still: breath-hold check on (experimental)';
+  el.style.color = st === 'possible' ? css('--mid') : '';
+  $('movetile').classList.toggle('bhwarn', st === 'possible');
+}
+
 // ---------- post-workout summary ----------
 function openSummary() {
   if (rc.phase === 'active' && rc.reps.length >= 3) { endSet(); rc.reset(); renderSet(); }
@@ -666,7 +680,7 @@ function movement() {
   if (S.imu.length < 20) return;
   const tN = S.imu[S.imu.length - 1][0], r = S.imu.filter(p => p[0] > tN - 2).map(p => Math.hypot(p[1], p[2], p[3]));
   const m = r.reduce((a, b) => a + b, 0) / r.length, sd = Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / r.length);
-  S.moveSd = sd;
+  S.moveSd = sd; bh.still(nowS(), sd < 0.03 && rc.phase !== 'active');
   $('move').textContent = sd < 0.03 ? 'still' : sd < 0.15 ? 'light' : 'active';
   $('move').style.color = sd < 0.03 ? css('--dim') : sd < 0.15 ? css('--x') : css('--acc');
 }
@@ -679,7 +693,7 @@ function frame() {
   if (performance.now() - lastSlow > 250) { lastSlow = performance.now();
     const sm = rc.summary(); bars($('repbars'), sm.speeds, sm.ref);
     plot($('hrline'), [{ d: S.hrs, c: css('--hr'), w: 2 }], 180, { tNow: Date.now() / 1000, minSpan: 20, ticks: [60, 120], tickFmt: k => `-${k / 60}m`, yLabels: true, wait: 'waiting for heart rate…' });
-    movement(); updateTrust(); tickRest(); tickPacer();
+    movement(); updateTrust(); tickRest(); tickPacer(); tickBreathHold();
     if ($('sigcard').classList.contains('resting')) plot($('bbiline'), [{ d: S.bbiAll, c: css('--hr'), w: 2 }], 60, { tNow: Date.now() / 1000, minSpan: 80, ticks: [20, 40], yLabels: true, wait: 'waiting for heartbeats…' }); }
   if ($('sigcard').classList.contains('resting')) drawPacer();
   requestAnimationFrame(frame);

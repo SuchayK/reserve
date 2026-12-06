@@ -70,3 +70,28 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   assert(c.paced === 25 && c.natural === 15 && c.nPaced === 2 && c.nNatural === 1, 'paced compare ' + JSON.stringify(c));
   console.log('pacer ok');
 }
+
+// experimental breath-hold check, on synthetic data: 60 s still and breathing normally, a 20 s hold
+// (beats 12% shorter, pulse amplitude halved), then release with longer beats
+{
+  const run = (hold, still = true) => {
+    const bh = new Coach.BreathHold(); const states = new Set();
+    let tb = 0;
+    for (let t = 0; t < 110; t += 0.08) {
+      const inHold = hold && t >= 60 && t < 80, after = hold && t >= 80 && t < 95;
+      bh.pulse(t, (inHold ? 0.5 : 1) * Math.sin(2 * Math.PI * t * 1.2));
+      const ibi = inHold ? 0.88 : after ? 1.12 : 1.0;   // seconds
+      if (t >= tb + ibi * 0.85) { tb = t; bh.beat(t, Math.round(ibi * 850)); }
+      bh.still(t, still);
+      if (Math.abs(t * 4 - Math.round(t * 4)) < 0.04) states.add(bh.update(t));
+    }
+    return states;
+  };
+  const h = run(true);
+  assert(h.has('possible') && h.has('rebound'), 'hold then rebound: ' + [...h]);
+  const n = run(false);
+  assert(!n.has('possible') && n.has('watching'), 'normal breathing: ' + [...n]);
+  const m = run(true, false);
+  assert(m.size === 1 && m.has('off'), 'moving wrist: off');
+  console.log('breath-hold ok');
+}

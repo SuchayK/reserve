@@ -109,5 +109,51 @@
     return { paced: avg(P), natural: avg(N), nPaced: P.length, nNatural: N.length };
   };
 
+  // ---- EXPERIMENTAL breath-hold check (e.g. holding the breath through a plank or a paused rep) ----
+  // Only runs while the wrist has been still for a while. Looks for beat intervals shortening against the previous
+  // ~30 s together with a drop in pulse-wave amplitude, then a rebound (intervals longer than baseline) after release.
+  // It says "possible breath hold", never more: optical pulse at the wrist is noisy and this is not validated.
+  class BreathHold {
+    constructor(o = {}) {
+      this.o = Object.assign({ stillFor: 12, shorten: 0.9, ampDrop: 0.6, holdFor: 5, rebound: 1.05, reboundWin: 20 }, o);
+      this.beats = []; this.wave = []; this.stillSince = null; this.state = 'off'; this.possibleAt = null; this.since = null; this.releasedAt = null; this.info = null;
+    }
+    beat(t, ms) { this.beats.push([t, ms]); this._trim(t); }
+    pulse(t, v) { this.wave.push([t, v]); }
+    still(t, isStill) { if (!isStill) this.stillSince = null; else if (this.stillSince == null) this.stillSince = t; }
+    _trim(t) { while (this.beats.length && this.beats[0][0] < t - 60) this.beats.shift(); while (this.wave.length && this.wave[0][0] < t - 60) this.wave.shift(); }
+    static med(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; }
+    _amp(a, b) {   // median peak-to-trough of the pulse wave in 2.5 s windows between a and b
+      const out = [];
+      for (let w = a; w + 2.5 <= b; w += 2.5) {
+        const v = this.wave.filter(p => p[0] >= w && p[0] < w + 2.5).map(p => p[1]).sort((x, y) => x - y);
+        if (v.length >= 10) out.push(v[Math.floor(v.length * 0.95)] - v[Math.floor(v.length * 0.05)]);
+      }
+      return BreathHold.med(out);
+    }
+    update(t) {
+      this._trim(t);
+      if (this.stillSince == null || t - this.stillSince < this.o.stillFor) { this.state = 'off'; this.possibleAt = this.releasedAt = this.since = null; return this.state; }
+      const base = BreathHold.med(this.beats.filter(p => p[0] >= t - 40 && p[0] < t - 12).map(p => p[1]));
+      const recentB = this.beats.filter(p => p[0] >= t - 8).map(p => p[1]), recent = BreathHold.med(recentB);
+      const baseN = this.beats.filter(p => p[0] >= t - 40 && p[0] < t - 12).length;
+      if (base == null || baseN < 6 || recentB.length < 4) { this.state = 'watching'; return this.state; }
+      const ampBase = this._amp(t - 40, t - 12), ampNow = this._amp(t - 7.5, t);
+      const shorter = recent < this.o.shorten * base, ampLow = ampBase != null && ampNow != null && ampNow < this.o.ampDrop * ampBase;
+      this.info = { base, recent, ampBase, ampNow };
+      if (shorter && ampLow) this.since = this.since ?? t; else this.since = null;   // the pattern has to hold for a few seconds
+      if (this.since != null && t - this.since >= this.o.holdFor) { this.state = 'possible'; this.possibleAt = this.possibleAt ?? t; this.releasedAt = null; }
+      else if (this.since != null && this.state === 'possible') { /* keep showing it */ }
+      else if (this.possibleAt != null) {
+        this.releasedAt = this.releasedAt ?? t;
+        if (recent > this.o.rebound * base) this.state = 'rebound';
+        else if (t - this.releasedAt > this.o.reboundWin) { this.state = 'watching'; this.possibleAt = this.releasedAt = null; }
+        else if (this.state !== 'rebound') this.state = 'released';
+      } else this.state = 'watching';
+      return this.state;
+    }
+  }
+  Coach.BreathHold = BreathHold;
+
   if (typeof module !== 'undefined') module.exports = Coach; else root.Coach = Coach;
 })(this);
