@@ -1,7 +1,9 @@
-2026-12-06T14:11:39.234878+00:00
-session=/sdcard/Android/data/com.repsinreserve.reserve/files/sessions/session_080435.jsonl size=958689
-pulls=107 imu0=11 bad=0 catchup=5 streamed=113 partial_imu=154/4592 hr=248 bbi=131
-lag med=1.9 mean=1.99
-pull_ms med=501
-last_hr={'k': 'hr', 'ts': 1796566296, 'bpm': 60, 'conf': 97}
-last_pull={'k': 'pull', 'n': 4, 'ms': 581, 'imu': 17, 'lag': 1.8, 'catchup': 0, 'streamed': True}
+2026-12-06T14:16:44.621955+00:00
+snap=nap_20261206T141644Z.jsonl size_bytes=800000
+pulls=195 imu0=14 bad=0 catchup=0 streamed=209 partial_imu=290/8342 hr=215 bbi=206
+lag med=2 mean=2.06 pull_ms med=501
+hr bpm med=62 conf med=99 last={'k': 'hr', 'ts': 1796566601, 'bpm': 59, 'conf': 99}
+bbi n=206 last={'k': 'bbi', 'ts': 1796566595.823, 'ms': 678}
+imu noise approx std ax/ay/az=None/None/None (last-sample pool n=0)
+partial gap med=None (device_ts units)
+last_pull={'k': 'pull', 'n': 3, 'ms': 515, 'imu': 36, 'lag': 2, 'catchup': 0, 'streamed': True}
