@@ -4,7 +4,7 @@
 // Loaded after the page's inline script, inside an IIFE, so no name here can clash with it.
 (function () {
   const el = id => document.getElementById(id);
-  const REPLAY = !!window.RESERVE_REPLAY;
+  let REPLAY = !!window.RESERVE_REPLAY;   // also turned on when the Android app's Demo mode starts a replay (status 'replay')
 
   /* ---------- gauge: R1's tick ring, filled by rep slowdown (0 to 50%) ---------- */
   const N = 61, CX = 150, CY = 138, RI = 100, RO = 118, A0 = -210, SPAN = 240;
@@ -148,7 +148,8 @@
     box.querySelector('.tn').textContent = i === STEPS.length - 1 ? 'Done' : 'Next';
     box.hidden = false;
   }
-  if (REPLAY) {
+  function mountTour() {
+    if (box) return;
     box = document.createElement('div'); box.id = 'tour'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Tour');
     box.innerHTML = '<span class="tc"></span><b></b><p></p><div><button class="ts">Skip</button><button class="tn">Next</button></div>';   // fixed markup, text set with textContent
     document.body.appendChild(box);
@@ -159,6 +160,13 @@
     go.onclick = () => tourShow(0);
     el('coach').querySelector('.who').appendChild(go);
   }
+  if (REPLAY) mountTour();
+  // Android Demo mode replays the same recording natively and says so with a status message: treat it like the web replay
+  window.addEventListener('reserve:msg', e => {
+    if (REPLAY || !e.detail || e.detail.k !== 'status' || e.detail.s !== 'replay') return;
+    REPLAY = true; el('coachoptin').hidden = true; mountTour();
+    if (history.length) ask('set');
+  });
 
   /* ---------- rail and replay end ---------- */
   document.querySelectorAll('.rail a[data-go]').forEach(a => { a.onclick = e => { e.preventDefault(); const t = document.querySelector(a.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });

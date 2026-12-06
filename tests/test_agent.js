@@ -81,7 +81,8 @@ const raw = (o = {}) => ({ mode: 'replay', question: 'set', goal: 'growth', targ
   assert.strictEqual(Agent.endpoint(loc('http://localhost:8000/'), false), R);
   assert.strictEqual(Agent.endpoint(loc('http://127.0.0.1:8000/'), false), R);
   assert.strictEqual(Agent.endpoint(loc('file:///tmp/ui.html'), false), null);
-  assert.strictEqual(Agent.endpoint(loc('http://localhost:8000/'), true), null);
+  assert.strictEqual(Agent.endpoint(loc('file:///android_asset/web/ui.html'), true), R);
+  assert.strictEqual(Agent.endpoint(loc('file:///android_asset/web/ui.html?coach=off'), true), null);
   assert.strictEqual(Agent.endpoint(loc('https://reserve-waveform.vercel.app/?coach=off'), false), null);
   assert.strictEqual(Agent.endpoint(loc('http://localhost:8000/?coach=on'), true), R);
   assert.strictEqual(Agent.endpoint(loc('file:///tmp/ui.html?coach=on'), false), R);
