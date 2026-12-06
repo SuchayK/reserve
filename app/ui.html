@@ -473,7 +473,11 @@ function updateDrift() {
   if (d.recovRatio != null) parts.push(`recovery ${d.recovRatio.toFixed(1)}x`);
   el.textContent = d.warn ? `Fatigue building: ${d.reasons.join("; ")}.` : `Set ${cur.n} vs set 1: ${parts.join(' · ')}`;
   el.className = 'drift' + (d.warn ? ' warn' : '');
-  if (d.warn && !cur.warned) { cur.warned = true; cues.say(`fatigue${cur.n}`, 'Fatigue is building. Consider a lighter load, or end the workout.', nowS()); renderHistory(); }
+  if (d.warn) {
+    if (!cur.warned) { cur.warned = true; renderHistory(); }
+    // say() dedupes by key; keep offering it, since it is refused while the "Set N done" cue's gap is still running
+    cues.say(`fatigue${cur.n}`, 'Fatigue is building. Consider a lighter load, or end the workout.', nowS());
+  }
 }
 function finishRest(until = nowS()) { REST.on = false; if (history[0] && history[0].rest == null) history[0].rest = (Date.now() - REST.t0) / 1000; updateHRR(until); REST.hrBase = null; renderHistory(); }
 // HR drop in the first 60 s after each set; only trusted HR readings count
