@@ -124,7 +124,7 @@
       <div class="stats">
         <div><b id="vloss">–</b><span class="sub">rep slowdown</span></div>
         <div><b id="tempo">–</b><span class="sub">last rep (s)</span></div>
-        <div><b id="hrrise">–</b><span class="sub">HR rise</span></div>
+        <div><b id="hrrise">–</b><span class="sub">HR rise (peak)</span></div>
       </div>
       <div class="controls">
         <span class="sub" style="margin:0">Buzz my wrist at</span>
@@ -153,11 +153,13 @@
 </section>
 
 <script src="reps.js"></script>
+<script src="deglitch.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const S = { imu: [], wave: [], bbi: [], sig: [], hrs: [], hr: null, lastBandBBI: 0, target: 2 };
 const rc = new RepCounter();
+const dg = new Deglitch();   // drops decoding glitches while the wrist is at rest
 const SET = { hrStart: null, hrPeak: null, buzzed: false, n: 0 };
 const REST = { on: false, t0: 0, hrEnd: null, hrBase: null, ready: false, readyAt: null };
 const history = [];
@@ -188,7 +190,7 @@ function handle(m) {
     case 'bbi': if (m.ms > 250 && m.ms < 2000) { S.lastBandBBI = Date.now(); addBBI(m.ms); } break;
     case 'rr': if (m.v > 0 && m.v < 60) $('rr').innerHTML = `${m.v}<small>/min</small>`; break;
     case 'wave': if (isFinite(m.v)) { S.wave.push([m.ts, m.v]); trimT(S.wave, m.ts, 10); } break;
-    case 'imu': for (const p of m.d) addIMU(p); break;
+    case 'imu': for (const p of m.d) for (const q of dg.push(p)) addIMU(q); break;
     case 'buzzed': toast((m.why === 'recovered' ? 'Recovered: band buzzed, next set when ready' : m.why === 'target' ? 'Target reached: band buzzed, rack it' : 'Band buzzed') + (m.sim ? ' (replay)' : ''), m.why === 'recovered' ? 'ready' : ''); break;
     case 'pull':
       { const el = $('lag');
@@ -203,7 +205,7 @@ function setHR(bpm, conf) {
   if (conf !== undefined) S.hrFromStream = true;
   S.hr = bpm; $('hr').textContent = bpm; S.hrs.push([Date.now() / 1000, bpm]); trimT(S.hrs, Date.now() / 1000, 180);
   if (conf !== undefined) $('hrconf').textContent = conf >= 50 ? `signal confidence ${conf}%` : `weak signal (${conf}%): snug the band`;
-  if (rc.phase === 'active') { SET.hrPeak = Math.max(SET.hrPeak || 0, bpm); if (SET.hrStart != null) $('hrrise').textContent = (bpm >= SET.hrStart ? '+' : '') + (bpm - SET.hrStart); }
+  if (rc.phase === 'active') { SET.hrPeak = Math.max(SET.hrPeak || 0, bpm); if (SET.hrStart != null) $('hrrise').textContent = '+' + Math.max(0, SET.hrPeak - SET.hrStart); }
 }
 function baselineHR() {   // median HR over the 20 s before now
   const t = Date.now() / 1000, v = S.hrs.filter(p => p[0] > t - 20).map(p => p[1]).sort((a, b) => a - b);
@@ -233,13 +235,13 @@ function addIMU(p) {
 }
 function startSet() {
   if (REST.on) finishRest();
-  SET.hrStart = REST.hrBase ?? baselineHR(); SET.hrPeak = S.hr; SET.buzzed = false; SET.n = history.length + 1;
+  SET.hrStart = baselineHR(); SET.hrPeak = S.hr; SET.buzzed = false; SET.n = history.length + 1;   // HR where this set began
   $('hrrise').textContent = '+0';
 }
 function endSet() {
   const sm = rc.summary();
   history.unshift({ n: SET.n, reps: rc.reps.length, rir: sm.rir ?? '–', vl: sm.vl, peak: SET.hrPeak, start: SET.hrStart, rest: null });
-  REST.on = true; REST.ready = false; REST.t0 = Date.now(); REST.hrEnd = S.hr; REST.hrBase = SET.hrStart; REST.readyAt = null;
+  REST.on = true; REST.ready = false; REST.t0 = Date.now(); REST.hrEnd = Math.max(S.hr || 0, SET.hrPeak || 0) || null; REST.hrBase = SET.hrStart; REST.readyAt = null;
   renderHistory();
 }
 function finishRest() { REST.on = false; if (history[0] && history[0].rest == null) history[0].rest = (Date.now() - REST.t0) / 1000; REST.hrBase = null; renderHistory(); }
@@ -267,6 +269,7 @@ const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2,
 function tickRest() {
   if (!REST.on) { $('resttimer').textContent = '–'; $('restbar').style.width = '0'; $('restk').textContent = 'starts when a set ends'; return; }
   const el = (Date.now() - REST.t0) / 1000; $('resttimer').textContent = fmt(el);
+  if (el < 20 && S.hr > (REST.hrEnd || 0)) REST.hrEnd = S.hr;   // HR often peaks just after the last rep
   const base = REST.hrBase ?? S.hr, end = Math.max(REST.hrEnd ?? S.hr, base + 1), now = S.hr ?? end;
   const recovered = Math.max(0, Math.min(1, (end - now) / Math.max(1, end - base)));   // share of the HR rise that is gone
   const timeOk = Math.min(1, el / 45);

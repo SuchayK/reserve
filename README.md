@@ -26,11 +26,12 @@ Sensor Bio's SDK streams heart rate, HRV, breathing and pulse live, but motion o
 later. With Sensor Bio's permission we mapped the band's Bluetooth protocol and built a live path (details in
 [docs/PROTOCOL.md](docs/PROTOCOL.md)):
 
-1. Turn on the band's raw logging for accelerometer + PPG.
+1. Turn on the band's raw accelerometer logging.
 2. Once a second, ask the band for its stored raw packets, save them, verify every CRC and sequence number, then
    acknowledge the batch so the band's queue stays near empty.
 3. Decode the packets with **Sensor Bio's own parser library**, taken from their public Android SDK and run inside the
    Unicorn CPU emulator, so the exact vendor decoder works on a Mac. Output matches the native library row for row.
+4. Drop the rare decoding glitch (one axis jumping by several g while the wrist is at rest) before counting reps.
 
 ```mermaid
 flowchart LR

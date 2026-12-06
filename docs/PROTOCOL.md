@@ -29,7 +29,7 @@ own raw-data sync and decoded it ourselves. Sensor Bio gave us permission to do 
 | Bytes | Meaning |
 |---|---|
 | `FD <algos>` / `FE` | start / stop the live algorithm stream. `algos` bits: hr `01`, hrv `02`, rr `04`, spo2 `08`, ecg `20`, continuous `80`. We send `FD 8F`. |
-| `F5` / `FA <flags>` | get / set raw logging. Flags: enable `01`, ppg `02`, accel `04`, gyro `08`, ecg `10`. We set `07` while live and restore the band's original value on exit. |
+| `F5` / `FA <flags>` | get / set raw logging. Flags: enable `01`, ppg `02`, accel `04`, gyro `08`, ecg `10`. We set `05` (accelerometer only) while live, which keeps batches small, and restore the band's original value on exit. |
 | `08` | raw packet count |
 | `06` | send all stored raw packets (arrive on `f4`, then an end-of-batch packet) |
 | `09 01` | acknowledge the batch just received (the band frees it). `09 00` rejects it. We only acknowledge after the batch is saved to disk and every packet passed CRC with contiguous sequence numbers, the same flow as the SDK's `SB_RawSyncController`. |
@@ -75,5 +75,8 @@ Record output format: `type u8, length u16 LE, CSV row`. Types: 0 ppg, 1 imu, 2 
 
 ## Latency
 
-Polling `06` → verify → `09 01` once a second keeps the band's queue near empty: each batch is a handful of packets that
+Polling `06` → wait for the end-of-batch packet → verify → `09 01` once a second keeps the band's queue near empty: each batch is a handful of packets that
 arrive in ~150 ms, and accelerometer samples reach the dashboard about **1 s** after they happen.
+
+A backlog (for example after the app was stopped) arrives at roughly 45–65 packets/s, so a catch-up batch can take tens of seconds;
+never send another command until the end-of-batch packet (or a few seconds of silence) arrives, or the band drops the connection.
