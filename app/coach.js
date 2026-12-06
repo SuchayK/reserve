@@ -46,11 +46,12 @@
   Coach.trust = function ({ conf = [], hrAge = Infinity, moveSd = 0, snr = [], jump = 0, prev = null } = {}) {
     const R = [], lv = { good: 0, fair: 1, poor: 2 }; let level = 'good';
     const worse = (l, why) => { if (lv[l] > lv[level]) level = l; R.push(why); };
+    let confMed = null;
     const wasGood = prev == null || prev === 'good', wasPoor = prev === 'poor';
     if (hrAge > 60) worse('poor', 'no heart-rate readings');
     else if (hrAge > 10) worse('fair', `no new heart-rate reading for ${Math.round(hrAge)} s`);
     if (hrAge <= 60 && conf.length) {
-      const c = [...conf].sort((a, b) => a - b)[conf.length >> 1];
+      const c = confMed = [...conf].sort((a, b) => a - b)[conf.length >> 1];
       if (c < (wasPoor ? 45 : 40)) worse('poor', `low confidence (${c}%)`);
       else if (c < (wasGood ? 65 : 72)) worse('fair', `confidence ${c}%`);
     }
@@ -58,7 +59,7 @@
     const sv = snr.filter(v => v !== -1).sort((a, b) => a - b);
     if (sv.length >= 3 && sv[sv.length >> 1] <= -230) worse('fair', 'weak optical signal');
     if (jump > 25) worse('fair', 'heart rate jumped');
-    return { level, reasons: R };
+    return { level, reasons: R, conf: confMed };
   };
 
   // ---- heart-rate recovery in the first 60 s after a set (HRR60) ----

@@ -78,7 +78,7 @@
   .rest .timer { font-size:34px; font-weight:750; font-variant-numeric:tabular-nums; }
   .bar { height:8px; background:#232830; border-radius:99px; overflow:hidden; margin-top:6px; }
   .bar i { display:block; height:100%; width:0; background:var(--mid); transition:width .4s; }
-  .hist { margin-top:8px; font-size:12.5px; overflow:auto; min-height:0; }
+  .hist { margin-top:8px; font-size:12.5px; overflow:hidden; min-height:0; flex:1; }   /* rows that don't fit whole are hidden (fitHistory) */
   .hist div { display:grid; grid-template-columns: 52px 62px 1fr 1fr; gap:6px; padding:4px 0; border-top:1px solid var(--line); color:var(--dim); font-variant-numeric:tabular-nums; }
   .hist div b { color:var(--text); font-weight:600; }
   .drift { font-size:12.5px; margin-top:7px; color:var(--dim); }
@@ -403,7 +403,7 @@ function updateTrust() {
     if (t - S.trustCandT < (rank[tr.level] > rank[S.trust] ? 2 : 3)) return;
   }
   S.trustCand = null; S.trust = tr.level;
-  const lastConf = S.confs.length ? S.confs[S.confs.length - 1][1] : null;
+  const lastConf = tr.conf;   // the 6 s median the level is judged on
   $('trust').className = 'sub trust ' + tr.level;
   $('hrconf').textContent = tr.level === 'good' ? `signal good${lastConf != null ? ` · confidence ${lastConf}%` : ''}`
     : `${tr.level === 'fair' ? 'signal fair' : 'signal poor, HR paused'}: ${tr.reasons[0]}`;
@@ -466,7 +466,7 @@ function updateDrift() {
   if (d.recovRatio != null) parts.push(`recovery ${d.recovRatio.toFixed(1)}x`);
   el.textContent = d.warn ? `Fatigue building: ${d.reasons.join("; ")}.` : `Set ${cur.n} vs set 1: ${parts.join(' · ')}`;
   el.className = 'drift' + (d.warn ? ' warn' : '');
-  if (d.warn) { cues.say(`fatigue${cur.n}`, 'Fatigue is building. Consider a lighter load, or end the workout.', nowS()); renderHistory(); }
+  if (d.warn && !cur.warned) { cur.warned = true; cues.say(`fatigue${cur.n}`, 'Fatigue is building. Consider a lighter load, or end the workout.', nowS()); renderHistory(); }
 }
 function finishRest(until = nowS()) { REST.on = false; if (history[0] && history[0].rest == null) history[0].rest = (Date.now() - REST.t0) / 1000; updateHRR(until); REST.hrBase = null; renderHistory(); }
 // HR drop in the first 60 s after each set; only trusted HR readings count
@@ -497,8 +497,17 @@ function renderSet() {
   } else { $('vloss').textContent = '–'; $('rir').textContent = rc.phase === 'active' ? 'measuring…' : '–'; $('rir').style.color = ''; $('rirsub').textContent = 'estimated reps left before failure'; }
   if (rc.phase === 'waiting') $('hrrise').textContent = '–';
 }
+// show only the history rows that fit whole in the Recovery card (newest first); the summary has them all
+function fitHistory() {
+  const box = $('hist'), rows = [...box.children]; rows.forEach(r => r.style.display = '');
+  if (getComputedStyle(box).overflow === 'visible') return;   // phone: the card grows instead
+  const bottom = box.getBoundingClientRect().bottom + 0.5; let hide = false;
+  for (const r of rows) { hide = hide || r.getBoundingClientRect().bottom > bottom; if (hide) r.style.display = 'none'; }
+}
+new ResizeObserver(fitHistory).observe($('hist'));
 function renderHistory() {
-  $('hist').innerHTML = history.slice(0, 6).map(h => `<div><b>Set ${h.n}</b><span><b>${h.reps}</b> reps</span><span>~${h.rir} left · peak ${h.peak ?? '–'} bpm${h.drift && h.drift.warn ? ' · <span class="fat">fatigue</span>' : ''}</span><span>${h.rest != null ? 'rested ' + fmt(h.rest) : REST.on && h === history[0] ? 'resting…' : ''}</span></div>`).join('');
+  setTimeout(fitHistory, 0);
+  $('hist').innerHTML = history.slice(0, 6).map(h => `<div><b>Set ${h.n}</b><span><b>${h.reps}</b> reps</span><span>~${h.rir} left · ${h.peak ?? '–'} bpm${h.drift && h.drift.warn ? ' · <span class="fat">fatigue</span>' : ''}</span><span>${h.rest != null ? 'rested ' + fmt(h.rest) : REST.on && h === history[0] ? 'resting…' : ''}</span></div>`).join('');
 }
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function tickRest() {
