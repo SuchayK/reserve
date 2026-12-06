@@ -47,18 +47,18 @@
   .setcard { flex:none; }
   .phase { display:inline-block; padding:4px 11px; border-radius:99px; font-size:12.5px; font-weight:600; background:#1c2027; color:var(--dim); }
   .phase.active { background:#2a2140; color:var(--acc); } .phase.done { background:#173327; color:var(--good); }
-  .setrow { display:grid; grid-template-columns:1fr 1.2fr; align-items:center; margin-top:6px; }
-  .reps { font-size:76px; font-weight:750; color:var(--acc); line-height:1; font-variant-numeric:tabular-nums; text-align:center; }
+  .setrow { display:grid; grid-template-columns:1fr 1.2fr; align-items:center; margin-top:2px; }
+  .reps { font-size:64px; font-weight:750; color:var(--acc); line-height:1; font-variant-numeric:tabular-nums; text-align:center; }
   .rir { font-size:34px; font-weight:750; line-height:1.05; text-align:center; }
-  .stats { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:8px; text-align:center; }
+  .stats { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:6px; text-align:center; }
   .stats b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
-  .controls { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; justify-content:center; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:7px; flex-wrap:wrap; justify-content:center; }
   .seg { display:inline-flex; border:1px solid #333a45; border-radius:10px; overflow:hidden; }
   .seg button { border:0; border-radius:0; margin:0; padding:6px 11px; background:#1b1f26; color:var(--dim); font-weight:600; }
   .seg button.on { background:#3a2d5c; color:#fff; }
   button { background:#232830; color:var(--text); border:1px solid #333a45; border-radius:10px; padding:6px 13px; font-size:12.5px; cursor:pointer; }
   button:hover { background:#2c323c; }
-  details.how { color:var(--faint); font-size:12px; margin-top:8px; line-height:1.5; }
+  details.how { color:var(--faint); font-size:12px; margin-top:6px; line-height:1.5; }
   details.how summary { cursor:pointer; color:var(--dim); text-align:center; list-style:none; }
   details.how summary::-webkit-details-marker { display:none; }
   details.how p { margin-top:6px; }
@@ -70,6 +70,56 @@
   .hist { margin-top:8px; font-size:12.5px; overflow:auto; min-height:0; }
   .hist div { display:grid; grid-template-columns: 52px 62px 1fr 1fr; gap:6px; padding:4px 0; border-top:1px solid var(--line); color:var(--dim); font-variant-numeric:tabular-nums; }
   .hist div b { color:var(--text); font-weight:600; }
+  .drift { font-size:12.5px; margin-top:7px; color:var(--dim); }
+  .drift:empty { display:none; }
+  .drift.warn { color:var(--mid); font-weight:600; }
+  .hist .fat { color:var(--mid); font-weight:600; }
+  .tiles > .tile { min-width:0; }
+  .trust { display:flex; align-items:center; gap:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .trust .dots { display:inline-flex; gap:3px; flex:none; }
+  .trust .dots i { width:14px; height:6px; border-radius:3px; background:#2a3039; }
+  .trust.good .dots i { background:var(--good); }
+  .trust.fair .dots i:nth-child(-n+2) { background:var(--mid); }
+  .trust.poor .dots i:first-child { background:var(--bad); }
+  .trust.good #hrconf { color:var(--dim); } .trust.fair #hrconf { color:var(--mid); } .trust.poor #hrconf { color:var(--bad); }
+  .hr.untrusted .big { opacity:.35; filter:grayscale(1); transition:opacity .4s; }
+  .pill.accent { color:var(--acc); border-color:#4a3a73; cursor:pointer; }
+  button.pill:hover { background:#1d2129; }
+  /* summary overlay */
+  .overlay { position:fixed; inset:0; background:rgba(5,6,8,.82); z-index:20; overflow:auto; padding:24px; }
+  .overlay[hidden] { display:none; }
+  .sumcard { max-width:1180px; margin:0 auto; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 22px 20px; }
+  .sumcard .what { color:var(--faint); font-size:12px; margin-top:6px; }
+  .sumtiles b small { font-size:13px; color:var(--dim); font-weight:500; }
+  .sumhead { display:flex; align-items:baseline; gap:14px; }
+  .sumhead h1 { font-size:22px; }
+  .sumtiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:9px; margin:14px 0; }
+  .sumtiles div { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:9px 12px; }
+  .sumtiles b { display:block; font-size:24px; font-variant-numeric:tabular-nums; margin-top:2px; }
+  .sumgrid { display:grid; grid-template-columns:1.6fr 1fr; gap:18px; }
+  .sumcol { min-width:0; }
+  .sumcol h2 { font-size:11.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; font-weight:600; margin:6px 0 6px; }
+  .sumcol h2 .k { text-transform:none; letter-spacing:0; font-weight:500; color:var(--faint); margin-left:8px; }
+  .tablewrap { overflow-x:auto; }
+  #sumtable { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  #sumtable th { color:var(--faint); font-weight:600; text-align:right; padding:5px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  #sumtable td { text-align:right; padding:6px 6px; border-bottom:1px solid var(--line); color:var(--dim); white-space:nowrap; }
+  #sumtable th:first-child, #sumtable td:first-child, #sumtable td:last-child, #sumtable th:last-child { text-align:left; }
+  #sumtable td b { color:var(--text); }
+  #sumhr { height:170px; flex:none; margin-top:4px; }
+  #poincare { height:auto; aspect-ratio:1; flex:none; max-height:380px; }
+  @media (max-width: 700px) { .overlay { padding:8px; } .sumcard { padding:14px; } .sumgrid { grid-template-columns:1fr; } }
+  /* between sets: breathing pacer + beat-interval chart replace the rep detector */
+  #sigcard .setview, #sigcard .restview { display:flex; flex-direction:column; flex:1; min-height:0; }
+  #sigcard .restview, #sigcard.resting .setview { display:none; }
+  #sigcard.resting .restview { display:flex; }
+  .restview h2 .spacer { flex:1; }
+  .restrow { display:flex; gap:12px; flex:1; min-height:0; margin-top:6px; }
+  #pacer { flex:0 0 auto; width:270px; }
+  #bbiline { flex:1; }
+  button.mini { padding:3px 9px; font-size:11.5px; border-radius:8px; text-transform:none; letter-spacing:0; color:var(--dim); }
+  button.mini.on { background:#3a2d5c; color:#fff; border-color:#5b47a0; }
+  #movetile.bhwarn { border-color:#5c4a1f; }
   /* buzz toast */
   #toast { position:fixed; left:50%; top:18px; transform:translate(-50%, -250%); visibility:hidden; background:#2a2140; border:1px solid #5b47a0; color:#fff; padding:12px 22px; border-radius:14px;
            font-size:18px; font-weight:700; box-shadow:0 10px 40px rgba(0,0,0,.5); transition:transform .25s; z-index:9; }
@@ -85,12 +135,15 @@
     header { flex-wrap:wrap; gap:6px 8px; }
     .brand .tag, header .spacer, header .team { display:none; }
     .tiles, .grid, .col, .pair { display:contents; }
-    .m-hr { order:1; } .m-set { order:2; } .m-rest { order:3; } .m-speed { order:4; } .m-accel { order:5; } .m-repsig { order:6; }
+    .m-hr { order:1; } .m-set { order:2; } .m-rest { order:3; } .m-speed { order:4; } .m-repsig.resting { order:4; } .m-accel { order:5; } .m-repsig { order:6; }
     .m-ppg { order:7; } .m-hrline { order:8; } .tiles .tile:not(.m-hr) { order:9; }
     .tile, .card { padding:12px 14px; }
     .hr .big { font-size:54px; }
     .tiles .tile:not(.m-hr) .big { font-size:28px; }
     .card canvas { flex:none; height:150px; }
+    header button.pill { min-height:36px; min-width:0; padding:6px 11px; font-size:13px; }
+    .restrow { flex-direction:column; } #pacer { width:100%; height:170px; } #bbiline { height:130px; }
+    .restview h2 { flex-wrap:wrap; }
     .m-speed canvas { height:130px; }
     .reps { font-size:84px; }
     button, .seg button { min-height:44px; min-width:44px; font-size:15px; padding:10px 16px; }
@@ -105,11 +158,34 @@
 </head>
 <body>
 <div id="toast"></div>
+<div id="summary" class="overlay" hidden>
+  <div class="sumcard">
+    <div class="sumhead"><h1>Workout summary</h1><span class="sub" id="sumwhen"></span><span class="spacer"></span>
+      <button id="sumclose">Back to the dashboard</button></div>
+    <div class="sumtiles" id="sumtiles"></div>
+    <div class="sumgrid">
+      <div class="sumcol">
+        <h2>Sets</h2>
+        <div class="tablewrap"><table id="sumtable"></table></div>
+        <h2>Heart rate, whole session <span class="k">shaded = sets</span></h2>
+        <canvas id="sumhr"></canvas>
+      </div>
+      <div class="sumcol">
+        <h2>Poincaré plot <span class="k">each beat interval vs the next</span></h2>
+        <canvas id="poincare"></canvas>
+        <div class="what" id="poincarewhat">A tight cloud along the diagonal means a steady rhythm; a wider cloud means more beat-to-beat variability.
+          SD1 is the spread across the diagonal (short-term, breathing-linked), SD2 along it (slower changes).</div>
+      </div>
+    </div>
+    <div class="what" style="margin-top:10px">HRR60 = how far the heart rate fell in the first 60 s after a set (bigger is better recovery). Estimates for training, not medical measurements.</div>
+  </div>
+</div>
 <header>
   <div class="brand"><h1><span>Re</span>serve</h1><span class="tag">live reps-in-reserve from your wrist · built on the Sensor Bio band</span></div>
   <span id="status" class="pill">waiting for server</span>
   <span id="lag" class="pill" title="How far behind real time the motion data is">motion delay –</span>
   <span id="batt" class="pill">battery –</span>
+  <button id="finish" class="pill accent" title="Show the post-workout summary">Finish workout</button>
   <button id="ledtoggle" class="pill" title="Band LED: blinking red at your target, green when recovered">band light on</button>
   <button id="voice" class="pill" title="Spoken cues: set started, reps left, rack it, ready for the next set">voice on</button>
   <span class="spacer"></span>
@@ -119,11 +195,11 @@
 <section class="tiles">
   <div class="tile hr m-hr"><div class="label">Heart rate</div>
     <div class="big"><span class="heart" id="heart">♥</span> <span id="hr">–</span><small>bpm</small></div>
-    <div class="sub" id="hrconf">waiting for pulse…</div></div>
+    <div class="sub trust" id="trust" title="How much to trust the heart rate right now: HR confidence, optical signal quality and wrist movement"><span class="dots"><i></i><i></i><i></i></span><span id="hrconf">waiting for pulse…</span></div></div>
   <div class="tile"><div class="label">Beat interval</div><div class="big" id="bbi">–<small>ms</small></div><div class="sub">time between the last two heartbeats</div></div>
   <div class="tile"><div class="label">HRV</div><div class="big" id="hrv">–<small>ms</small></div><div class="sub" id="hrvsub">beat-to-beat variability (RMSSD)</div></div>
   <div class="tile"><div class="label">Breathing</div><div class="big" id="rr">–<small>/min</small></div><div class="sub">breaths per minute, from the pulse</div></div>
-  <div class="tile"><div class="label">Movement</div><div class="big" id="move" style="font-size:30px;margin-top:8px">–</div><div class="sub">from the wrist accelerometer</div></div>
+  <div class="tile" id="movetile"><div class="label">Movement</div><div class="big" id="move" style="font-size:30px;margin-top:8px">–</div><div class="sub" id="bhold" title="Experimental: while the wrist is still, watches for beat intervals shortening with a weaker pulse, then a rebound. Not validated; never a medical alarm.">from the wrist accelerometer</div></div>
 </section>
 
 <section class="grid">
@@ -131,9 +207,14 @@
     <div class="card f12 m-accel"><h2>Wrist accelerometer <span class="k legend"><i style="background:var(--x)"></i>X<i style="background:var(--y)"></i>Y<i style="background:var(--z)"></i>Z · in g · last 15 s</span></h2>
       <div class="what">Raw 3-axis motion at 50 samples/s, pulled off the band about once a second. At rest one axis sits near ±1 g (gravity).</div>
       <canvas id="accel"></canvas></div>
-    <div class="card f1 m-repsig"><h2>Rep detector <span class="k">last 15 s</span></h2>
-      <div class="what">The motion boiled down to one line along your arm's main direction of movement. Each up-and-down swing counts as a rep (dots).</div>
-      <canvas id="repsig"></canvas></div>
+    <div class="card f1 m-repsig" id="sigcard">
+      <div class="setview"><h2>Rep detector <span class="k">last 15 s</span></h2>
+        <div class="what">The motion boiled down to one line along your arm's main direction of movement. Each up-and-down swing counts as a rep (dots).</div>
+        <canvas id="repsig"></canvas></div>
+      <div class="restview">
+        <h2>Between sets <span class="k">beat interval, last 60 s · slow breathing makes it swing</span><span class="spacer"></span>
+          <button id="pacerbtn" class="mini">Breathing pacer</button><button id="breathbuzz" class="mini" title="Light wrist pulse at the start of each breath in">Buzz each breath</button></h2>
+        <div class="restrow"><canvas id="pacer"></canvas><canvas id="bbiline"></canvas></div></div></div>
     <div class="pair">
       <div class="card m-ppg"><h2>Pulse <span class="k">optical sensor · last 8 s</span></h2>
         <div class="what">Blood-volume pulse from the band's light sensor. Each bump is one heartbeat.</div>
@@ -157,6 +238,10 @@
         <div><b id="hrrise">–</b><span class="sub">HR rise (peak)</span></div>
       </div>
       <div class="controls">
+        <span class="sub" style="margin:0">Goal</span>
+        <span class="seg" id="goal"><button data-v="strength">Strength</button><button data-v="growth" class="on">Muscle</button><button data-v="endurance">Endurance</button></span>
+      </div>
+      <div class="controls">
         <span class="sub" style="margin:0">Buzz my wrist at</span>
         <span class="seg" id="target"><button data-v="-1">off</button><button data-v="0">0</button><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button></span>
         <span class="sub" style="margin:0">reps left</span>
@@ -166,6 +251,8 @@
         <p>A set starts after 3 evenly spaced reps and ends after 7 s of rest. Each rep's speed is how far the wrist moved divided by how long the rep took.
         As you tire, reps slow down. The slowdown versus your first reps maps to reps left: under 10% ≈ 4+, 20% ≈ 3, 30% ≈ 2, 40% ≈ 1, more ≈ 0.
         When it reaches your target, the band vibrates so you can stop without looking. Between sets, recovery is judged from your heart rate coming back down.
+        Goals: strength stops 2-3 reps short and rests until 90% of the heart-rate rise is gone (at least 2 min); muscle growth 1-2 reps, 70%, 60 s;
+        endurance 0-1 reps, 40%, 30 s.
         These are estimates for training, not medical measurements.</p></details>
     </div>
     <div class="card f1 m-speed"><h2>Rep speed <span class="k">dashed line = your first reps</span></h2>
@@ -177,6 +264,7 @@
         <div><div id="reststatus" class="sub" style="font-size:13px;margin:0">Do a set, then rest here. The band buzzes when your heart rate has recovered.</div>
           <div class="bar"><i id="restbar"></i></div></div>
       </div>
+      <div class="drift" id="drift"></div>
       <div class="hist" id="hist"></div>
     </div>
   </div>
@@ -185,10 +273,11 @@
 <script src="reps.js"></script>
 <script src="deglitch.js"></script>
 <script src="cues.js"></script>
+<script src="coach.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const S = { imu: [], wave: [], bbi: [], sig: [], hrs: [], hr: null, lastBandBBI: 0, target: 2 };
+const S = { hrAll: [], bbiAll: [], imu: [], wave: [], bbi: [], sig: [], hrs: [], confs: [], snrs: [], trust: null, trustHold: 0, moveSd: 0, hr: null, lastBandBBI: 0, target: 2, goal: 'growth' };
 const rc = new RepCounter();
 const dg = new Deglitch();   // drops decoding glitches while the wrist is at rest
 const SET = { hrStart: null, hrPeak: null, buzzed: false, n: 0 };
@@ -263,10 +352,11 @@ function handle(m) {
       if (Date.now() - S.lastBandBBI > 5000) for (const r of m.rr) addBBI(r);
       break;
     case 'bbi': if (m.ms > 250 && m.ms < 2000) { S.lastBandBBI = Date.now(); addBBI(m.ms); } break;
+    case 'snr': S.snrs.push([Date.now() / 1000, m.v]); trimT(S.snrs, Date.now() / 1000, 10); break;
     case 'rr': if (m.v > 0 && m.v < 60) $('rr').innerHTML = `${m.v}<small>/min</small>`; break;
-    case 'wave': if (isFinite(m.v)) { S.wave.push([m.ts, m.v]); trimT(S.wave, m.ts, 10); } break;
+    case 'wave': if (isFinite(m.v)) { S.wave.push([m.ts, m.v]); trimT(S.wave, m.ts, 10); bh.pulse(nowS(), m.v); } break;
     case 'imu': for (const p of m.d) for (const q of dg.push(p)) addIMU(q); break;
-    case 'buzzed': toast((m.why === 'recovered' ? 'Recovered: band buzzed, next set when ready' : m.why === 'target' ? 'Target reached: band buzzed, rack it' : 'Band buzzed') + (m.sim ? ' (replay)' : ''), m.why === 'recovered' ? 'ready' : ''); break;
+    case 'buzzed': if (m.why === 'breath') break; toast((m.why === 'recovered' ? 'Recovered: band buzzed, next set when ready' : m.why === 'target' ? 'Target reached: band buzzed, rack it' : 'Band buzzed') + (m.sim ? ' (replay)' : ''), m.why === 'recovered' ? 'ready' : ''); break;
     case 'pull':
       { const el = $('lag');
         if (m.catchup > 50) { el.textContent = `catching up on stored motion data (${m.n} packets)…`; el.className = 'pill warn'; }
@@ -279,15 +369,38 @@ function handle(m) {
 function setHR(bpm, conf) {
   if (conf !== undefined) S.hrFromStream = true;
   S.hr = bpm; $('hr').textContent = bpm; S.hrs.push([Date.now() / 1000, bpm]); trimT(S.hrs, Date.now() / 1000, 180);
-  if (conf !== undefined) $('hrconf').textContent = conf >= 50 ? `signal confidence ${conf}%` : `weak signal (${conf}%): snug the band`;
-  if (rc.phase === 'active') { SET.hrPeak = Math.max(SET.hrPeak || 0, bpm); if (SET.hrStart != null) $('hrrise').textContent = '+' + Math.max(0, SET.hrPeak - SET.hrStart); }
+  S.hrAll.push([Date.now() / 1000, bpm, S.trust !== 'poor']);   // whole session, for the summary
+  S.lastHrT = Date.now() / 1000;
+  if (conf !== undefined) { S.confs.push([S.lastHrT, conf]); trimT(S.confs, S.lastHrT, 6); }
+  if (rc.phase === 'active' && S.trust !== 'poor') { SET.hrPeak = Math.max(SET.hrPeak || 0, bpm); if (SET.hrStart != null) $('hrrise').textContent = '+' + Math.max(0, SET.hrPeak - SET.hrStart); }
+}
+// ---------- signal trust: green / amber / red; red greys out the HR and pauses the recovery logic ----------
+function updateTrust() {
+  const t = Date.now() / 1000;
+  if (S.lastHrT == null) return;
+  const recent = S.hrs.filter(p => p[0] > t - 10).map(p => p[1]).sort((a, b) => a - b);
+  const jump = recent.length >= 4 ? Math.abs(S.hr - recent[recent.length >> 1]) : 0;
+  const tr = Coach.trust({ conf: S.confs.filter(p => p[0] > t - 6).map(p => p[1]), hrAge: t - S.lastHrT, moveSd: S.moveSd,
+                           snr: S.snrs.filter(p => p[0] > t - 10).map(p => p[1]), jump });
+  // get worse at once, get better only after 3 s, so the meter doesn't flicker
+  const rank = { good: 0, fair: 1, poor: 2 };
+  if (S.trust && rank[tr.level] < rank[S.trust] && t - S.trustHold < 3) return;
+  if (tr.level !== S.trust) S.trustHold = t;
+  S.trust = tr.level;
+  const lastConf = S.confs.length ? S.confs[S.confs.length - 1][1] : null;
+  $('trust').className = 'sub trust ' + tr.level;
+  $('hrconf').textContent = tr.level === 'good' ? `signal good${lastConf != null ? ` · confidence ${lastConf}%` : ''}`
+    : `${tr.level === 'fair' ? 'signal fair' : 'signal poor, HR paused'}: ${tr.reasons[0]}`;
+  $('trust').title = tr.reasons.length ? `Signal ${tr.level}: ${tr.reasons.join(', ')}` : 'Signal good';
+  document.querySelector('.tile.hr').classList.toggle('untrusted', tr.level === 'poor');
 }
 function baselineHR() {   // median HR over the 20 s before now
   const t = Date.now() / 1000, v = S.hrs.filter(p => p[0] > t - 20).map(p => p[1]).sort((a, b) => a - b);
   return v.length ? v[v.length >> 1] : S.hr;
 }
 function addBBI(ms) {
-  S.bbi.push(ms); if (S.bbi.length > 60) S.bbi.shift();
+  bh.beat(nowS(), ms);
+  S.bbi.push(ms); if (S.bbi.length > 60) S.bbi.shift(); S.bbiAll.push([Date.now() / 1000, ms]);
   $('bbi').innerHTML = `${ms}<small>ms</small>`;
   const h = $('heart'); h.classList.add('beat'); setTimeout(() => h.classList.remove('beat'), 140);
   const v = S.bbi.slice(-31); let s = 0, n = 0;
@@ -309,20 +422,44 @@ function addIMU(p) {
   if (rc.reps.length !== before || rc.phase !== phaseBefore) renderSet();
 }
 function startSet() {
-  if (REST.on) finishRest();
+  const t0 = nowS() - (rc.reps[rc.reps.length - 1].t - rc.reps[0].t);   // the set began at its first rep
+  if (REST.on) finishRest(t0);
   SET.hrStart = baselineHR(); SET.hrPeak = S.hr; SET.buzzed = false; SET.n = history.length + 1;   // HR where this set began
   SET.spokenRir = 99;
+  SET.t0 = t0;
   cues.say(`start${SET.n}`, `Set ${SET.n} started`, nowS());
   $('hrrise').textContent = '+0';
 }
 function endSet() {
   const sm = rc.summary();
-  history.unshift({ n: SET.n, reps: rc.reps.length, rir: sm.rir ?? '–', vl: sm.vl, peak: SET.hrPeak, start: SET.hrStart, rest: null });
+  const tEnd = nowS() - Math.max(0, (S.imu.length ? S.imu[S.imu.length - 1][0] : rc.lastRepT) - rc.lastRepT);   // last rep, not the 7 s later detection
+  history.unshift({ n: SET.n, reps: rc.reps.length, rir: sm.rir ?? '–', vl: sm.vl, peak: SET.hrPeak, start: SET.hrStart, rest: null,
+                    t0: SET.t0 ?? tEnd, tEnd, recov: null, hrr60: undefined });
   cues.say(`end${SET.n}`, `Set ${SET.n} done. ${rc.reps.length} reps.`, nowS());
-  REST.on = true; REST.ready = false; REST.t0 = Date.now(); REST.hrEnd = Math.max(S.hr || 0, SET.hrPeak || 0) || null; REST.hrBase = SET.hrStart; REST.readyAt = null;
-  renderHistory();
+  REST.on = true; REST.ready = false; REST.t0 = Date.now(); REST.hrEnd = Math.max(S.hr || 0, SET.hrPeak || 0) || null; REST.hrBase = SET.hrStart; REST.readyAt = null; REST.lastRec = null;
+  renderHistory(); updateDrift();
 }
-function finishRest() { REST.on = false; if (history[0] && history[0].rest == null) history[0].rest = (Date.now() - REST.t0) / 1000; REST.hrBase = null; renderHistory(); }
+// ---------- fatigue drift: this set vs set 1 (>= 30% fewer reps or >= 2x the recovery time) ----------
+function updateDrift() {
+  const el = $('drift'), cur = history[0], first = history[history.length - 1];
+  if (!cur || history.length < 2) { el.textContent = ''; return; }
+  const soFar = REST.on && !REST.ready && cur.recov == null ? (Date.now() - REST.t0) / 1000 : null;
+  const d = Coach.drift(first, cur, soFar); cur.drift = d;
+  if (!d) { el.textContent = ''; return; }
+  const pctTxt = Math.round(-d.repDrop * 100), parts = [`reps ${pctTxt >= 0 ? '+' : ''}${pctTxt}%`];
+  if (d.recovRatio != null) parts.push(`recovery ${d.recovRatio.toFixed(1)}x`);
+  el.textContent = d.warn ? `Fatigue building: ${d.reasons.join("; ")}.` : `Set ${cur.n} vs set 1: ${parts.join(' · ')}`;
+  el.className = 'drift' + (d.warn ? ' warn' : '');
+  if (d.warn) { cues.say(`fatigue${cur.n}`, 'Fatigue is building. Consider a lighter load, or end the workout.', nowS()); renderHistory(); }
+}
+function finishRest(until = nowS()) { REST.on = false; if (history[0] && history[0].rest == null) history[0].rest = (Date.now() - REST.t0) / 1000; updateHRR(until); REST.hrBase = null; renderHistory(); }
+// HR drop in the first 60 s after each set; only trusted HR readings count
+// until = when the next set started (rest cut short), or null while still resting
+function updateHRR(until) {
+  const h = history[0]; if (!h || h.hrr60 !== undefined) return;
+  if (until == null && nowS() < h.tEnd + 66) return;
+  h.hrr60 = Coach.hrr60(S.hrAll.filter(p => p[2]), h.tEnd, until ?? Infinity);
+}
 const rirNum = r => r == null ? null : r === '4+' ? 4 : +r;
 function renderSet() {
   const sm = rc.summary(), L = rc.reps;
@@ -341,32 +478,164 @@ function renderSet() {
       if (!SET.buzzed && S.target >= 0 && rn <= S.target) { SET.buzzed = true; buzz('target', 'on', 1); led('target', 1, 0, 0, 1, 5); cues.say(`rack${SET.n}`, 'Rack it', nowS(), true); }
       else if (!SET.buzzed && rn < SET.spokenRir) { SET.spokenRir = rn; if (rn <= 3) cues.say(`rir${SET.n}_${rn}`, Cues.repsLeft(rn), nowS()); }
     }
-  } else { $('vloss').textContent = '–'; $('rir').textContent = rc.phase === 'active' ? 'measuring…' : '–'; $('rir').style.color = ''; }
+  } else { $('vloss').textContent = '–'; $('rir').textContent = rc.phase === 'active' ? 'measuring…' : '–'; $('rir').style.color = ''; $('rirsub').textContent = 'estimated reps left before failure'; }
   if (rc.phase === 'waiting') $('hrrise').textContent = '–';
 }
 function renderHistory() {
-  $('hist').innerHTML = history.slice(0, 6).map(h => `<div><b>Set ${h.n}</b><span><b>${h.reps}</b> reps</span><span>~${h.rir} left · peak ${h.peak ?? '–'} bpm</span><span>${h.rest != null ? 'rested ' + fmt(h.rest) : REST.on && h === history[0] ? 'resting…' : ''}</span></div>`).join('');
+  $('hist').innerHTML = history.slice(0, 6).map(h => `<div><b>Set ${h.n}</b><span><b>${h.reps}</b> reps</span><span>~${h.rir} left · peak ${h.peak ?? '–'} bpm${h.drift && h.drift.warn ? ' · <span class="fat">fatigue</span>' : ''}</span><span>${h.rest != null ? 'rested ' + fmt(h.rest) : REST.on && h === history[0] ? 'resting…' : ''}</span></div>`).join('');
 }
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function tickRest() {
-  if (!REST.on) { $('resttimer').textContent = '–'; $('restbar').style.width = '0'; $('restk').textContent = 'starts when a set ends'; return; }
+  if (!REST.on) { $('resttimer').textContent = '–'; $('restbar').style.width = '0'; $('restk').textContent = 'starts when a set ends';
+    $('reststatus').textContent = rc.phase === 'active' ? 'Set in progress. Rest starts when it ends.' : 'Do a set, then rest here. The band buzzes when your heart rate has recovered.';
+    $('reststatus').style.color = ''; return; }
   const el = (Date.now() - REST.t0) / 1000; $('resttimer').textContent = fmt(el);
-  if (el < 20 && S.hr > (REST.hrEnd || 0)) REST.hrEnd = S.hr;   // HR often peaks just after the last rep
+  const paused = S.trust === 'poor';   // don't judge recovery from a heart rate we can't trust
+  if (el < 20 && !paused && S.hr > (REST.hrEnd || 0)) REST.hrEnd = S.hr;   // HR often peaks just after the last rep
   const base = REST.hrBase ?? S.hr, end = Math.max(REST.hrEnd ?? S.hr, base + 1), now = S.hr ?? end;
-  const recovered = Math.max(0, Math.min(1, (end - now) / Math.max(1, end - base)));   // share of the HR rise that is gone
-  const timeOk = Math.min(1, el / 45);
-  const prog = Math.min(1, Math.max(Math.min(recovered / 0.7, timeOk), el / 180));
+  let recovered = Math.max(0, Math.min(1, (end - now) / Math.max(1, end - base)));   // share of the HR rise that is gone
+  if (paused) recovered = REST.lastRec ?? 0; else REST.lastRec = recovered;
+  const G = Coach.GOALS[S.goal], prog = Coach.recoveryProgress(S.goal, recovered, el);
   $('restbar').style.width = (prog * 100).toFixed(0) + '%';
   $('restbar').style.background = prog >= 1 ? css('--good') : css('--mid');
   $('restk').textContent = `HR ${end} → ${now} bpm · baseline ${base}`;
-  if (!REST.ready && prog >= 1) { REST.ready = true; REST.readyAt = el; buzz('recovered', 'pulse', 2); led('recovered', 0, 1, 0, 0, 5); cues.say(`ready${history.length + 1}`, `Recovered. Ready for set ${history.length + 1}`, nowS(), true); }
-  $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}${el < 45 ? ` · minimum rest ${fmt(45)}` : ''}.`;
+  if (!REST.ready && prog >= 1 && (!paused || el >= G.max)) { REST.ready = true; REST.readyAt = el; if (history[0]) history[0].recov = el; updateDrift(); buzz('recovered', 'pulse', 2); led('recovered', 0, 1, 0, 0, 5); cues.say(`ready${history.length + 1}`, `Recovered. Ready for set ${history.length + 1}`, nowS(), true); }
+  $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : paused ? 'Recovery check paused: the heart-rate signal is unreliable right now.' : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone (goal ${Math.round(G.frac * 100)}%)${el < G.min ? ` · minimum rest ${fmt(G.min)}` : ''}${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}.`;
   $('reststatus').style.color = REST.ready ? css('--good') : '';
+  if (!REST.ready) updateDrift();
+  updateHRR(null);
 }
 $('reset').onclick = () => { if (rc.phase === 'active' && rc.reps.length >= 3) endSet(); rc.reset(); if (REST.on) finishRest(); renderSet(); };
 $('testbuzz').onclick = () => buzz('test', 'pulse', 1);
-document.querySelectorAll('#target button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('#target button').forEach(x => x.classList.toggle('on', x === b)); S.target = +b.dataset.v; });
+function setTarget(v) { S.target = v; document.querySelectorAll('#target button').forEach(x => x.classList.toggle('on', +x.dataset.v === v)); }
+document.querySelectorAll('#target button').forEach(b => b.onclick = () => setTarget(+b.dataset.v));
+// goal mode: picks the default buzz target and the recovery rule (Coach.GOALS); the target can still be changed by hand
+function setGoal(g) {
+  if (!Coach.GOALS[g]) g = 'growth';
+  S.goal = g; localStorage.setItem('reserve.goal', g); setTarget(Coach.GOALS[g].target);
+  document.querySelectorAll('#goal button').forEach(x => x.classList.toggle('on', x.dataset.v === g));
+}
+document.querySelectorAll('#goal button').forEach(b => b.onclick = () => setGoal(b.dataset.v));
+setGoal(new URLSearchParams(location.search).get('goal') || localStorage.getItem('reserve.goal') || 'growth');
+
+// ---------- breathing pacer between sets (5 s in / 5 s out) ----------
+const PACE = { on: localStorage.getItem('reserve.pacer') === 'on', buzz: localStorage.getItem('reserve.breathbuzz') === 'on', t0: null, lastBreath: -1, lastTick: null };
+function renderPacerBtns() { $('pacerbtn').classList.toggle('on', PACE.on); $('pacerbtn').textContent = PACE.on ? 'Pacer on' : 'Breathing pacer';
+  $('breathbuzz').classList.toggle('on', PACE.buzz); $('breathbuzz').style.display = PACE.on ? '' : 'none'; }
+$('pacerbtn').onclick = () => { PACE.on = !PACE.on; PACE.t0 = null; localStorage.setItem('reserve.pacer', PACE.on ? 'on' : 'off'); renderPacerBtns(); };
+$('breathbuzz').onclick = () => { PACE.buzz = !PACE.buzz; localStorage.setItem('reserve.breathbuzz', PACE.buzz ? 'on' : 'off'); renderPacerBtns(); };
+renderPacerBtns();
+function tickPacer() {   // every 250 ms: which view to show, haptic per breath, and paced time for HRR60 comparisons
+  const resting = REST.on && rc.phase !== 'active';
+  $('sigcard').classList.toggle('resting', resting);
+  const t = nowS(), dt = PACE.lastTick == null ? 0 : Math.min(1, t - PACE.lastTick); PACE.lastTick = t;
+  if (!resting || !PACE.on) { PACE.t0 = null; PACE.lastBreath = -1; return; }
+  if (PACE.t0 == null) PACE.t0 = t;
+  const p = Coach.pacer(t - PACE.t0);
+  if (p.breath !== PACE.lastBreath) { PACE.lastBreath = p.breath; if (PACE.buzz) send({ cmd: 'buzz', why: 'breath', pattern: 'pulse', seconds: 1, intensity: 30 }); }
+  const h = history[0], el = (Date.now() - REST.t0) / 1000;
+  if (h && el <= 60) { h.pacedSec = (h.pacedSec || 0) + dt; if (h.pacedSec >= 30) h.paced = true; }   // paced for at least half of the first minute
+}
+function drawPacer() {
+  const c = $('pacer'); if (!c.offsetParent) return;
+  const [g, W, H] = setup(c), R1 = Math.max(10, Math.min(H / 2 - 4, W * 0.3)), cx = R1 + 4, cy = H / 2, R0 = R1 * 0.3, tx = cx + R1 + 14;
+  g.strokeStyle = css('--line'); g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R1, 0, 7); g.stroke();
+  const on = PACE.on && PACE.t0 != null, p = on ? Coach.pacer(nowS() - PACE.t0) : null;
+  if (on) {
+    const r = R0 + (R1 - R0) * p.size, grd = g.createRadialGradient(cx, cy, r * 0.2, cx, cy, r);
+    grd.addColorStop(0, 'rgba(77,163,255,.6)'); grd.addColorStop(1, 'rgba(61,220,151,.35)');
+    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+    g.fillStyle = css('--text'); g.font = '700 22px sans-serif'; g.textAlign = 'center'; g.fillText(p.left, cx, cy + 8); g.textAlign = 'start';
+  }
+  g.fillStyle = on ? css('--text') : css('--faint'); g.font = on ? '600 17px sans-serif' : '13px sans-serif';
+  if (on) { g.fillText(p.phase === 'in' ? 'Breathe in' : 'Breathe out', tx, cy - 4); g.fillStyle = css('--dim'); g.font = '12px sans-serif'; g.fillText('5 s in, 5 s out', tx, cy + 15); }
+  else { g.fillText('Slow breathing', tx, cy - 9); g.fillText('may speed recovery.', tx, cy + 8); g.fillText('Try the pacer.', tx, cy + 25); }
+}
+
+// ---------- EXPERIMENTAL breath-hold check (wrist still only; a hint, not an alarm) ----------
+const bh = new Coach.BreathHold();
+function tickBreathHold() {
+  const st = S.trust === 'poor' ? 'off' : bh.update(nowS()), el = $('bhold');
+  el.textContent = st === 'off' ? 'from the wrist accelerometer'
+    : st === 'possible' ? 'possible breath hold? keep breathing (experimental)'
+    : st === 'released' || st === 'rebound' ? 'breathing again, heart settling (experimental)'
+    : 'still: breath-hold check on (experimental)';
+  el.style.color = st === 'possible' ? css('--mid') : '';
+  $('movetile').classList.toggle('bhwarn', st === 'possible');
+}
+
+// ---------- post-workout summary ----------
+function openSummary() {
+  if (rc.phase === 'active' && rc.reps.length >= 3) { endSet(); rc.reset(); renderSet(); }
+  $('summary').hidden = false; renderSummary();
+}
+$('finish').onclick = openSummary;
+$('sumclose').onclick = () => { $('summary').hidden = true; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('summary').hidden = true; });
+function renderSummary() {
+  const sets = history.slice().reverse(), last = history[0];
+  const tot = Coach.totals(sets), pc = Coach.poincare(S.bbiAll.map(p => p[1]));
+  const trusted = S.hrAll.filter(p => p[2]).map(p => p[1]);
+  const lastHRR = last ? (last.hrr60 !== undefined ? last.hrr60 : Coach.hrr60(S.hrAll.filter(p => p[2]), last.tEnd)) : null;
+  const tile = (k, v, sub = '') => `<div><span class="label">${k}</span><b>${v}</b>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`;
+  $('sumwhen').textContent = new Date().toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + ` · goal: ${Coach.GOALS[S.goal].label.toLowerCase()}`;
+  $('sumtiles').innerHTML = [
+    tile('Sets', tot ? tot.sets : 0),
+    tile('Total reps', tot ? tot.reps : 0),
+    tile('Workout time', tot ? fmt(tot.duration) : '–', 'first rep to last'),
+    tile('Average rest', tot && tot.avgRest != null ? fmt(tot.avgRest) : '–'),
+    tile('HRR60, last set', lastHRR ? `−${lastHRR.drop}<small> bpm</small>` : '–', lastHRR ? `${lastHRR.peak} → ${lastHRR.at60} bpm` : last ? 'needs 60 s of rest after the set' : ''),
+    tile('Peak heart rate', trusted.length ? Math.max(...trusted) : '–', trusted.length ? `lowest ${Math.min(...trusted)}` : ''),
+    (() => { const c = Coach.pacedCompare(sets); return c.nPaced && c.nNatural ? tile('HRR60 paced / natural', `−${Math.round(c.paced)} / −${Math.round(c.natural)}`, `bpm · ${c.nPaced} paced, ${c.nNatural} natural rests`)
+      : tile('Paced breathing', c.nPaced ? `${c.nPaced} rest${c.nPaced > 1 ? 's' : ''}` : '–', c.nPaced ? 'do a natural rest too, to compare' : 'try the pacer between sets'); })(),
+    tile('SD1 / SD2', pc.sd1 != null ? `${Math.round(pc.sd1)} / ${Math.round(pc.sd2)}` : '–', `ms · ${pc.pts.length} beat pairs`),
+  ].join('');
+  const head = ['Set', 'Reps', 'Reps left', 'Slowdown', 'Peak HR', 'HR rise', 'Rest', 'Recovered in', 'HRR60', 'Notes'];
+  $('sumtable').innerHTML = `<tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>` + (sets.length ? sets.map(h => {
+    const notes = [h.drift && h.drift.warn ? '<span class="fat">fatigue</span>' : '', h.paced ? 'paced breathing' : ''].filter(Boolean).join(' · ');
+    const r = h.hrr60;
+    return `<tr><td><b>Set ${h.n}</b></td><td><b>${h.reps}</b></td><td>~${h.rir}</td><td>${h.vl != null ? Math.round(h.vl * 100) + '%' : '–'}</td>
+      <td>${h.peak ?? '–'}</td><td>${h.peak != null && h.start != null ? '+' + Math.max(0, h.peak - h.start) : '–'}</td>
+      <td>${h.rest != null ? fmt(h.rest) : h === last && REST.on ? fmt((Date.now() - REST.t0) / 1000) + '…' : '–'}</td>
+      <td>${h.recov != null ? fmt(h.recov) : '–'}</td><td>${r ? '−' + r.drop : '–'}</td><td>${notes}</td></tr>`;
+  }).join('') : `<tr><td colspan="10" style="text-align:left;padding:14px 6px">No sets yet.</td></tr>`);
+  drawSessionHR(sets); drawPoincare(pc);
+}
+setInterval(() => { if (!$('summary').hidden) renderSummary(); }, 2000);
+function drawSessionHR(sets) {
+  const [g, W, H] = setup($('sumhr')), d = S.hrAll;
+  if (d.length < 2) return empty(g, W, H, 'no heart-rate data yet');
+  const t0 = d[0][0], t1 = d[d.length - 1][0], span = Math.max(60, t1 - t0), v = d.map(p => p[1]);
+  const lo = Math.min(...v) - 5, hi = Math.max(...v) + 5, pad = 14;
+  const sx = t => 34 + (t - t0) / span * (W - 40), sy = b => H - pad - (b - lo) / (hi - lo) * (H - 2 * pad);
+  g.fillStyle = 'rgba(180,140,255,.16)';
+  for (const s of sets) { g.fillRect(sx(s.t0), 0, Math.max(2, sx(s.tEnd) - sx(s.t0)), H - pad); g.fillStyle = css('--acc'); g.font = '10px sans-serif'; g.fillText(s.n, sx(s.t0) + 3, 11); g.fillStyle = 'rgba(180,140,255,.16)'; }
+  g.fillStyle = css('--faint'); g.font = '10px sans-serif';
+  g.fillText(Math.round(hi - 5), 4, sy(hi - 5) + 4); g.fillText(Math.round(lo + 5), 4, sy(lo + 5) + 4);
+  for (let m = 0; m <= span / 60; m += span > 900 ? 5 : span > 300 ? 2 : 1) g.fillText(`${m}m`, sx(t0 + m * 60), H - 2);
+  g.strokeStyle = css('--hr'); g.lineWidth = 1.8; g.beginPath(); let pen = false;
+  for (const p of d) { if (!p[2]) { pen = false; continue; } pen ? g.lineTo(sx(p[0]), sy(p[1])) : g.moveTo(sx(p[0]), sy(p[1])); pen = true; }
+  g.stroke();
+}
+function drawPoincare(pc) {
+  const c = $('poincare'), [g, W, H] = setup(c);
+  if (pc.pts.length < 5) return empty(g, W, H, 'needs more heartbeats…');
+  const all = pc.pts.flat(), lo = pct(all, 0.01) - 30, hi = pct(all, 0.99) + 30, pad = 26;
+  const sx = v => pad + (v - lo) / (hi - lo) * (W - pad - 8), sy = v => H - pad - (v - lo) / (hi - lo) * (H - pad - 8);
+  g.strokeStyle = css('--line'); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(sx(lo), sy(lo)); g.lineTo(sx(hi), sy(hi)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = css('--faint'); g.font = '10px sans-serif';
+  g.fillText(`${Math.round(lo)}`, pad, H - 8); g.fillText(`${Math.round(hi)} ms`, W - 48, H - 8); g.fillText('beat n (ms) →', W / 2 - 30, H - 8);
+  g.save(); g.translate(10, H / 2 + 30); g.rotate(-Math.PI / 2); g.fillText('beat n+1 (ms) →', 0, 0); g.restore();
+  g.fillStyle = 'rgba(255,77,94,.45)';
+  for (const [a, b] of pc.pts) { g.beginPath(); g.arc(sx(a), sy(b), 2.6, 0, 7); g.fill(); }
+  if (pc.sd1 != null) {   // SD1/SD2 ellipse around the mean, rotated 45 degrees
+    const m = pc.pts.reduce((s, p) => s + p[0], 0) / pc.pts.length, k = (W - pad - 8) / (hi - lo);
+    g.save(); g.beginPath(); g.rect(pad, 0, W - pad, H - pad); g.clip();
+    g.strokeStyle = css('--acc'); g.lineWidth = 1.5; g.beginPath();
+    g.ellipse(sx(m), sy(m), pc.sd2 * 2 * k, pc.sd1 * 2 * k, -Math.PI / 4, 0, 7); g.stroke(); g.restore();
+    g.fillStyle = css('--acc'); g.font = '11px sans-serif'; g.fillText(`SD1 ${Math.round(pc.sd1)} ms · SD2 ${Math.round(pc.sd2)} ms`, pad + 6, 16);
+  }
+}
 
 // ---------- drawing ----------
 function setup(c) { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1;
@@ -413,6 +682,7 @@ function movement() {
   if (S.imu.length < 20) return;
   const tN = S.imu[S.imu.length - 1][0], r = S.imu.filter(p => p[0] > tN - 2).map(p => Math.hypot(p[1], p[2], p[3]));
   const m = r.reduce((a, b) => a + b, 0) / r.length, sd = Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / r.length);
+  S.moveSd = sd; bh.still(nowS(), sd < 0.03 && rc.phase !== 'active');
   $('move').textContent = sd < 0.03 ? 'still' : sd < 0.15 ? 'light' : 'active';
   $('move').style.color = sd < 0.03 ? css('--dim') : sd < 0.15 ? css('--x') : css('--acc');
 }
@@ -425,7 +695,9 @@ function frame() {
   if (performance.now() - lastSlow > 250) { lastSlow = performance.now();
     const sm = rc.summary(); bars($('repbars'), sm.speeds, sm.ref);
     plot($('hrline'), [{ d: S.hrs, c: css('--hr'), w: 2 }], 180, { tNow: Date.now() / 1000, minSpan: 20, ticks: [60, 120], tickFmt: k => `-${k / 60}m`, yLabels: true, wait: 'waiting for heart rate…' });
-    movement(); tickRest(); }
+    movement(); updateTrust(); tickRest(); tickPacer(); tickBreathHold();
+    if ($('sigcard').classList.contains('resting')) plot($('bbiline'), [{ d: S.bbiAll, c: css('--hr'), w: 2 }], 60, { tNow: Date.now() / 1000, minSpan: 80, ticks: [20, 40], yLabels: true, wait: 'waiting for heartbeats…' }); }
+  if ($('sigcard').classList.contains('resting')) drawPacer();
   requestAnimationFrame(frame);
 }
 connect(); frame();

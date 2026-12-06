@@ -43,3 +43,5 @@ const Cues = require('../app/cues.js');
   if (Cues.repsLeft(2) !== 'Two reps left' || Cues.repsLeft(1) !== 'One rep left' || Cues.repsLeft(0) !== 'Near failure') throw new Error('repsLeft wording');
   console.log('cues ok');
 }
+
+require('./test_coach.js');
