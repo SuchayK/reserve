@@ -1,11 +1,12 @@
-# Reserve: live reps-in-reserve from your wrist
+# Reserve: a band-powered workout tracker
 
 **Hack the Waveform (SHP × Sensor Bio) · Team 8: Suchay Kommisetty, Toyeshh Medikonda, Gatik Goyal**
 
-Lifters train by *reps in reserve* (RIR): how many more reps you could have done before failure. Stopping at 1–3 RIR
-gets most of the strength gain with far less fatigue, but people are bad at judging it mid-set. **Reserve** judges it for
-you from the Sensor Bio band on your wrist, and **buzzes the band when you hit your target**, so you can rack the weight
-without looking at a screen. Between sets it watches your heart rate come back down and buzzes again when you're recovered.
+**Reserve** is a workout tracker in the same class as Strong or Hevy: pick today's split, log each exercise's sets with
+weight and reps, and watch your progress over time, saved only on your device. The Sensor Bio band on your wrist adds
+what a typed log can't see. It counts reps from live wrist motion, estimates how many reps you have left (*reps in
+reserve*), **buzzes the band at the number you picked** so you can rack the weight without looking, times your recovery
+from your heart rate, and flags unsafe patterns such as an untrustworthy optical heart rate or fatigue drift.
 
 ![Reserve dashboard](docs/dashboard.png)
 
@@ -15,6 +16,8 @@ without looking at a screen. Between sets it watches your heart rate come back d
 
 ## What it does
 
+* **Logs the workout:** today's split, exercises, weight × reps per set, reps left and rest, with sets and volume
+  charted over past sessions. Stored in the browser on your device.
 * **Counts reps live** from the band's accelerometer (50 Hz, ~1 s behind real time).
 * **Estimates reps left** from how much your reps slow down versus your first reps (velocity loss, the same idea behind
   velocity-based training), shown as rep-by-rep speed bars that go green → amber → red.
@@ -22,7 +25,9 @@ without looking at a screen. Between sets it watches your heart rate come back d
 * **Recovery coach:** after a set it tracks how much of your heart-rate rise is gone and buzzes when you're ready.
 * **Live physiology** alongside: heart rate and signal confidence, beat-to-beat intervals, HRV (RMSSD), breathing rate,
   the optical pulse waveform, and a 3-minute heart-rate trace.
-* **Set history** with reps, estimated RIR, peak heart rate and rest time.
+* **Set history** with reps, estimated reps left, peak heart rate and rest time.
+* **AI coach** (opt-in): reads each set against your earlier ones and suggests the next move, with every number checked
+  against your data and an offline fallback.
 
 ## The hard part: live motion data
 
