@@ -21,6 +21,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -57,19 +58,24 @@ class MainActivity : AppCompatActivity() {
         band = BandClient(applicationContext) { post(it) }
         replayer = Replayer(applicationContext) { post(it) }
 
-        val root = FrameLayout(this)
+        // WebView on top, then a slim strip of its own for the Demo / Use band pill, so the pill never covers the dashboard
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.setBackgroundColor(BG)
         web = WebView(this)
-        root.addView(web, FrameLayout.LayoutParams(-1, -1))
+        root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
+        val strip = FrameLayout(this)
+        root.addView(strip, LinearLayout.LayoutParams(-1, dp(STRIP_DP)))
         modeBtn = TextView(this).apply {
-            setTextColor(Color.parseColor("#cfd6e4"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            val p = dp(10); setPadding(dp(14), p, dp(14), p)
-            background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(Color.parseColor("#cc232833")) }
-            alpha = 0.85f
+            setTextColor(Color.parseColor("#9aa3b2"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setPadding(dp(10), dp(2), dp(10), dp(2))
+            background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(Color.parseColor("#232833")) }
+            minHeight = 0; minimumHeight = 0
+            // the visible pill is small; the touch target extends over the whole strip height
             setOnClickListener { setDemo(!demo) }
         }
-        root.addView(modeBtn, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(12), dp(12)) })
+        strip.setOnClickListener { setDemo(!demo) }
+        strip.addView(modeBtn, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.END).apply { setMargins(0, 0, dp(12), 0) })
         setContentView(root)
         // targetSdk 35 is edge-to-edge: keep the dashboard clear of the status and navigation bars
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
@@ -219,6 +225,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val FLUSH_MS = 50L
+        private const val STRIP_DP = 26
         /** Debug builds: every 10 s log long tasks (>50 ms), page frame rate and time spent handling messages. */
         private const val PERF_PROBE = """
 (function(){

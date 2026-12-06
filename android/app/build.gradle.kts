@@ -15,7 +15,7 @@ val jniOut = layout.buildDirectory.dir("generated/sbJniLibs")
 // Copy the shared dashboard (ui.html, reps.js, deglitch.js, any other .js) into the APK's assets/web/.
 val copyWebUi by tasks.registering(Sync::class) {
     from(File(repoRoot, "app")) {
-        include("ui.html", "*.js", "*.css", "*.svg")
+        include("ui.html", "*.js", "*.css", "*.svg", "assets/**")
         into("web")
     }
     // the committed demo recording, played by the app's Demo mode (no band needed)
