@@ -3,6 +3,8 @@
 (function (root) {
   'use strict';
   const D = {
+    // a drop in bpm as a signed label: a fall prints "-12", a rise (negative drop) prints "+5"
+    fmt: d => (d >= 0 ? '-' : '+') + Math.abs(d),
     // trusted HR points [[t, bpm, trusted]] from 10 s before tEnd to 90 s after (or until), as [seconds since set end, bpm]
     curve(hrAll, tEnd, until = Infinity) {
       const hi = Math.min(tEnd + 90, until);
@@ -13,9 +15,9 @@
       const m = sets.filter(s => s.hrr60 && typeof s.hrr60.drop === 'number').map(s => ({ n: s.n, drop: s.hrr60.drop }));
       if (m.length < 3) return { kind: 'none', drops: m, text: 'Not enough data: the recovery trend needs 60 s of rest after at least 3 sets.' };
       const first = m[0].drop, last = m[m.length - 1].drop, d = last - first;
-      if (d <= -3) return { kind: 'slower', drops: m, text: `Recovery slowed across sets: HRR60 went from -${first} to -${last} bpm. Fatigue builds; consider longer rests.` };
-      if (d >= 3) return { kind: 'faster', drops: m, text: `Recovery held up and improved: HRR60 went from -${first} to -${last} bpm.` };
-      return { kind: 'steady', drops: m, text: `Recovery stayed steady: HRR60 from -${first} to -${last} bpm across ${m.length} sets.` };
+      if (d <= -3) return { kind: 'slower', drops: m, text: `Recovery slowed across sets: HRR60 went from ${D.fmt(first)} to ${D.fmt(last)} bpm. Fatigue builds; consider longer rests.` };
+      if (d >= 3) return { kind: 'faster', drops: m, text: `Recovery held up and improved: HRR60 went from ${D.fmt(first)} to ${D.fmt(last)} bpm.` };
+      return { kind: 'steady', drops: m, text: `Recovery stayed steady: HRR60 from ${D.fmt(first)} to ${D.fmt(last)} bpm across ${m.length} sets.` };
     },
     // plain words for Poincare SD1 / SD2 (ms) and the number of beat pairs behind them
     poincareWords(sd1, sd2, pairs) {
@@ -30,7 +32,7 @@
       if (!hrr) return 'Not enough data for the last set: HRR60 needs 60 s of good heart-rate readings after it.';
       const t = trend.kind === 'slower' ? ' Recovery is slowing across sets, so rest a bit longer next time.'
         : trend.kind === 'none' ? '' : trend.kind === 'faster' ? ' Recovery is holding up across sets.' : ' Recovery is steady across sets.';
-      return `Last set: heart rate fell ${hrr.drop} bpm in the first minute (${hrr.peak} to ${hrr.at60}).${t}`;
+      return `Last set: heart rate ${hrr.drop < 0 ? 'rose' : 'fell'} ${Math.abs(hrr.drop)} bpm in the first minute (${hrr.peak} to ${hrr.at60}).${t}`;
     },
   };
   if (typeof module !== 'undefined' && module.exports) { module.exports = D; return; }
@@ -64,7 +66,7 @@
     pts.forEach((p, i) => i ? g.lineTo(sx(p[0]), sy(p[1])) : g.moveTo(sx(p[0]), sy(p[1]))); g.stroke();
     if (hrr) {
       g.fillStyle = '#fff'; for (const [t, b] of [[0, hrr.peak], [60, hrr.at60]]) { g.beginPath(); g.arc(sx(t), sy(b), 4, 0, 6.3); g.fill(); }
-      g.fillText('HRR60 -' + hrr.drop, sx(60) + 6, sy(hrr.at60) - 6);
+      g.fillText('HRR60 ' + D.fmt(hrr.drop), sx(60) + 6, sy(hrr.at60) - 6);
     }
   }
 
@@ -79,7 +81,7 @@
     cvMsg.textContent = !last ? 'No sets yet.' : pts.length < 2 ? 'Not enough data: no trusted heart-rate readings after the last set.'
       : hrr ? 'Heart rate after the last set. Dots mark the peak and the reading 60 s later.' : 'Cooldown so far. HRR60 appears after 60 s of rest with good readings.';
     trend.textContent = tr.text;
-    bars.replaceChildren(...tr.drops.map(d => { const b = mk('span', 'dbbar', `S${d.n} -${d.drop}`); b.style.setProperty('--h', Math.max(8, Math.min(100, d.drop * 2.5)) + '%'); return b; }));
+    bars.replaceChildren(...tr.drops.map(d => { const b = mk('span', 'dbbar', `S${d.n} ${D.fmt(d.drop)}`); b.style.setProperty('--h', Math.max(8, Math.min(100, Math.abs(d.drop) * 2.5)) + '%'); return b; }));
     pc.textContent = D.poincareWords(pr.sd1, pr.sd2, pr.pts.length);
   }
   new MutationObserver(() => { if (!sum.hidden) render(); }).observe(sum, { attributes: true, attributeFilter: ['hidden'] });

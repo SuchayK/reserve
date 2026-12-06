@@ -3,8 +3,8 @@
   'use strict';
   const DEF = {
     win: 1.5,         // s of pulse wave used for one amplitude reading
-    minN: 15,        // wave samples needed in that window (~1.2 s at 12 Hz)
-    calSec: 8, calN: 20,   // D12: warm-up length and amplitude readings needed before a baseline exists
+    minN: 8,        // wave samples needed in that window (~0.7 s at 12 Hz; the band sends the wave in bursts)
+    calSec: 7, calN: 12,   // D12: warm-up length and amplitude readings needed before a baseline exists
     snrKeep: 3,      // s a valid SNR reading stays usable
     gap: 3,          // s without a pulse wave means abstain
     enterRatio: 0.5, exitRatio: 0.75,   // amplitude vs baseline
@@ -54,7 +54,7 @@
         return st;
       },
       baseline: () => base, amp: () => amp, state: () => st,
-      calProgress: (t) => (calStart == null ? 0 : Math.min(1, (t - calStart) / c.calSec)),
+      calProgress: (t) => (calStart == null || base ? 0 : Math.min(1, (t - calStart) / c.calSec, cal.length / c.calN)),   // counts readings too, so bursty input never shows 100% early
       takeStart() { const s = m.started; m.started = false; return s; },   // true once per entry into active
       started: false,
     };
