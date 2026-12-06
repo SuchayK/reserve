@@ -60,3 +60,8 @@ See `NAP_ANALYSIS.md`. Goal: cut IMU lag toward ~1–1.5 s. New helpers in `app/
 
 Mid-pull / raw IMU samples are arrays: `[device_ts_seconds, ax_g, ay_g, az_g]`.
 Approx rate while streaming: ~50 Hz. Resting |mag| ≈ 1g; use axis std for noise floor.
+
+
+## Multi-hour soak reliability (nap session)
+
+A continuous Reserve session (session_080435) held BLE for multi-hour soak with zero bad pulls in sampled windows while mid-pull IMU streamed. Expect ~2-2.6 s median IMU timestamp lag (band-side). Occasional >=3 s lag spikes are buffer/clock side effects, not correlated with higher GATT pull duration. Keep only one BLE client attached.

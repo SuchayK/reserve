@@ -274,3 +274,25 @@ Resting-band noise (g): ax/ay/az std above; |mag| near 1g expected while still.
 
 ### Tick 2026-12-06 18:11 UTC
 
+
+
+## Milestone: ~4h continuous soak (tick #50 window)
+
+As of 2026-12-06 18:17 UTC:
+
+- Single Reserve process/session (session_080435, pid 19434) held BLE continuously for hours; session file ~54MB+
+- Typical windows: bad=0, mid-pull IMU streaming ~50 Hz, HR/BBI healthy at rest
+- Pull timestamp lag remains ~2.1-2.6 s median (band buffer floor); intermittent >=3 s spikes occur and are not explained by slower local pull_ms
+- Competing com.sensorbio.test must stay stopped; phone stay-awake required
+
+### Latest window
+```
+2026-12-06T18:17:08.904463+00:00
+snap=nap_20261206T181653Z.jsonl size_bytes=900000 session_size=54713160 reserve_pid=19434
+pulls=239 imu0=19 bad=0 catchup=0 streamed=258 partial_imu=364/9279 hr=261 bbi=262
+lag med=2.6 mean=2.667 max=3.7 ge3=40 pull_ms med=496 lag>=3 pull_ms med=500.5
+hr bpm med=60 conf med=99 conf<70=0 last={'k': 'hr', 'ts': 1796581011, 'bpm': 60, 'conf': 99}
+bbi last={'k': 'bbi', 'ts': 1796581010.483, 'ms': 932}
+imu std ax/ay/az=0.061/0.0508/0.1532; |mag| med=1.0044334610435874 std=0.1294; hz~=49.84
+last_pull={'k': 'pull', 'n': 4, 'ms': 442, 'imu': 16, 'lag': 3.2, 'catchup': 0, 'streamed': True}
+```
