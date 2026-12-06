@@ -73,6 +73,31 @@
   #toast.show { transform:translate(-50%, 0); visibility:visible; }
   #toast.ready { background:#173327; border-color:#2c7a55; }
   .legend i { display:inline-block; width:10px; height:3px; border-radius:2px; margin:0 4px 2px 8px; vertical-align:middle; }
+
+  /* ---------- phone (Android WebView): one scrolling column, big touch targets ---------- */
+  @media (max-width: 700px) {
+    html, body { height:auto; }
+    body { overflow-x:hidden; overflow-y:auto; padding:10px 10px 28px; display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:15px; }
+    header, .m-hr, .card { grid-column:1 / -1; }
+    header { flex-wrap:wrap; gap:6px 8px; }
+    .brand .tag, header .spacer, header .team { display:none; }
+    .tiles, .grid, .col, .pair { display:contents; }
+    .m-hr { order:1; } .m-set { order:2; } .m-rest { order:3; } .m-speed { order:4; } .m-accel { order:5; } .m-repsig { order:6; }
+    .m-ppg { order:7; } .m-hrline { order:8; } .tiles .tile:not(.m-hr) { order:9; }
+    .tile, .card { padding:12px 14px; }
+    .hr .big { font-size:54px; }
+    .tiles .tile:not(.m-hr) .big { font-size:28px; }
+    .card canvas { flex:none; height:150px; }
+    .m-speed canvas { height:130px; }
+    .reps { font-size:84px; }
+    button, .seg button { min-height:44px; min-width:44px; font-size:15px; padding:10px 16px; }
+    .controls { gap:10px; }
+    details.how summary { padding:8px 0; font-size:14px; }
+    .hist { overflow:visible; }
+    .hist div { grid-template-columns:52px 62px 1fr; }
+    .hist div span:last-child { grid-column:2 / -1; }
+    #toast { width:calc(100% - 24px); text-align:center; font-size:17px; }
+  }
 </style>
 </head>
 <body>
@@ -83,11 +108,11 @@
   <span id="lag" class="pill" title="How far behind real time the motion data is">motion delay –</span>
   <span id="batt" class="pill">battery –</span>
   <span class="spacer"></span>
-  <span class="pill">Team 8 · Hack the Waveform</span>
+  <span class="pill team">Team 8 · Hack the Waveform</span>
 </header>
 
 <section class="tiles">
-  <div class="tile hr"><div class="label">Heart rate</div>
+  <div class="tile hr m-hr"><div class="label">Heart rate</div>
     <div class="big"><span class="heart" id="heart">♥</span> <span id="hr">–</span><small>bpm</small></div>
     <div class="sub" id="hrconf">waiting for pulse…</div></div>
   <div class="tile"><div class="label">Beat interval</div><div class="big" id="bbi">–<small>ms</small></div><div class="sub">time between the last two heartbeats</div></div>
@@ -98,24 +123,24 @@
 
 <section class="grid">
   <div class="col">
-    <div class="card f12"><h2>Wrist accelerometer <span class="k legend"><i style="background:var(--x)"></i>X<i style="background:var(--y)"></i>Y<i style="background:var(--z)"></i>Z · in g · last 15 s</span></h2>
+    <div class="card f12 m-accel"><h2>Wrist accelerometer <span class="k legend"><i style="background:var(--x)"></i>X<i style="background:var(--y)"></i>Y<i style="background:var(--z)"></i>Z · in g · last 15 s</span></h2>
       <div class="what">Raw 3-axis motion at 50 samples/s, pulled off the band about once a second. At rest one axis sits near ±1 g (gravity).</div>
       <canvas id="accel"></canvas></div>
-    <div class="card f1"><h2>Rep detector <span class="k">last 15 s</span></h2>
+    <div class="card f1 m-repsig"><h2>Rep detector <span class="k">last 15 s</span></h2>
       <div class="what">The motion boiled down to one line along your arm's main direction of movement. Each up-and-down swing counts as a rep (dots).</div>
       <canvas id="repsig"></canvas></div>
     <div class="pair">
-      <div class="card"><h2>Pulse <span class="k">optical sensor · last 8 s</span></h2>
+      <div class="card m-ppg"><h2>Pulse <span class="k">optical sensor · last 8 s</span></h2>
         <div class="what">Blood-volume pulse from the band's light sensor. Each bump is one heartbeat.</div>
         <canvas id="ppg"></canvas></div>
-      <div class="card"><h2>Heart rate <span class="k">last 3 min · bpm</span></h2>
+      <div class="card m-hrline"><h2>Heart rate <span class="k">last 3 min · bpm</span></h2>
         <div class="what">Climbs during a set, falls while you recover.</div>
         <canvas id="hrline"></canvas></div>
     </div>
   </div>
 
   <div class="col">
-    <div class="card setcard">
+    <div class="card setcard m-set">
       <h2 style="justify-content:space-between">This set <span class="phase" id="phase">Waiting: start curling</span></h2>
       <div class="setrow">
         <div><div class="reps" id="reps">0</div><div class="sub" style="text-align:center">reps</div></div>
@@ -138,10 +163,10 @@
         When it reaches your target, the band vibrates so you can stop without looking. Between sets, recovery is judged from your heart rate coming back down.
         These are estimates for training, not medical measurements.</p></details>
     </div>
-    <div class="card f1"><h2>Rep speed <span class="k">dashed line = your first reps</span></h2>
+    <div class="card f1 m-speed"><h2>Rep speed <span class="k">dashed line = your first reps</span></h2>
       <div class="what">Green = still fast, amber = slowing, red = near failure.</div>
       <canvas id="repbars"></canvas></div>
-    <div class="card f1"><h2>Recovery <span class="k" id="restk">starts when a set ends</span></h2>
+    <div class="card f1 m-rest"><h2>Recovery <span class="k" id="restk">starts when a set ends</span></h2>
       <div class="rest">
         <div class="timer" id="resttimer">–</div>
         <div><div id="reststatus" class="sub" style="font-size:13px;margin:0">Do a set, then rest here. The band buzzes when your heart rate has recovered.</div>
@@ -166,13 +191,26 @@ const history = [];
 let ws;
 
 // ---------- connection ----------
+// Two transports, same messages: inside the Android app the native side calls window.onReserveMessage(obj)
+// and we send commands with ReserveNative.send(json); in a browser we use the server's WebSocket
+// (port 8765, or ?ws=PORT to talk to a second server, e.g. a replay).
+const NATIVE = typeof window.ReserveNative !== 'undefined' && window.ReserveNative && typeof window.ReserveNative.send === 'function';
+const WS_PORT = +(new URLSearchParams(location.search).get('ws')) || 8765;
+function onMessage(m) {
+  try { handle(typeof m === 'string' ? JSON.parse(m) : m); } catch (e) { console.error('bad message', m, e); }
+}
+window.onReserveMessage = onMessage;
 function connect() {
-  ws = new WebSocket(`ws://${location.hostname || 'localhost'}:8765`);
-  ws.onmessage = e => handle(JSON.parse(e.data));
+  if (NATIVE) { setStatus('phone app', ''); return; }
+  ws = new WebSocket(`ws://${location.hostname || 'localhost'}:${WS_PORT}`);
+  ws.onmessage = e => onMessage(e.data);
   ws.onclose = () => { setStatus('server not running', ''); setTimeout(connect, 1500); };
   ws.onopen = () => setStatus('server connected', '');
 }
-function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function send(o) {
+  if (NATIVE) { try { window.ReserveNative.send(JSON.stringify(o)); } catch (e) { console.error('native send failed', e); } return; }
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(o));
+}
 function buzz(why, pattern = 'pulse', seconds = 1) { send({ cmd: 'buzz', why, pattern, seconds, intensity: 100 }); }
 function setStatus(s, cls) { const el = $('status'); el.textContent = s; el.className = 'pill ' + cls; }
 function trimT(arr, tNow, win) { let i = 0; while (i < arr.length && arr[i][0] < tNow - win) i++; if (i) arr.splice(0, i); }
