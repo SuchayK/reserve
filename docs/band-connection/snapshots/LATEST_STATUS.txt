@@ -1,8 +1,8 @@
-2026-12-06T15:56:47.232733+00:00
-snap=nap_20261206T155647Z.jsonl size_bytes=900000 session_size=24094227 reserve_pid=19434
-pulls=228 imu0=10 bad=0 catchup=0 streamed=238 partial_imu=311/9619 hr=243 bbi=267
-lag med=2.2 mean=2.283 max=3.7 ge3=10 pull_ms med=505.0
-hr bpm med=66 conf med=99 last={'k': 'hr', 'ts': 1796572604, 'bpm': 62, 'conf': 99}
-bbi last={'k': 'bbi', 'ts': 1796572603.53, 'ms': 989}
-imu resting std ax/ay/az=0.1591/0.16/0.2042; |mag| med=1.0179993475518538 std=0.2257; hz≈50.0
-last_pull={'k': 'pull', 'n': 4, 'ms': 587, 'imu': 32, 'lag': 2.4, 'catchup': 0, 'streamed': True}
+2026-12-06T16:01:47.081319+00:00
+snap=nap_20261206T160146Z.jsonl size_bytes=900000 session_size=25179702 reserve_pid=19434
+pulls=236 imu0=14 bad=0 catchup=0 streamed=250 partial_imu=343/9467 hr=252 bbi=269
+lag med=2.3 mean=2.367 max=4 ge3=18 pull_ms med=497.0
+hr bpm med=64.0 conf med=99.0 last={'k': 'hr', 'ts': 1796572904, 'bpm': 65, 'conf': 99}
+bbi last={'k': 'bbi', 'ts': 1796572903.064, 'ms': 929}
+imu resting std ax/ay/az=0.2912/0.0524/0.0702; |mag| med=1.017644174764441 std=0.2351; hz≈50.0
+last_pull={'k': 'pull', 'n': 4, 'ms': 361, 'imu': 32, 'lag': 2.3, 'catchup': 0, 'streamed': True}
