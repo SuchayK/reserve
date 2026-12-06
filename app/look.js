@@ -121,7 +121,7 @@
     const pageHandle = window.handle;
     window.handle = m => { pageHandle(m); window.dispatchEvent(new CustomEvent('reserve:msg', { detail: m })); };
   }
-  for (const name of ['setcard', 'fingerprint', 'signaldeck', 'bholdmode', 'exhale', 'debrief']) {
+  for (const name of ['setcard', 'fingerprint', 'signaldeck', 'bholdmode', 'exhale', 'debrief', 'spotter']) {
     const s = document.createElement('script'); s.src = `${name}.js`; s.defer = true; s.onerror = () => {}; document.body.appendChild(s);
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${name}.css`; document.head.appendChild(l);
   }
