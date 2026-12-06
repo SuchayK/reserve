@@ -27,7 +27,7 @@ body { background: transparent; color: var(--text); font: 15px/1.45 var(--f-ui);
 button, select, input, textarea { font-family: inherit; }
 
 /* ---------- ground: the photograph, graded dark and warm, fixed behind the glass ---------- */
-body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: url(assets/img/r1-ground.jpg) 50% 22% / cover no-repeat; filter: saturate(.8) sepia(.4) brightness(.68) contrast(1.15); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: url(assets/img/dash-aerial.jpg) 50% 50% / cover no-repeat; filter: saturate(.9) brightness(.6) contrast(1.05); }
 body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse 62% 56% at 50% 34%, rgba(0, 0, 0, 0) 20%, rgba(4, 3, 2, .72) 64%, rgba(4, 3, 2, .94) 100%), linear-gradient(180deg, rgba(5, 4, 3, .5) 0, rgba(5, 4, 3, 0) 20%, rgba(5, 4, 3, .22) 48%, rgba(5, 4, 3, .72) 74%, rgba(5, 4, 3, .9) 100%); }
 
