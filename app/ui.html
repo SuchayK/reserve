@@ -275,7 +275,7 @@ function tickRest() {
   $('restbar').style.background = prog >= 1 ? css('--good') : css('--mid');
   $('restk').textContent = `HR ${end} → ${now} bpm · baseline ${base}`;
   if (!REST.ready && prog >= 1) { REST.ready = true; REST.readyAt = el; buzz('recovered', 'pulse', 2); }
-  $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}.`;
+  $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}${el < 45 ? ` · minimum rest ${fmt(45)}` : ''}.`;
   $('reststatus').style.color = REST.ready ? css('--good') : '';
 }
 $('reset').onclick = () => { if (rc.phase === 'active' && rc.reps.length >= 3) endSet(); rc.reset(); if (REST.on) finishRest(); renderSet(); };
