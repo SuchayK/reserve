@@ -99,7 +99,7 @@
 Data, newest set first: vl_pct = % slower the last reps were than the first; rir = reps left in reserve at the end; target = reps in reserve where the band buzzes (0-3); speeds = per-rep speed vs the first reps; rest_s = rest before the set; recov_pct = share of the heart-rate rise gone; hrr60 = bpm drop in the first minute; drift = fatigue against set 1.
 Rules:
 - Compare the newest set with this lifter's own earlier sets, never with norms.
-- Limits: headline 90 characters, feedback 250 (two short sentences), next.detail 100. Plain words, second person. Never write field names like vl_pct.
+- Limits: headline 90 characters, feedback 250 (two short sentences), next.detail 100. Plain words, second person. Never write field names like vl_pct, and never abbreviations like RIR, VBT or HRV-RMSSD: say "reps in reserve" or "reps left".
 - Use only numbers from the data or simple differences of them.
 - If "previous" exists, set followed_previous (yes, no, unknown) and say what happened; otherwise null.
 - No medical language or diagnoses.

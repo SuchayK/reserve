@@ -59,6 +59,7 @@ details.how p { background: #1d1914; border-color: var(--edge); }
 .coach .chips button { font-size: 13px; padding: 7px 14px; }
 .coach .chips button[disabled] { opacity: .5; cursor: progress; }
 .coach .fine { font-size: 12px; color: var(--faint); }
+#replayagain { align-self: flex-start; }
 .coach .optin { font-size: 13px; color: var(--dim); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .coach [hidden] { display: none !important; }
 .coach.thinking #coachhead::after { content: " …"; color: var(--faint); }
@@ -97,7 +98,7 @@ details.how p { background: #1d1914; border-color: var(--edge); }
   .hero { grid-column: 1 / -1; grid-row: 1 / span 2; min-height: 380px; display: flex; align-items: flex-end; }
   .coach { padding: 84px 34px 26px; }
 
-  .m-set   { grid-column: 1 / span 4; grid-row: 3; }
+  .m-set   { grid-column: 1 / span 4; grid-row: 3 / span 2; }
   .m-hr    { grid-column: 5 / span 3; grid-row: 3; }
   .m-speed { grid-column: 5 / span 3; grid-row: 4; }
   .m-gauge { grid-column: 8 / span 5; grid-row: 3 / span 2; }
@@ -116,7 +117,7 @@ details.how p { background: #1d1914; border-color: var(--edge); }
   .restrow { flex: none; height: 200px; } #pacer, #bbiline { height: 200px; }
   .m-accel canvas { height: 190px; }
   .m-hr .big { font-size: 56px; }
-  .m-hr { display: flex; flex-direction: column; justify-content: center; }
+  .m-hr { display: flex; flex-direction: column; justify-content: center; align-self: start; min-height: 180px; }
   .reps { font-size: 84px; } .rir { font-size: 40px; }
   .hist { overflow: visible; }
   .m-rest .rest .timer { font-size: 42px; }
