@@ -227,6 +227,8 @@
   .mo .t.in { opacity: 1; translate: 0 0; }
   .mo .t:not(.in) .bars i { transform: scaleY(0); }
   .mo .t:not(.in) .ladder .m, .mo .t:not(.in) .rec .track i { transform: scaleX(0); }
+  /* sections below the hero: sharp corners (Toyeshh) — the hero keeps its rounded glass */
+  main > section :is(.t, .glass, .panel, .photo, .closer, .bg, .flow span, .tag, .mono) { border-radius: 0; }
 </style>
 
 </head>
