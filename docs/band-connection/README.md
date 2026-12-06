@@ -31,7 +31,7 @@ Other agents **do not** have the band. Read this folder before wiring UI to live
 | `README.md` | This index |
 | `PROTOCOL_NOTES.md` | Connection / restore / reliability behavior |
 | `DATA_QUALITY.md` | SNR, trust, smoothing recommendations for UI |
-| `snapshots/` | Timestamped soak analyses from overnight runs |
+| `snapshots/`, `raw/` | Timestamped soak analyses and raw logs from the overnight runs. Kept on the `ble-reliability` branch, not on `main` (81 MB) |
 | `NAP_ANALYSIS.md` | Deep stream stats + latency/noise experiments |
 | `../ble_reliability_run/` | Campaign logs + earlier FINDINGS |
 
