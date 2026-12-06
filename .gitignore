@@ -7,6 +7,7 @@ app/vendor/
 # personal recordings
 app/sessions/*
 !app/sessions/demo_curls.jsonl
+!app/sessions/demo_curls_v1.jsonl
 *.jsonl.tmp
 CLAUDE.local.md
 .claude/
