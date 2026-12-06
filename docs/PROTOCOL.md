@@ -51,3 +51,29 @@ Commands we deliberately never send: ship mode `11`, reset `FF`, airplane mode `
 | 5 pulse wave | `u64 ts (ms), f32, 00` at 12.5 Hz | |
 | 6 motion state | `u8` | |
 | 7 PPG state, 8 heartbeat counters | | |
+
+## Raw packets (`f4`)
+
+* `0E, seq u16 LE, payload (~225 bytes), crc32` at MTU 246; the batch ends with `0F, 7 bytes of counters, crc32`.
+* The payload is a stream of records: `E1 10` + 8-byte ms timestamp opens a block; PPG samples are `D3 00 00` + a 3-byte count
+  (first sample of our capture: `87db75` = 7 723 911, matching the vendor parser); accelerometer samples are delta-compressed
+  under `C0`–`C5` tags.
+* Accelerometer: ±16 g, 0.488 mg per count, 50 Hz while moving (the band drops to ~12.5 Hz when still). No gyroscope data.
+* With logging flags `00` the band still records short motion-triggered accelerometer bursts.
+
+### Decoding
+
+Instead of re-implementing the compression, we run Sensor Bio's own parser, `libdevicedataparserjni.so` from their public
+Android SDK (4.3.1), inside the **Unicorn** CPU emulator (`app/sbddp.py`). It loads the x86-64 ELF, applies its relocations,
+stubs the few libc calls it makes (`memcpy`, `ldexpf`, `strtod`, `vsnprintf`, …) in Python, and calls `ddp_init` /
+`ddp_feed` / `ddp_flush`. Output is identical to the native library row for row (checked on 33 810 accelerometer and
+11 428 PPG rows) and runs at ~90 packets/s, far above the ~3 packets/s the band produces live.
+
+Record output format: `type u8, length u16 LE, CSV row`. Types: 0 ppg, 1 imu, 2 gyro, 3 ecg, 4 events, 5 steps, 6 activity,
+7 skin temperature, 8 battery, 9 AFE settings, 10 worn, 11 motion, 12 continuous HR, 13 sleep/wake, 14 beat intervals,
+15 bookends, 16 PPG results.
+
+## Latency
+
+Polling `06` → verify → `09 01` once a second keeps the band's queue near empty: each batch is a handful of packets that
+arrive in ~150 ms, and accelerometer samples reach the dashboard about **1 s** after they happen.
