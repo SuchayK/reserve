@@ -21,7 +21,9 @@ def main() -> None:
             if p.name != ".vercel":
                 shutil.rmtree(p) if p.is_dir() else p.unlink()
     (SITE / "sessions").mkdir(parents=True, exist_ok=True)
-    (SITE / "index.html").write_text(html[:i] + '<script src="webreplay.js"></script>\n' + html[i:])
+    # the landing page is the front door; the dashboard (replay mode) lives at /demo
+    (SITE / "demo.html").write_text(html[:i] + '<script src="webreplay.js"></script>\n' + html[i:])
+    shutil.copy(APP / "landing.html", SITE / "index.html")
     # every dashboard script and stylesheet (reps, cues, coach, agent, look, ...), the icon and recorded coach answers
     for f in [*APP.glob("*.js"), *APP.glob("*.css"), *APP.glob("*.json"), APP / "favicon.svg"]:
         if f.exists():
