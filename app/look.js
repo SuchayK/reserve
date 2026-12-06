@@ -75,7 +75,6 @@
     if (!ap.hidden) { ap.textContent = `Set the buzz to ${t} left`; ap.onclick = () => { const b = document.querySelector(`#target button[data-v="${t}"]`); if (b) b.click(); ap.hidden = true; }; }
     if (question === 'set') {
       lastAdvice = nx.action ? { action: nx.action, target: t ?? null } : null;
-      if (VOICE.on && VOICE.unlocked) speak(out.headline);
     }
     if (question === 'workout') {
       const box = document.querySelector('#summary .coachtake') || document.querySelector('#summary .sumcard').insertBefore(document.createElement('div'), el('sumtiles'));
@@ -115,6 +114,28 @@
   if (!url && !REPLAY) el('coachoptin').querySelector('span').textContent = 'The AI coach is off. Here it runs on this device: nothing is sent anywhere.';
   if (!isOn()) el('coachoptin').hidden = false;
   el('finish').addEventListener('click', () => { if (history.length) setTimeout(() => ask('workout'), 50); });
+
+  /* ---------- spoken cues in a recorded human voice (Qwen3-TTS, speaker Ryan), not the system voice ----------
+     Every cue the page says is a short fixed sentence, so each one is pre-recorded in assets/voice/. A sentence with
+     no recording stays silent rather than falling back to the robotic system voice. */
+  let voiceMap = null, voiceQ = [], voiceEl = null;
+  fetch('assets/voice/manifest.json').then(r => r.ok ? r.json() : null).then(m => { voiceMap = m; }).catch(() => {});
+  const voiceKey = sentence => sentence.toLowerCase().replace(/[.!?]+$/, '').trim();
+  function playNext() {
+    if (voiceEl || !voiceQ.length) return;
+    voiceEl = new Audio(voiceQ.shift());
+    voiceEl.onended = voiceEl.onerror = () => { voiceEl = null; playNext(); };
+    voiceEl.play().catch(() => { voiceEl = null; playNext(); });
+  }
+  function humanSpeak(text) {
+    if (!voiceMap) return;
+    const files = String(text).split(/(?<=[.!?])\s+/).map(s => voiceMap[voiceKey(s)]);
+    if (!files.length || files.some(f => !f)) { console.warn('no recorded voice for:', text); return; }
+    if (voiceEl) { voiceEl.pause(); voiceEl = null; }   // a new cue replaces one still playing, like speechSynthesis.cancel()
+    voiceQ = files.map(f => `assets/voice/${f}`); playNext();
+  }
+  if (typeof cues !== 'undefined' && cues) cues.out = humanSpeak;
+  if (typeof window.speak === 'function') window.speak = humanSpeak;
 
   /* ---------- message bus for the add-on cards (#24-#26): the page's onMessage calls the global handle(), so wrap it once ---------- */
   if (typeof window.handle === 'function') {
