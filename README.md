@@ -9,6 +9,10 @@ without looking at a screen. Between sets it watches your heart rate come back d
 
 ![Reserve dashboard](docs/dashboard.png)
 
+## Live demo
+
+**https://reserve-waveform.vercel.app** replays a recorded set in the browser, with no band or server needed.
+
 ## What it does
 
 * **Counts reps live** from the band's accelerometer (50 Hz, ~1 s behind real time).

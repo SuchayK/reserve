@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reserve · live reps-in-reserve from your wrist</title>
+<meta name="description" content="Reserve turns a Sensor Bio wrist band into a live reps-in-reserve coach: rep speed, heart-rate recovery and a buzz when the set is done. Training estimates, not medical measurements.">
+<meta property="og:title" content="Reserve · live reps-in-reserve from your wrist">
+<meta property="og:description" content="Count reps, track rep speed and heart-rate recovery, and get a wrist buzz when to stop. Built on the Sensor Bio band for Hack the Waveform.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   :root { --bg:#0b0d10; --panel:#14171c; --panel2:#191d23; --line:#232830; --text:#e8ebf0; --dim:#8a93a2; --faint:#5b6370;
           --hr:#ff4d5e; --x:#4da3ff; --y:#3ddc97; --z:#ffb84d; --ppg:#ff7ab6; --acc:#b48cff; --good:#3ddc97; --mid:#ffb84d; --bad:#ff4d5e; }
@@ -44,7 +50,7 @@
   canvas { width:100%; display:block; flex:1 1 0; min-height:40px; }
   .f12 { flex:1.25; } .f1 { flex:1; }
   /* set card */
-  .setcard { flex:none; }
+  .setcard { flex:none; position:relative; }
   .phase { display:inline-block; padding:4px 11px; border-radius:99px; font-size:12.5px; font-weight:600; background:#1c2027; color:var(--dim); }
   .phase.active { background:#2a2140; color:var(--acc); } .phase.done { background:#173327; color:var(--good); }
   .setrow { display:grid; grid-template-columns:1fr 1.2fr; align-items:center; margin-top:2px; }
@@ -58,10 +64,11 @@
   .seg button.on { background:#3a2d5c; color:#fff; }
   button { background:#232830; color:var(--text); border:1px solid #333a45; border-radius:10px; padding:6px 13px; font-size:12.5px; cursor:pointer; }
   button:hover { background:#2c323c; }
-  details.how { color:var(--faint); font-size:12px; margin-top:6px; line-height:1.5; }
+  details.how { color:var(--faint); font-size:12px; margin-top:6px; line-height:1.5; position:relative; }
   details.how summary { cursor:pointer; color:var(--dim); text-align:center; list-style:none; }
   details.how summary::-webkit-details-marker { display:none; }
-  details.how p { margin-top:6px; }
+  /* opens as a popover over the card, so the cards below keep their size */
+  details.how p { position:absolute; left:0; right:0; bottom:100%; margin-bottom:6px; padding:10px 12px; background:var(--panel2); border:1px solid #333a45; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.5); z-index:5; }
   /* recovery card */
   .rest { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:center; }
   .rest .timer { font-size:34px; font-weight:750; font-variant-numeric:tabular-nums; }
@@ -356,7 +363,7 @@ function handle(m) {
     case 'rr': if (m.v > 0 && m.v < 60) $('rr').innerHTML = `${m.v}<small>/min</small>`; break;
     case 'wave': if (isFinite(m.v)) { S.wave.push([m.ts, m.v]); trimT(S.wave, m.ts, 10); bh.pulse(nowS(), m.v); } break;
     case 'imu': for (const p of m.d) for (const q of dg.push(p)) addIMU(q); break;
-    case 'buzzed': if (m.why === 'breath') break; toast((m.why === 'recovered' ? 'Recovered: band buzzed, next set when ready' : m.why === 'target' ? 'Target reached: band buzzed, rack it' : 'Band buzzed') + (m.sim ? ' (replay)' : ''), m.why === 'recovered' ? 'ready' : ''); break;
+    case 'buzzed': if (m.why === 'breath') break; toast((m.why === 'recovered' ? 'Recovered: band buzzed, next set when ready' : m.why === 'resttime' ? 'Rest time is up: band buzzed, next set when ready' : m.why === 'target' ? 'Target reached: band buzzed, rack it' : 'Band buzzed') + (m.sim ? ' (replay)' : ''), m.why === 'recovered' || m.why === 'resttime' ? 'ready' : ''); break;
     case 'pull':
       { const el = $('lag');
         if (m.catchup > 50) { el.textContent = `catching up on stored motion data (${m.n} packets)…`; el.className = 'pill warn'; }
@@ -436,7 +443,7 @@ function endSet() {
   history.unshift({ n: SET.n, reps: rc.reps.length, rir: sm.rir ?? '–', vl: sm.vl, peak: SET.hrPeak, start: SET.hrStart, rest: null,
                     t0: SET.t0 ?? tEnd, tEnd, recov: null, hrr60: undefined });
   cues.say(`end${SET.n}`, `Set ${SET.n} done. ${rc.reps.length} reps.`, nowS());
-  REST.on = true; REST.ready = false; REST.t0 = Date.now(); REST.hrEnd = Math.max(S.hr || 0, SET.hrPeak || 0) || null; REST.hrBase = SET.hrStart; REST.readyAt = null; REST.lastRec = null;
+  REST.on = true; REST.ready = false; REST.byHR = false; REST.t0 = Date.now(); REST.hrEnd = Math.max(S.hr || 0, SET.hrPeak || 0) || null; REST.hrBase = SET.hrStart; REST.readyAt = null; REST.lastRec = null;
   renderHistory(); updateDrift();
 }
 // ---------- fatigue drift: this set vs set 1 (>= 30% fewer reps or >= 2x the recovery time) ----------
@@ -499,8 +506,11 @@ function tickRest() {
   $('restbar').style.width = (prog * 100).toFixed(0) + '%';
   $('restbar').style.background = prog >= 1 ? css('--good') : css('--mid');
   $('restk').textContent = `HR ${end} → ${now} bpm · baseline ${base}`;
-  if (!REST.ready && prog >= 1 && (!paused || el >= G.max)) { REST.ready = true; REST.readyAt = el; if (history[0]) history[0].recov = el; updateDrift(); buzz('recovered', 'pulse', 2); led('recovered', 0, 1, 0, 0, 5); cues.say(`ready${history.length + 1}`, `Recovered. Ready for set ${history.length + 1}`, nowS(), true); }
-  $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : paused ? 'Recovery check paused: the heart-rate signal is unreliable right now.' : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone (goal ${Math.round(G.frac * 100)}%)${el < G.min ? ` · minimum rest ${fmt(G.min)}` : ''}${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}.`;
+  if (!REST.ready && prog >= 1 && (!paused || el >= G.max)) {   // heart-rate rule first; G.max is only rest time
+    REST.ready = true; REST.readyAt = el; REST.byHR = !paused && recovered >= G.frac && el >= G.min; if (history[0]) history[0].recov = el; updateDrift();
+    buzz(REST.byHR ? 'recovered' : 'resttime', 'pulse', 2); led('recovered', 0, 1, 0, 0, 5);
+    cues.say(`ready${history.length + 1}`, `${REST.byHR ? 'Recovered' : 'Rest time is up'}. Ready for set ${history.length + 1}`, nowS(), true); }
+  $('reststatus').textContent = REST.ready ? (REST.byHR ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Rest time is up (${fmt(REST.readyAt)}). ${Math.round(recovered * 100)}% of the heart-rate rise is gone.`) : paused ? 'Recovery check paused: the heart-rate signal is unreliable right now.' : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone (goal ${Math.round(G.frac * 100)}%)${el < G.min ? ` · minimum rest ${fmt(G.min)}` : ''}${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}.`;
   $('reststatus').style.color = REST.ready ? css('--good') : '';
   if (!REST.ready) updateDrift();
   updateHRR(null);
