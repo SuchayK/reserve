@@ -63,8 +63,10 @@ def main():
                 sent.append((t - t0, c)); print(f"  {t - t0:7.1f}s  sent {json.dumps(c)}")
 
         def shoot(name):
-            pg.clock.run_for(50)   # let a frame finish drawing first
+            # canvases drawn on every animation frame only show up if real frames run, so let time flow briefly
+            pg.clock.resume(); pg.wait_for_timeout(150)
             path = os.path.join(a.out, f"{tag}_{name}.png"); pg.screenshot(path=path, full_page=a.full); print("  screenshot", path)
+            pg.clock.pause_at((pg.evaluate("Date.now()") + 20) / 1000)
 
         i, now = 0, t0
         end = rows[-1]["t"] if a.until is None else t0 + a.until
