@@ -146,6 +146,8 @@ details.how p { background: #1d1914; border-color: var(--edge); }
   .hero .photo::after { background: linear-gradient(180deg, rgba(12,10,7,.05) 0%, rgba(12,10,7,.6) 45%, rgba(12,10,7,.92) 62%, rgba(12,10,7,.97) 100%); }
   .coach { padding: 210px 16px 16px; max-width: none; }
   header { flex-wrap: wrap; } #lag, header .pill.team { display: none; }
+  /* the first tap anywhere unlocks voice and renames #voice; fixed widths keep the header from rewrapping under the finger */
+  #finish, #ledtoggle { flex: none; width: 124px; } #voice { flex: none; width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .coach h2#coachhead { font-size: 26px; } .coach p#coachtext { font-size: 16px; }
   .coach .chips button { min-height: 40px; }
   .m-gauge { grid-column: 1 / -1; order: 3; }
