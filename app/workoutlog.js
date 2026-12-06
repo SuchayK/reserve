@@ -350,7 +350,10 @@
   document.getElementById('finish').addEventListener('click', finish);
   const sum = document.getElementById('summary');
   if (sum) new MutationObserver(() => { if (!sum.hidden) finish(); }).observe(sum, { attributes: true, attributeFilter: ['hidden'] });
-  root.addEventListener('reserve:msg', e => { if (e.detail && e.detail.k === 'status' && e.detail.s === 'replay') { replaySeen = true; sig = ''; render(); } });
+  root.addEventListener('reserve:msg', e => {   // Android: Demo says 'replay'; 'Use band' switches back without a reload
+    const m = e.detail; if (!m || m.k !== 'status') return;
+    const now = m.s === 'replay'; if (now !== replaySeen) { replaySeen = now; sig = ''; render(); }
+  });
   root.addEventListener('resize', () => { sig = ''; render(); });
   setInterval(() => { ingest(); render(); }, 1000);
   keepSplit(); ingest(); render();

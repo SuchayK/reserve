@@ -93,7 +93,10 @@
     const key = JSON.stringify(payload);
     if (cache.has(key)) return show(cache.get(key), question);
     busy = true; el('coach').classList.add('thinking'); el('coachchips').querySelectorAll('button').forEach(b => { b.disabled = true; });
-    let res = await Agent.ask(payload, { url });
+    // Only the opt-in sends anything off the device. The web replay holds nothing but the recorded set, so it may call the
+    // model; the Android Demo mode may still hold live sets from earlier in the session, so without the opt-in it stays offline.
+    const remoteOK = localStorage.getItem('reserve.coach') === 'on' || !!window.RESERVE_REPLAY;
+    let res = await Agent.ask(payload, { url: remoteOK ? url : null });
     if (res.source !== 'live' && REPLAY) res = (await recordedFor(payload)) || res;
     busy = false; el('coach').classList.remove('thinking'); el('coachchips').querySelectorAll('button').forEach(b => { b.disabled = false; });
     if (res.source !== 'offline') cache.set(key, res);   // an offline answer (rate limit, timeout) may go live on a retry
