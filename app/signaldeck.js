@@ -16,7 +16,7 @@
   for (const c of CH) st[c[0]] = { arr: [], pts: [], last: null, lastPt: 0 };
   // Ledger: same rules as ui.html handle() ('hr': 30-220 bpm and conf 0-100; 'bbi': 250-2000 ms)
   // and the page's Deglitch class from deglitch.js (own instance, so the page's is untouched).
-  const led = { hr: 0, hrN: 0, bbi: 0, bbiN: 0, imu: 0, imuN: 0, lost: 0, lostTs: new Set() };
+  const led = { hr: 0, hrN: 0, bbi: 0, bbiN: 0, imu: 0, imuN: 0, lost: 0, lastLost: null };
   const dg = typeof Deglitch === 'function' ? new Deglitch() : null;
   const now = () => Date.now() / 1000;
 
@@ -39,7 +39,7 @@
       case 'rr': note('rr', 1, m.v); break;
       case 'snr':
         note('snr', 1, m.v);
-        if (m.v === -1 && !led.lostTs.has(m.ts)) { led.lostTs.add(m.ts); led.lost++; }
+        if (m.v === -1 && m.ts !== led.lastLost) { led.lastLost = m.ts; led.lost++; }   // snr arrives in time order, so the last timestamp is enough to skip repeats
         break;
       case 'motion': note('motion', 1, m.v); break;
     }
@@ -89,8 +89,10 @@
   function draw() {
     const t = now();
     for (const [k] of CH) {
-      const s = st[k], r = rows[k], n = s.arr.reduce((a, p) => a + (p[0] > t - WIN ? p[1] : 0), 0), seen = s.arr.length > 0;
-      r.rate.textContent = seen ? `${(n / WIN).toFixed(n / WIN < 10 ? 1 : 0)}/s` : 'no data';
+      const s = st[k], r = rows[k];
+      while (s.arr.length && s.arr[0][0] < t - WIN) s.arr.shift();   // prune here too, so a channel that stops goes idle
+      const n = s.arr.reduce((a, p) => a + p[1], 0), seen = s.arr.length > 0;
+      r.rate.textContent = seen ? `${(n / WIN).toFixed(n / WIN < 10 ? 1 : 0)}/s` : s.last == null ? 'no data' : 'idle';
       r.val.textContent = s.last == null ? '-' : `${Math.abs(s.last) >= 1000 ? Math.round(s.last) : +s.last.toFixed(2)} ${r.unit}`.trim();
       r.rate.classList.toggle('idle', !seen);
       spark(r.cv, s.pts);
