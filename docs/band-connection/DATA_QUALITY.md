@@ -49,3 +49,8 @@ Capture near lights-out (session `session_075900` / first snapshot):
 - Pulls healthy, **0** bad; lag med **~1.8–2.0 s**
 - HR ~71 bpm, confidence **~57** (not sleep-stable yet — expect rise in conf after stillness)
 - SNR samples present; continue using qualitative lock, not raw thresholds alone
+
+
+## Nap experiment: POLL_MS 1000 → 500
+
+See `NAP_ANALYSIS.md`. Goal: cut IMU lag toward ~1–1.5 s. New helpers in `app/band_signal.js` for HR median-hold and wave downsample. Treat SNR `-1` as unknown, not “good”.

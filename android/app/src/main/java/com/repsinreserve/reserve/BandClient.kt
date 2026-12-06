@@ -60,8 +60,12 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
         private const val ENABLE = 0x01
         private const val ACCEL = 0x04
-        private const val POLL_MS = 1000L
-        private const val FRESH_S = 8.0
+        /**
+         * Delay between raw pull cycles. 1000 ms was conservative; 500 ms cuts end-to-end IMU lag
+         * roughly in half when the radio keeps up (measured overnight — see docs/band-connection/).
+         */
+        private const val POLL_MS = 500L
+        private const val FRESH_S = 5.0
         /** LED command (10 r g b blink secs) stays off until it has been tested on the laptop. */
         var LED_ENABLED = false
         private val NAME = Regex("^S0[0-9A-Z]{5}$")

@@ -1,0 +1,74 @@
+# Nap soak analysis & optimization experiments
+
+**Issue:** [#19](https://github.com/SuchayK/repsinreserve/issues/19)  
+**Audience:** Toyesh / Suchay agents (no band access)
+
+## Capture A — ~160 s pre/early nap (`POLL_MS=1000`)
+
+Source: `raw/nap_full_session.jsonl` (~518 KB).
+
+| Stream | Count | Notes |
+| --- | --- | --- |
+| `wave` | 1990 | dt med **11 ms (~91 Hz)** — downsample for UI |
+| `snr` | 210 | med **-1**; 72% are exactly `-1`; 4% ≤ -230 |
+| `hr` / `hrm` | 159 | bpm med **73**, step med **1** (already smooth); conf med **61**, only 21% ≥80 |
+| `pull` | 111 | **0** bad CRC; lag med **2.0 s** (max 2.8) |
+| `imu` | 86 batches / 5291 rows | \|a\| med 1.01; **1.5%** spikes \|a\|−1\|>0.35 (use `deglitch.js`) |
+| `bbi` | 5 | sparse — don’t rely on dense BBI during quiet sleep start |
+| `rr` | 2 | rare |
+| `hrv` | 0 | absent this window |
+| `motion` | 61 | vendor motion flag present |
+| `battery` | 3 | ok |
+
+### Pull timing gotcha
+
+Some `pull` rows with `imu: 0`, huge `n` (200–500+), and `lag: null` are **in-progress catch-up emissions** (BandClient when batch >200 packets), not finished verify cycles. For lag stats, filter `imu > 0` and ignore `bad` / null lag.
+
+Finished pulls: interval med **~1.44 s** (= 1 s poll + ~0.4–0.7 s transfer).
+
+`pull_ms` mean is skewed by catch-up rows (p50 **551 ms**, but p90 huge). Use median.
+
+## Noise — what already exists vs what to add
+
+| Layer | Already in repo | Recommendation |
+| --- | --- | --- |
+| IMU glitches | `app/deglitch.js` | Keep on before `reps.js` |
+| Rep axis | 3-sample median + LP in `reps.js` | Good |
+| HR | vendor + `Coach.trust` | Display: `BandSignal.smoothHr` (median + hold on poor trust) — new `app/band_signal.js` |
+| Wave chart | none | `BandSignal.downsampleWave` (minmax buckets) — wave is ~90 Hz |
+| SNR | trust uses ≤ -230 | Treat **-1 as “unknown/neutral”**, not “good”; only strongly negative with sample count = weak |
+
+## Latency — experiment B (`POLL_MS=500`, `FRESH_S=5`)
+
+Android `BandClient` on `ble-reliability` now polls every **500 ms** (was 1000). Expected:
+
+- Pull interval → ~0.9–1.2 s
+- Lag med → closer to **1.0–1.5 s** if radio keeps up
+- More BLE traffic — watch bad-pull / reconnect rate during nap
+
+Also documented mid-batch flush idea (`BandSignal.midBatchLagSavings`) — emitting IMU every N packets *before* end-of-batch could save hundreds of ms of *perceived* lag without changing poll; not implemented yet (needs careful interaction with CRC/ack rules: **cannot ack early**, but can **display** early).
+
+### Perceived latency (UI, no protocol change)
+
+1. Chart IMU as packets arrive (don’t wait for full batch UI-side if bridge batches).
+2. Optimistic “moving” indicator from last \|a\| sd while waiting for next pull.
+3. Never promise sub-second band-IMU coaching; copy should say ~1–2 s.
+
+## Action items for UI agents
+
+1. Import `app/band_signal.js` for HR hold + wave downsample (tests: `tests/test_band_signal.js`).
+2. Filter pull telemetry: only `imu > 0` for lag dashboards.
+3. Don’t block product UX on BBI/HRV density during sleep — HR + SNR + IMU are the reliable trio tonight.
+4. Avoid starting a second BLE client.
+
+## Follow-ups during nap (Gatik)
+
+- Measure lag under 500 ms poll; revert if bad-pulls climb.
+- Keep gentle soak snapshots committing to this folder.
+- Optional: prototype mid-batch IMU emit behind a flag if lag still >1.5 s.
+
+## Measured under POLL_MS=500 (first ~60–90 s)
+
+- Real IMU pulls: **71**
+- Lag: med **1.9** · mean **2.03** · max **3.1**
+- Pull interval: med **0.98s**
