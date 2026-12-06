@@ -1,5 +1,6 @@
-2026-12-06T14:06:42.474054+00:00
-session=/sdcard/Android/data/com.repsinreserve.reserve/files/sessions/session_080435.jsonl size=178429
-pulls=41 bad=1 catchup=2 partial_imu=60/1922 hr=47 bbi=0
-lag med=2 mean=1.98
-last_hr={'k': 'hr', 'ts': 1796566000, 'bpm': 83, 'conf': 65}
+2026-12-06T14:10:58.767547+00:00
+session=/sdcard/Android/data/com.repsinreserve.reserve/files/sessions/session_080435.jsonl size=694991
+pulls=119 bad=0 catchup=0 streamed=125 partial_imu=175/5015 hr=159 bbi=37
+lag med=2 mean=2.0
+last_hr={'k': 'hr', 'ts': 1796566166, 'bpm': 81, 'conf': 74}
+last_pull={'k': 'pull', 'n': 4, 'ms': 424, 'imu': 48, 'lag': 1.8, 'catchup': 0, 'streamed': True}
