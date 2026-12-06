@@ -32,7 +32,7 @@
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (e) { /* storage blocked: stay off */ }
   const card = mk('section', 'card excard'); card.setAttribute('aria-label', 'Exhale cue');
-  const h = mk('h2', null, 'Exhale cue '); h.appendChild(mk('span', 'k', 'experimental, a breathing reminder at the start of each lift'));
+  const h = mk('h2', null, 'Exhale cue '); h.appendChild(mk('span', 'k', 'experimental and approximate: the rep counter\'s axis sign can flip which phase is the effort'));
   const lab = mk('label', 'exrow'); const cb = mk('input'); cb.type = 'checkbox'; cb.checked = on;
   lab.append(cb, mk('span', null, 'Exhale cue (experimental)'));
   const flash = mk('div', 'exflash', 'Exhale'); flash.setAttribute('aria-live', 'polite');
@@ -42,7 +42,7 @@
 
   let n = 0, seen = -Infinity, audio = null;
   const det = createDetector();
-  const status = () => { cnt.textContent = !cb.checked ? 'Off. Turn it on, then start a set.' : n ? 'Cues this set: ' + n : 'On. Cues start once a set is active.'; };
+  const status = () => { cnt.textContent = !cb.checked ? 'Off. Turn it on, then start a set.' : n ? 'Approximate cues this set: ' + n : 'On. Cues start once a set is active.'; };
   const tone = () => {
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -56,7 +56,7 @@
     n++; window.__exhaleCues = n; status();
     card.classList.remove('pulse'); flash.classList.remove('show'); void card.offsetWidth;
     card.classList.add('pulse'); flash.classList.add('show');
-    tone(); if (navigator.vibrate) navigator.vibrate(60);
+    tone(); if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(60);   // Chrome logs an error for a vibrate before the first tap
   };
   cb.addEventListener('change', () => { try { localStorage.setItem(KEY, cb.checked ? '1' : '0'); } catch (e) { /* ignore */ } n = 0; status(); });
   status();

@@ -78,6 +78,20 @@ assert.strictEqual(d.state(), 'resting');
 d = Sp.create(); run(d, 0, 5, 1000, -150); run(d, 5, 12, 1000, -150, { noWave: true });
 assert.strictEqual(d.state(), 'nosignal'); assert.strictEqual(d.baseline(), null);
 
+// burst-timed input (the real band sends the wave in clumps): idle by 10 s, progress follows the readings and never shows 100% while calibrating
+d = Sp.create();
+let nextWave = 0, idleAt = null, prog = 0;
+for (let t = 0; t < 12; t += 0.5) {
+  while (nextWave <= t) {   // a clump of 5 samples every 0.4 s, 4 stamped just before it arrived
+    for (let k = 0; k < 5; k++) d.wave(nextWave - 0.4 + k * 0.08, 50000 + 1000 * Math.sin(2 * Math.PI * 1.2 * (nextWave + k * 0.08)));
+    nextWave += 0.4;
+  }
+  const st = d.step(t);
+  if (st === 'calibrating') { const p = d.calProgress(t); assert.ok(p < 1 && p >= prog, `progress ${p}`); prog = p; }
+  if (st === 'idle' && idleAt == null) idleAt = t;
+}
+assert.ok(idleAt != null && idleAt <= 10, `burst idle at ${idleAt}`);
+
 // agreement with the accel counter
 assert.strictEqual(Sp.agree('active', 'active'), true); assert.strictEqual(Sp.agree('active', 'waiting'), false);
 assert.strictEqual(Sp.agree('resting', 'done'), true); assert.strictEqual(Sp.agree('idle', 'active'), false);

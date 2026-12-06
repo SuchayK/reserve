@@ -10,7 +10,7 @@
   const B = {
     MODES, THROTTLE_S,
     params(mode) { return Object.assign({}, MODES[mode] || MODES.general); },
-    // at most one alert per `gap` seconds; allow(t) records the alert when it returns true
+    // at most one alert line per `gap` seconds (it gates this card's own "Last alert" line only, not the page's #bhold text); allow(t) records the alert when it returns true
     throttle(gap = THROTTLE_S) {
       let last = null;
       return {
@@ -52,6 +52,6 @@
     if (st === 'possible' && prev !== 'possible' && th.allow(t)) last.textContent = `Last alert: possible breath hold at ${new Date().toLocaleTimeString()} (experimental).`;
     prev = st;
     const w = th.wait(t);
-    thr.textContent = w > 0 ? `Alerts paused for ${Math.ceil(w)} s (max one per ${B.THROTTLE_S} s).` : `Ready: max one alert per ${B.THROTTLE_S} s.`;
+    thr.textContent = w > 0 ? `This card's alert line is paused for ${Math.ceil(w)} s. The page's breath-hold readout still updates live.` : `Ready: this card logs at most one alert line per ${B.THROTTLE_S} s. The breath-hold readout still updates live.`;
   }, 1000);
 })(typeof window !== 'undefined' ? window : globalThis);
