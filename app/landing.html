@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reserve · know how many reps you have left</title>
-<meta name="description" content="Reserve turns a Sensor Bio wrist band into a reps-in-reserve coach: it reads your rep speed, buzzes your wrist at the reps left you pick, times your rest from your heart, and an AI coach reviews every set. Training estimates, not medical advice.">
-<meta property="og:title" content="Reserve · know how many reps you have left">
-<meta property="og:description" content="A wrist band that feels your reps slow down, buzzes before failure, and tells you when your heart says go again. Built for Hack the Waveform with the Sensor Bio band.">
+<title>Reserve · a workout assistant for lifting, with the Sensor Bio band</title>
+<meta name="description" content="Reserve is a workout assistant and lifting-safety app for the Sensor Bio wrist band. It counts your reps, tells you how many you have left, buzzes when to stop, times your recovery between sets and watches for unsafe patterns. Training estimates, not medical advice.">
+<meta property="og:title" content="Reserve · a workout assistant for lifting">
+<meta property="og:description" content="A workout assistant for the Sensor Bio band: it counts your reps, buzzes when to stop, times your recovery and watches for unsafe patterns. Built for Hack the Waveform.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://reserve-waveform.vercel.app/assets/img/lifter.jpg">
 <meta property="og:image:alt" content="Illustration of a lifter mid-curl with a wrist band">
@@ -66,7 +66,7 @@
   .live .buzz::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px var(--good); }
   .live svg { display: block; margin-top: 14px; width: 100%; height: auto; }
 
-  section.band-sec, section.how, section.science, section.coach, section.built, section.team { padding: 110px 0 0; }
+  section.band-sec, section.how, section.science, section.recovery, section.splits, section.safety, section.coach, section.built, section.team { padding: 110px 0 0; }
   .kicker.k { color: var(--faint); }
   /* how it works */
   .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
@@ -125,6 +125,7 @@
   /* built with + team: hairline columns */
   .stack, .people { display: grid; gap: 0; margin-top: 34px; }
   .stack { grid-template-columns: repeat(4, 1fr); }
+  .stack.three { grid-template-columns: repeat(3, 1fr); }
   .people { grid-template-columns: repeat(3, 1fr); }
   .stack div, .people div { padding: 2px 24px; border-left: 1px solid rgba(255,255,255,.16); font-size: 14.5px; color: var(--dim); }
   .stack div:first-child, .people div:first-child { padding-left: 0; border-left: 0; }
@@ -152,7 +153,7 @@
     .hero .copy { max-width: 560px; }
     .live { margin-left: 0; width: 100%; max-width: 360px; }
     .steps { grid-template-columns: 1fr 1fr; }
-    .stack { grid-template-columns: 1fr 1fr; row-gap: 26px; }
+    .stack, .stack.three { grid-template-columns: 1fr 1fr; row-gap: 26px; }
     .stack div:nth-child(odd) { padding-left: 0; border-left: 0; }
     .sci, .coachgrid { grid-template-columns: 1fr; }
     .sci { gap: 28px; }
@@ -165,7 +166,7 @@
     .band-sec .pic::after { background: linear-gradient(180deg, rgba(12,10,7,0) 50%, var(--bg) 100%); }
     .band-sec .panel .credit { top: 196px; bottom: auto; }
     .band-sec .inner { padding: 8px 22px 30px; max-width: none; }
-    section.band-sec, section.how, section.science, section.coach, section.built, section.team { padding-top: 56px; }
+    section.band-sec, section.how, section.science, section.recovery, section.splits, section.safety, section.coach, section.built, section.team { padding-top: 56px; }
     section.cta { padding: 100px 0; margin-top: 56px; }
   }
   @media (max-width: 560px) {
@@ -191,7 +192,7 @@
 <nav class="top" aria-label="Main">
   <div class="wrap">
     <a class="logo" href="/"><i>R</i>Reserve</a>
-    <div class="links"><a href="#how">How it works</a><a href="#science">The science</a><a href="#band">The band</a><a href="#coach">AI coach</a><a href="#team">Team 8</a></div>
+    <div class="links"><a href="#how">How it works</a><a href="#recovery">Recovery</a><a href="#splits">Progress</a><a href="#safety">Safety</a><a href="#band">The band</a><a href="#coach">AI coach</a><a href="#team">Team 8</a></div>
     <a class="btn solid" href="demo.html"><span class="long">Open the live demo</span><span class="short">Live demo</span></a>
   </div>
 </nav>
@@ -203,8 +204,8 @@
   <div class="wrap">
     <div class="copy">
       <div class="kicker">Hack the Waveform · Sensor Bio band</div>
-      <h1>Know how many reps you have <em>left.</em></h1>
-      <p>Reserve feels your reps slow down through a wrist band, counts the reps you have left, and buzzes at your target. Between sets it watches your heart and says when to go again.</p>
+      <h1>Your workout assistant. Know how many reps you have <em>left.</em></h1>
+      <p>Reserve is a workout assistant and lifting-safety app for the Sensor Bio wrist band. It counts your reps, tells you how many you have left and buzzes when to stop. Between sets it times your recovery, and it watches for unsafe patterns.</p>
       <div class="ctas"><a class="btn solid" href="demo.html">Open the live demo</a><a class="btn" href="#how">See how it works</a></div>
       <div class="fine">The demo replays a recorded set from Team 8. No band needed.<br>An estimate from rep speed, about a second behind real time. Not a medical measurement.</div>
     </div>
@@ -231,7 +232,7 @@
       <svg viewBox="0 0 240 70" aria-hidden="true"><g fill="#c2bdb3" opacity=".5"><rect x="0" y="8" width="22" height="62" rx="5"/><rect x="30" y="9" width="22" height="61" rx="5"/><rect x="60" y="12" width="22" height="58" rx="5"/><rect x="90" y="17" width="22" height="53" rx="5"/></g><rect x="120" y="23" width="22" height="47" rx="5" fill="#f6b52b"/><rect x="150" y="30" width="22" height="40" rx="5" fill="#f6b52b"/><rect x="180" y="37" width="22" height="33" rx="5" fill="#f26a2e"/><line x1="0" y1="8" x2="240" y2="8" stroke="#f4f0e9" stroke-dasharray="3 5" opacity=".5"/></svg></div>
     <div class="step glass"><div class="num">3</div><h3>It buzzes at your number</h3><p>Pick 0 to 3 reps in reserve. When the estimate reaches it, the band vibrates, so you can rack the weight without looking.</p>
       <svg viewBox="0 0 240 70" aria-hidden="true"><circle cx="120" cy="35" r="12" fill="#b9e05a"/><circle cx="120" cy="35" r="22" fill="none" stroke="#b9e05a" opacity=".5" stroke-width="2"/><circle cx="120" cy="35" r="33" fill="none" stroke="#b9e05a" opacity=".22" stroke-width="2"/></svg></div>
-    <div class="step glass"><div class="num">4</div><h3>It times your rest</h3><p>After the set, Reserve watches your heart rate come back down and buzzes again when you've recovered for your goal.</p>
+    <div class="step glass"><div class="num">4</div><h3>It times your recovery</h3><p>After the set, Reserve watches your heart rate come back down and buzzes again when you've recovered for your goal.</p>
       <svg viewBox="0 0 240 70" aria-hidden="true"><path d="M0 60 L30 58 L50 14 L70 10 L100 26 L140 44 L180 52 L240 56" fill="none" stroke="#ff5a4e" stroke-width="2.5"/><line x1="180" y1="0" x2="180" y2="70" stroke="#b9e05a" stroke-dasharray="3 4"/></svg></div>
   </div>
 </div></section>
@@ -243,7 +244,7 @@
     <div class="prose">
       <p>Coaches use bar-speed trackers to stop a set before it turns into grinding reps. The idea is simple: <b>as a muscle fatigues, every rep moves a little slower</b>, and how much slower tells you how close you are to failure.</p>
       <p>Reserve does the same thing from the wrist. It takes the median speed of your first three reps as the baseline, compares it with the average speed of your last two reps, and maps the slowdown to reps in reserve.</p>
-      <p>Recovery works the same way: Reserve measures how much of the heart-rate rise from the set is gone, and each goal sets its own bar and minimum rest. It's a training estimate, not a medical measurement.</p>
+      <p>It's a training estimate from rep speed, not a medical measurement.</p>
     </div>
     <div class="maptable glass">
       <h3>Slowdown to reps left</h3>
@@ -251,10 +252,37 @@
         <tr><td>under 10%</td><td>4+</td></tr><tr><td>10–20%</td><td>3</td></tr><tr class="hot"><td>20–30%</td><td>2</td></tr><tr><td>30–40%</td><td>1</td></tr><tr><td>40% or more</td><td>0</td></tr></table>
     </div>
   </div>
+</div></section>
+
+<section class="recovery" id="recovery"><div class="wrap">
+  <div class="kicker k">Recovery</div>
+  <h2>It times your rest, so you don't have to guess.</h2>
+  <p class="lede">After a set, Reserve measures how much of the heart-rate rise is gone. Your goal sets the bar and the shortest rest. When you've recovered, the band buzzes and the light turns green. If your heart rate can't be trusted, the timer waits.</p>
   <div class="goals">
     <div><b>Strength</b>stop 2-3 short; rest until 90% of the heart-rate rise is gone, at least 2 min</div>
     <div><b>Muscle</b>stop 1-2 short; 70% recovered, at least 60 s</div>
     <div><b>Endurance</b>stop 0-1 short; 40% recovered, at least 30 s</div>
+  </div>
+  <ul class="points">
+    <li><b>Rest pacer.</b> A pacer at 6 breaths a minute, 5 seconds in and 5 out, with an optional light buzz at the start of each breath in.</li>
+    <li><b>Workout summary.</b> When you finish, you get your heart-rate recovery in the first 60 seconds after each set (HRR60) and a Poincaré plot of your beat intervals. Estimates for training, not medical measurements.</li>
+  </ul>
+</div></section>
+
+<section class="splits" id="splits"><div class="wrap">
+  <div class="kicker k">Splits &amp; progress</div>
+  <h2>See your sessions add up.</h2>
+  <p class="lede">Tag each workout with its split and see your sessions over time, saved only on your device.</p>
+</div></section>
+
+<section class="safety" id="safety"><div class="wrap">
+  <div class="kicker k">Safety checks</div>
+  <h2>It watches for patterns you can't see mid-set.</h2>
+  <p class="lede">These are training estimates from the band's signals. They are not medical advice, and they can't replace stopping when something feels wrong.</p>
+  <div class="stack three">
+    <div><b>Heart-rate trust</b>A moving wrist, as when you grip and lift, disturbs the optical reading. A good, fair or poor meter weighs reading confidence, signal quality and wrist movement. When it's poor, the heart rate greys out and recovery timing pauses.</div>
+    <div><b>Breath hold</b>Experimental. While your wrist is still, such as in a plank, it looks for beat intervals shortening and the pulse wave weakening. It says "possible breath hold" and no more. It is not validated.</div>
+    <div><b>Fatigue drift</b>Each set is compared with set 1. Reserve warns at 30% fewer reps, or at twice the recovery time.</div>
   </div>
 </div></section>
 
@@ -268,7 +296,7 @@
         <div><b>Accelerometer</b>rep count and rep speed, 50 samples a second</div>
         <div><b>Optical sensor</b>heart rate, beat intervals, HRV and breathing</div>
         <div><b>Haptic motor</b>the buzz at your target, and when you've recovered</div>
-        <div><b>LED</b>red at your target, green when you're ready</div>
+        <div><b>LED</b>blinking red at your target, green when you're recovered</div>
       </div>
     </div></div>
 </div></section>
