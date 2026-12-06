@@ -126,13 +126,15 @@
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${name}.css`; document.head.appendChild(l);
   }
 
-  /* ---------- judge tour (#21): replay only, six steps, one sentence each ---------- */
+  /* ---------- judge tour (#21): replay only, eight steps, one sentence each ---------- */
   const STEPS = [
-    ['.m-gauge', 'Reps in reserve', 'Each rep is timed against your first ones. About 10% slower means 3 left, 40% slower means you are at failure.'],
-    ['#target', 'The buzz', 'Pick how many reps you want left. The band vibrates your wrist at that point, so you stop without looking.'],
-    ['.m-speed', 'Rep speed', 'One bar per rep. Green is still fast, amber is slowing, red is near failure. The dashed line is your first reps.'],
-    ['.m-hr', 'Heart rate and trust', 'Live from the band\'s optical sensor. The bars under it say how much to trust the reading while your wrist moves.'],
-    ['.m-rest', 'Recovery', 'Between sets it times your rest and buzzes when your heart rate has come back down, so you know when to go again.'],
+    ['.m-gauge', 'Reps in reserve', 'Each rep is timed against your first three. Under 10% slower means 4 or more left, 40% slower or more means 0.'],
+    ['#target', 'The buzz', 'Pick how many reps you want left. The band vibrates your wrist at that number, so you rack the bar without looking.'],
+    ['.m-rest', 'Recovery', 'Between sets it times your rest and buzzes when your heart rate has come back down for your goal: strength, muscle or endurance.'],
+    ['.m-hr', 'Trust the reading', 'The bars under your heart rate say how far to trust it while your wrist moves or grips.'],
+    ['#movetile', 'Breath-hold check', 'An experimental check watches for a held breath while you are still. It is not a medical alarm.'],
+    ['.m-rest', 'Fatigue drift', 'If a set has 30% fewer reps than set 1, or twice the recovery time, the log marks it as fatigue.'],
+    ['#progress', 'Progress', 'Splits and progress over time, across your sets and workouts.'],
     ['#coach', 'AI coach', 'After every set it compares you with your earlier sets and suggests the next move. Ask it anything with the chips.'],
   ];
   let step = -1, box = null;

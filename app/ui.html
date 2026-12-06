@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reserve · live reps-in-reserve from your wrist</title>
-<meta name="description" content="Reserve turns a Sensor Bio wrist band into a live reps-in-reserve coach: rep speed, heart-rate recovery and a buzz when the set is done. Training estimates, not medical measurements.">
-<meta property="og:title" content="Reserve · live reps-in-reserve from your wrist">
-<meta property="og:description" content="Count reps, track rep speed and heart-rate recovery, and get a wrist buzz when to stop. Built on the Sensor Bio band for Hack the Waveform.">
+<title>Reserve · a workout assistant and lifting-safety app for your wrist</title>
+<meta name="description" content="Reserve turns a Sensor Bio wrist band into a workout assistant and lifting-safety app: reps left, a buzz at your target, recovery between sets and signal checks. Training estimates, not medical measurements.">
+<meta property="og:title" content="Reserve · a workout assistant and lifting-safety app for your wrist">
+<meta property="og:description" content="Count reps, see reps left, rest by heart rate and get a wrist buzz when to stop. Built on the Sensor Bio band for Hack the Waveform.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b0d10">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -196,7 +196,7 @@
   </div>
 </div>
 <header>
-  <div class="brand"><h1><span>Re</span>serve</h1><span class="tag">live reps-in-reserve from your wrist · built on the Sensor Bio band</span></div>
+  <div class="brand"><h1><span>Re</span>serve</h1><span class="tag">workout assistant and lifting safety from your wrist · built on the Sensor Bio band</span></div>
   <span id="status" class="pill">waiting for server</span>
   <span id="lag" class="pill" title="How far behind real time the motion data is">motion delay –</span>
   <span id="batt" class="pill">battery –</span>
@@ -212,7 +212,7 @@
     <a class="r on" href="#top" title="Live set"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></a>
     <a class="r" href="#" data-go=".m-hr" title="Heart"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></a>
     <a class="r" href="#" data-go=".m-rest" title="Recovery and set log"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6"/></svg></a>
-    <a class="r" href="#more" title="More signals"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></a>
+    <a class="r" href="#more" title="Safety and signals"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></a>
     <a class="r" href="#" id="railfinish" title="Finish workout and see the summary"><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></a>
   </nav>
   <section class="hero" id="top" aria-label="AI coach">
@@ -220,7 +220,7 @@
     <div class="coach" id="coach" aria-live="polite">
       <div class="who"><i>AI</i>Coach <span class="src" id="coachsrc"></span></div>
       <h2 id="coachhead">Do a set and I'll tell you how it went.</h2>
-      <p id="coachtext">I compare every set with your earlier ones: rep speed, reps left when the band buzzed, heart rate and recovery.</p>
+      <p id="coachtext">I compare every set with your earlier ones: rep speed, reps left when the band buzzed, heart rate and recovery. I also flag fatigue and a shaky heart-rate signal.</p>
       <div class="next" id="coachnext" hidden><b id="coachaction"></b><span id="coachdetail"></span><button class="apply" id="coachapply" hidden></button></div>
       <div class="chips" id="coachchips">
         <button data-q="how_was_it">How was that set?</button><button data-q="weight">Should I change the weight?</button>
@@ -233,13 +233,13 @@
   </section>
   <section class="card gauge m-gauge" aria-label="Reps in reserve">
     <div class="gbg"></div>
-    <h2>Reps in reserve <span class="k">from rep slowdown</span></h2>
+    <h2>Reps in reserve <span class="k">how many you have left, from rep slowdown</span></h2>
     <div class="scale" id="gscale"><span data-v="4">4+</span><span data-v="3">3</span><span data-v="2">2</span><span data-v="1">1</span><span data-v="0">0</span></div>
     <svg id="gsvg" viewBox="0 0 300 250" aria-hidden="true"></svg>
     <div class="gval" id="gval">–</div><div class="gunit">reps left</div>
     <div class="gcap" id="gcap">Waiting for a set</div><div class="gsub" id="gsub">The ring fills as your reps slow down against your first reps.</div>
   </section>
-  <h2 class="sect" id="more">More signals</h2>
+  <h2 class="sect" id="more">Safety and signals</h2>
 </div>
 
 <section class="tiles">
@@ -259,7 +259,7 @@
       <canvas id="accel"></canvas></div>
     <div class="card f1 m-repsig" id="sigcard">
       <div class="setview"><h2>Rep detector <span class="k">last 15 s</span></h2>
-        <div class="what">The motion boiled down to one line along your arm's main direction of movement. Each up-and-down swing counts as a rep (dots).</div>
+        <div class="what">Your arm motion boiled down to one line. Each up-and-down swing counts as a rep (dots), and rep speed is measured from it.</div>
         <canvas id="repsig"></canvas></div>
       <div class="restview">
         <h2>Between sets <span class="k">beat interval, last 60 s · slow breathing makes it swing</span><span class="spacer"></span>
@@ -270,7 +270,7 @@
         <div class="what">Blood-volume pulse from the band's light sensor. Each bump is one heartbeat.</div>
         <canvas id="ppg"></canvas></div>
       <div class="card m-hrline"><h2>Heart rate <span class="k">last 3 min · bpm</span></h2>
-        <div class="what">Climbs during a set, falls while you recover.</div>
+        <div class="what">Climbs during a set, falls while you recover. Recovery is timed from this line.</div>
         <canvas id="hrline"></canvas></div>
     </div>
   </div>
@@ -306,12 +306,12 @@
         These are estimates for training, not medical measurements.</p></details>
     </div>
     <div class="card f1 m-speed"><h2>Rep speed <span class="k">dashed line = your first reps</span></h2>
-      <div class="what">Green = still fast, amber = slowing, red = near failure.</div>
+      <div class="what">One bar per rep. Green = still fast, amber = slowing, red = near failure. This is what the reps-left number comes from.</div>
       <canvas id="repbars"></canvas></div>
-    <div class="card f1 m-rest"><h2>Recovery <span class="k" id="restk">starts when a set ends</span></h2>
+    <div class="card f1 m-rest"><h2>Recovery and fatigue <span class="k" id="restk">starts when a set ends</span></h2>
       <div class="rest">
         <div class="timer" id="resttimer">–</div>
-        <div><div id="reststatus" class="sub" style="font-size:13px;margin:0">Do a set, then rest here. The band buzzes when your heart rate has recovered.</div>
+        <div><div id="reststatus" class="sub" style="font-size:13px;margin:0">Do a set, then rest here. The band buzzes when your heart rate has come back down for your goal.</div>
           <div class="bar"><i id="restbar"></i></div></div>
       </div>
       <div class="drift" id="drift"></div>
@@ -559,7 +559,7 @@ function renderHistory() {
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function tickRest() {
   if (!REST.on) { setText($('resttimer'), '–'); setStyle($('restbar'), 'width', '0'); setText($('restk'), 'starts when a set ends');
-    setText($('reststatus'), rc.phase === 'active' ? 'Set in progress. Rest starts when it ends.' : 'Do a set, then rest here. The band buzzes when your heart rate has recovered.');
+    setText($('reststatus'), rc.phase === 'active' ? 'Set in progress. Rest starts when it ends.' : 'Do a set, then rest here. The band buzzes when your heart rate has come back down for your goal.');
     setStyle($('reststatus'), 'color', ''); return; }
   const el = (Date.now() - REST.t0) / 1000; setText($('resttimer'), fmt(el));
   const paused = S.trust === 'poor';   // don't judge recovery from a heart rate we can't trust
