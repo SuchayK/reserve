@@ -14,7 +14,7 @@ def main() -> None:
     shutil.rmtree(SITE, ignore_errors=True)
     (SITE / "sessions").mkdir(parents=True)
     (SITE / "index.html").write_text(html[:i] + '<script src="webreplay.js"></script>\n' + html[i:])
-    for name in ("reps.js", "deglitch.js", "webreplay.js", "favicon.svg"):
+    for name in ("reps.js", "deglitch.js", "cues.js", "webreplay.js", "favicon.svg"):
         if (APP / name).exists():
             shutil.copy(APP / name, SITE / name)
     shutil.copy(APP / "sessions" / "demo_curls.jsonl", SITE / "sessions")

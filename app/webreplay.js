@@ -45,7 +45,7 @@
       this.play(rows);
     }
     play(rows) {
-      if (this.readyState !== 1) return;
+      if (this.readyState !== 1 || !rows.length) return;   // empty session: nothing to play, stay quiet
       this.emit({ k: 'status', s: 'replay' });
       const t0 = rows[0].t, w0 = Date.now() / 1000, shift = w0 - t0;
       let i = 0;
