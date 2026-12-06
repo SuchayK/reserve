@@ -1,6 +1,6 @@
 .m-set .sc-row { grid-column: 1 / -1; align-items: center; gap: 10px; flex-wrap: wrap; }
-.m-set .sc-share { background: var(--acc); color: #1a0d06; border-color: var(--acc); font-weight: 700; }
-.m-set .sc-share:hover { background: #ff7d44; }
+.m-set .sc-share { background: var(--bone); color: var(--ink); border-color: var(--bone); font-weight: 700; }
+.m-set .sc-share:hover { background: var(--bone-2); }
 .m-set .sc-buzz { color: var(--dim); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .m-set .sc-buzz input { accent-color: var(--acc); }
 @media (max-width: 700px) { .m-set .sc-share { min-height: 40px; } }

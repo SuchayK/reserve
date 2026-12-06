@@ -40,36 +40,36 @@
   function draw(s) {
     const W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'), h = s.h, F = 'Manrope, system-ui, sans-serif';
-    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1d1914'); bg.addColorStop(1, '#0c0a07');
+    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#161a1c'); bg.addColorStop(1, '#0f1213');
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    const glow = g.createRadialGradient(1050, 60, 0, 1050, 60, 520); glow.addColorStop(0, 'rgba(242,106,46,.22)'); glow.addColorStop(1, 'rgba(242,106,46,0)');
+    const glow = g.createRadialGradient(1050, 60, 0, 1050, 60, 520); glow.addColorStop(0, 'rgba(156,192,174,.10)'); glow.addColorStop(1, 'rgba(156,192,174,0)');
     g.fillStyle = glow; g.fillRect(0, 0, W, H);
     const t = (txt, x, y, size, col, wt = 700, al = 'left') => { g.font = `${wt} ${size}px ${F}`; g.fillStyle = col; g.textAlign = al; g.fillText(txt, x, y); };
-    t(`Set ${h.n}`, 60, 90, 44, '#f26a2e', 800);
-    t(String(h.reps), 60, 250, 150, '#f4f0e9', 800);
-    t('reps', 60, 292, 28, '#c2bdb3', 600);
-    t(String(h.rir), 330, 250, 150, '#f4f0e9', 800);
-    t('reps in reserve (estimated)', 330, 292, 28, '#c2bdb3', 600);
+    t(`Set ${h.n}`, 60, 90, 44, '#9cc0ae', 800);
+    t(String(h.reps), 60, 250, 150, '#ece6da', 800);
+    t('reps', 60, 292, 28, '#b9b3a8', 600);
+    t(String(h.rir), 330, 250, 150, '#ece6da', 800);
+    t('reps in reserve (estimated)', 330, 292, 28, '#b9b3a8', 600);
     const sl = h.vl == null ? '–' : Math.round(h.vl * 100) + '%';
-    t(sl, 800, 250, 150, '#f4f0e9', 800);
-    t('rep slowdown', 800, 292, 28, '#c2bdb3', 600);
+    t(sl, 800, 250, 150, '#ece6da', 800);
+    t('rep slowdown', 800, 292, 28, '#b9b3a8', 600);
     // one bar per rep, height = speed / first-reps speed
     const n = s.speeds.length, bx = 60, bw = 1080, by = 345, bh = 140;
-    g.strokeStyle = 'rgba(255,240,220,.13)'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, by + bh + 1); g.lineTo(bx + bw, by + bh + 1); g.stroke();
+    g.strokeStyle = 'rgba(236,230,218,.2)'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, by + bh + 1); g.lineTo(bx + bw, by + bh + 1); g.stroke();
     if (n && s.ref) {
       const gap = 8, w = Math.min(60, (bw - gap * (n - 1)) / n), x0 = bx;
       s.speeds.forEach((v, i) => {
         const r = Math.min(1.15, v / s.ref), bar = Math.max(6, bh * r / 1.15), x = x0 + i * (w + gap);
         const mark = s.buzzAt != null && i === s.buzzAt - 1;
-        g.fillStyle = mark ? '#f26a2e' : 'rgba(244,240,233,.55)';
+        g.fillStyle = mark ? '#9cc0ae' : 'rgba(236,230,218,.5)';
         g.beginPath(); g.roundRect(x, by + bh - bar, w, bar, 6); g.fill();
-        if (mark) t('buzz', x + w / 2, by + bh + 34, 22, '#f26a2e', 700, 'center');
+        if (mark) t('buzz', x + w / 2, by + bh + 34, 22, '#9cc0ae', 700, 'center');
       });
-    } else t('no per-rep speeds captured', bx, by + 80, 24, '#9a948a', 600);
+    } else t('no per-rep speeds captured', bx, by + 80, 24, '#8a857c', 600);
     const rise = h.peak != null && h.start != null ? ` (+${Math.max(0, h.peak - h.start)})` : '';
-    t(h.peak != null ? `Peak HR ${h.peak} bpm${rise}` : 'Peak HR –', 60, 548, 30, '#f4f0e9', 700);
-    t('Reserve · Hack the Waveform', 60, 595, 24, '#9a948a', 600);
-    t(new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }), 1140, 595, 24, '#9a948a', 600, 'right');
+    t(h.peak != null ? `Peak HR ${h.peak} bpm${rise}` : 'Peak HR –', 60, 548, 30, '#ece6da', 700);
+    t('Reserve · Hack the Waveform', 60, 595, 24, '#8a857c', 600);
+    t(new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }), 1140, 595, 24, '#8a857c', 600, 'right');
     return c;
   }
 

@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reserve · a workout assistant and lifting-safety app for your wrist</title>
-<meta name="description" content="Reserve turns a Sensor Bio wrist band into a workout assistant and lifting-safety app: reps left, a buzz at your target, recovery between sets and signal checks. Training estimates, not medical measurements.">
-<meta property="og:title" content="Reserve · a workout assistant and lifting-safety app for your wrist">
-<meta property="og:description" content="Count reps, see reps left, rest by heart rate and get a wrist buzz when to stop. Built on the Sensor Bio band for Hack the Waveform.">
+<title>Reserve · a workout tracker powered by your wrist band</title>
+<meta name="description" content="Reserve is a workout tracker for the Sensor Bio wrist band. Log splits and sets, count reps from wrist motion, see reps left, get a buzz to stop and time your recovery. Training estimates, not medical measurements.">
+<meta property="og:title" content="Reserve · a workout tracker powered by your wrist band">
+<meta property="og:description" content="Log your sets, count reps from wrist motion and get a buzz when to stop. Built on the Sensor Bio band for Hack the Waveform.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#0f1213">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
-  :root { --bg:#0b0d10; --panel:#14171c; --panel2:#191d23; --line:#232830; --text:#e8ebf0; --dim:#8a93a2; --faint:#5b6370;
-          --hr:#ff4d5e; --x:#4da3ff; --y:#3ddc97; --z:#ffb84d; --ppg:#ff7ab6; --acc:#b48cff; --good:#3ddc97; --mid:#ffb84d; --bad:#ff4d5e; }
+  :root { --bg:var(--ink); --panel:var(--ink-2); --panel2:var(--ink-3); --line:var(--rule); --text:var(--bone); --dim:var(--bone-2); --faint:var(--bone-3);
+          --hr:var(--clay); --x:#8fa9b8; --y:var(--sage); --z:var(--amber); --ppg:#c9a597; --acc:var(--sage); --good:var(--sage); --mid:var(--amber); --bad:var(--clay); }
   * { box-sizing:border-box; margin:0; }
   html, body { height:100%; }
-  body { background:var(--bg); color:var(--text); font:14px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; padding:12px 18px 14px; display:flex; flex-direction:column; gap:9px; overflow:hidden; }
+  body { background:var(--bg); color:var(--text); font:14px/1.45 var(--f-ui); padding:12px 18px 14px; display:flex; flex-direction:column; gap:9px; overflow:hidden; }
   header { display:flex; align-items:center; gap:12px; flex:none; }
   /* fixed-width status pills so changing text never moves the layout */
   #status, #lag, #batt { overflow:hidden; text-overflow:ellipsis; text-align:center; font-variant-numeric:tabular-nums; flex:none; }
@@ -28,10 +28,10 @@
   .brand h1 { flex:none; }
   @media (max-width: 1400px) { header .team { display:none; } }
   .pill { padding:4px 10px; border-radius:99px; background:var(--panel); border:1px solid var(--line); color:var(--dim); font-size:12px; white-space:nowrap; }
-  .pill.live { color:var(--good); border-color:#1f5c43; }
+  .pill.live { color:var(--good); border-color:transparent; }
   .pill.live::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--good); margin-right:6px; animation:blink 1.2s infinite; }
-  .pill.warn { color:var(--mid); border-color:#5c4a1f; }
-  .pill.replay { color:var(--acc); border-color:#4a3a73; }
+  .pill.warn { color:var(--mid); border-color:var(--amber); }
+  .pill.replay { color:var(--acc); border-color:var(--bone-3); }
   @keyframes blink { 50% { opacity:.25; } }
   .spacer { flex:1; }
   .tiles { display:grid; grid-template-columns: 1.35fr repeat(4, 1fr); gap:9px; flex:none; }
@@ -55,28 +55,28 @@
   .f12 { flex:1.25; } .f1 { flex:1; }
   /* set card */
   .setcard { flex:none; position:relative; }
-  .phase { display:inline-block; padding:4px 11px; border-radius:99px; font-size:12.5px; font-weight:600; background:#1c2027; color:var(--dim); }
-  .phase.active { background:#2a2140; color:var(--acc); } .phase.done { background:#173327; color:var(--good); }
+  .phase { display:inline-block; padding:4px 11px; border-radius:99px; font-size:12.5px; font-weight:600; background:var(--ink-3); color:var(--dim); }
+  .phase.active { background:var(--sage-dim); color:var(--acc); } .phase.done { background:var(--ink-3); color:var(--good); }
   .setrow { display:grid; grid-template-columns:1fr 1.2fr; align-items:center; margin-top:2px; }
   .reps { font-size:64px; font-weight:750; color:var(--acc); line-height:1; font-variant-numeric:tabular-nums; text-align:center; }
   .rir { font-size:34px; font-weight:750; line-height:1.05; text-align:center; }
   .stats { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:6px; text-align:center; }
   .stats b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
   .controls { display:flex; align-items:center; gap:8px; margin-top:7px; flex-wrap:wrap; justify-content:center; }
-  .seg { display:inline-flex; border:1px solid #333a45; border-radius:10px; overflow:hidden; }
-  .seg button { border:0; border-radius:0; margin:0; padding:6px 11px; background:#1b1f26; color:var(--dim); font-weight:600; }
-  .seg button.on { background:#3a2d5c; color:#fff; }
-  button { background:#232830; color:var(--text); border:1px solid #333a45; border-radius:10px; padding:6px 13px; font-size:12.5px; cursor:pointer; }
-  button:hover { background:#2c323c; }
+  .seg { display:inline-flex; border:1px solid var(--rule-2); border-radius:10px; overflow:hidden; }
+  .seg button { border:0; border-radius:0; margin:0; padding:6px 11px; background:transparent; color:var(--dim); font-weight:600; }
+  .seg button.on { background:var(--bone); color:#fff; }
+  button { background:var(--ink-3); color:var(--text); border:1px solid var(--rule-2); border-radius:10px; padding:6px 13px; font-size:12.5px; cursor:pointer; }
+  button:hover { background:var(--ink-3); }
   details.how { color:var(--faint); font-size:12px; margin-top:6px; line-height:1.5; position:relative; }
   details.how summary { cursor:pointer; color:var(--dim); text-align:center; list-style:none; }
   details.how summary::-webkit-details-marker { display:none; }
   /* opens as a popover over the card, so the cards below keep their size */
-  details.how p { position:absolute; left:0; right:0; bottom:100%; margin-bottom:6px; padding:10px 12px; background:var(--panel2); border:1px solid #333a45; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.5); z-index:5; }
+  details.how p { position:absolute; left:0; right:0; bottom:100%; margin-bottom:6px; padding:10px 12px; background:var(--panel2); border:1px solid var(--rule-2); border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.5); z-index:5; }
   /* recovery card */
   .rest { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:center; }
   .rest .timer { font-size:34px; font-weight:750; font-variant-numeric:tabular-nums; }
-  .bar { height:8px; background:#232830; border-radius:99px; overflow:hidden; margin-top:6px; }
+  .bar { height:8px; background:var(--ink-3); border-radius:99px; overflow:hidden; margin-top:6px; }
   .bar i { display:block; height:100%; width:0; background:var(--mid); transition:width .4s; }
   .hist { margin-top:8px; font-size:12.5px; overflow:hidden; min-height:0; flex:1; }   /* rows that don't fit whole are hidden (fitHistory) */
   .hist div { display:grid; grid-template-columns: 52px 62px 1fr 1fr; gap:6px; padding:4px 0; border-top:1px solid var(--line); color:var(--dim); font-variant-numeric:tabular-nums; }
@@ -88,14 +88,14 @@
   .tiles > .tile { min-width:0; }
   .trust { display:flex; align-items:center; gap:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .trust .dots { display:inline-flex; gap:3px; flex:none; }
-  .trust .dots i { width:14px; height:6px; border-radius:3px; background:#2a3039; }
+  .trust .dots i { width:14px; height:6px; border-radius:3px; background:var(--ink-3); }
   .trust.good .dots i { background:var(--good); }
   .trust.fair .dots i:nth-child(-n+2) { background:var(--mid); }
   .trust.poor .dots i:first-child { background:var(--bad); }
   .trust.good #hrconf { color:var(--dim); } .trust.fair #hrconf { color:var(--mid); } .trust.poor #hrconf { color:var(--bad); }
   .hr.untrusted .big { opacity:.35; filter:grayscale(1); transition:opacity .4s; }
-  .pill.accent { color:var(--acc); border-color:#4a3a73; cursor:pointer; }
-  button.pill:hover { background:#1d2129; }
+  .pill.accent { color:var(--acc); border-color:var(--bone-3); cursor:pointer; }
+  button.pill:hover { background:var(--ink-3); }
   /* summary overlay */
   .overlay { position:fixed; inset:0; background:rgba(5,6,8,.82); z-index:20; overflow:auto; padding:24px; }
   .overlay[hidden] { display:none; }
@@ -129,13 +129,13 @@
   #pacer { flex:0 0 auto; width:270px; }
   #bbiline { flex:1; min-width:0; }
   button.mini { padding:3px 9px; font-size:11.5px; border-radius:8px; text-transform:none; letter-spacing:0; color:var(--dim); }
-  button.mini.on { background:#3a2d5c; color:#fff; border-color:#5b47a0; }
-  #movetile.bhwarn { border-color:#5c4a1f; }
+  button.mini.on { background:var(--bone); color:#fff; border-color:var(--bone); }
+  #movetile.bhwarn { border-color:var(--amber); }
   /* buzz toast */
-  #toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%, 250%); pointer-events:none; visibility:hidden; background:#2a2140; border:1px solid #5b47a0; color:#fff; padding:12px 22px; border-radius:14px;
+  #toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%, 250%); pointer-events:none; visibility:hidden; background:var(--sage-dim); border:1px solid var(--bone); color:#fff; padding:12px 22px; border-radius:14px;
            font-size:18px; font-weight:700; box-shadow:0 10px 40px rgba(0,0,0,.5); transition:transform .25s; z-index:9; }
   #toast.show { transform:translate(-50%, 0); visibility:visible; }
-  #toast.ready { background:#173327; border-color:#2c7a55; }
+  #toast.ready { background:var(--ink-3); border-color:var(--sage); }
   .legend i { display:inline-block; width:10px; height:3px; border-radius:2px; margin:0 4px 2px 8px; vertical-align:middle; }
 
   /* ---------- phone (Android WebView): one scrolling column, big touch targets ---------- */
@@ -169,6 +169,7 @@
     #toast { width:calc(100% - 24px); text-align:center; font-size:17px; }
   }
 </style>
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="look.css">
 </head>
 <body>
@@ -196,7 +197,7 @@
   </div>
 </div>
 <header>
-  <div class="brand"><h1><span>Re</span>serve</h1><span class="tag">workout assistant and lifting safety from your wrist · built on the Sensor Bio band</span></div>
+  <div class="brand"><h1><span>Re</span>serve</h1><span class="tag">workout tracker · Sensor Bio band</span></div>
   <span id="status" class="pill">waiting for server</span>
   <span id="lag" class="pill" title="How far behind real time the motion data is">motion delay –</span>
   <span id="batt" class="pill">battery –</span>

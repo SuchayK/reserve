@@ -1,7 +1,7 @@
 .dbcard { margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--line); }
-.dbcard h2 { font-size: 11.5px; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; margin: 6px 0; }
+.dbcard h2 { font-family: var(--f-mono); font-size: 11px; color: var(--bone-3); text-transform: uppercase; letter-spacing: .12em; font-weight: 400; margin: 6px 0; }
 .dbcard h2 .k { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--faint); margin-left: 8px; }
-.dbtake { font-size: 17px; color: var(--text); margin: 4px 0 8px; }
+.dbtake { font-family: var(--f-display); font-size: 20px; color: var(--text); margin: 4px 0 8px; }
 .dbcard canvas { display: block; width: 100%; height: 150px; flex: none; }
 .dbmsg { margin: 8px 0 0; font-size: 13px; color: var(--dim); }
 .dbrow { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }

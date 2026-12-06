@@ -64,7 +64,7 @@
       c.forEach((v, i) => { const x = pad + i * (w - 2 * pad) / (N - 1), y = hh - pad - (v - lo) / rng * (hh - 2 * pad); i ? g.lineTo(x, y) : g.moveTo(x, y); });
       g.strokeStyle = style; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke();
     };
-    const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#f26a2e';
+    const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#9cc0ae';
     g.globalAlpha = 1;
     curves.forEach((c, i, a) => { g.globalAlpha = 0.25 + 0.75 * (a.length === 1 ? 1 : i / (a.length - 1)); line(c, acc, 2); });
     // the white reference is the average of your first three reps, so one quiet first rep doesn't flatten it
