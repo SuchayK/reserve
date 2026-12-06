@@ -126,6 +126,40 @@
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${name}.css`; document.head.appendChild(l);
   }
 
+  /* ---------- judge tour (#21): replay only, six steps, one sentence each ---------- */
+  const STEPS = [
+    ['.m-gauge', 'Reps in reserve', 'Each rep is timed against your first ones. About 10% slower means 3 left, 40% slower means you are at failure.'],
+    ['#target', 'The buzz', 'Pick how many reps you want left. The band vibrates your wrist at that point, so you stop without looking.'],
+    ['.m-speed', 'Rep speed', 'One bar per rep. Green is still fast, amber is slowing, red is near failure. The dashed line is your first reps.'],
+    ['.m-hr', 'Heart rate and trust', 'Live from the band\'s optical sensor. The bars under it say how much to trust the reading while your wrist moves.'],
+    ['.m-rest', 'Recovery', 'Between sets it times your rest and buzzes when your heart rate has come back down, so you know when to go again.'],
+    ['#coach', 'AI coach', 'After every set it compares you with your earlier sets and suggests the next move. Ask it anything with the chips.'],
+  ];
+  let step = -1, box = null;
+  function tourShow(i) {
+    document.querySelectorAll('.tour-on').forEach(e => e.classList.remove('tour-on'));
+    if (i < 0 || i >= STEPS.length) { step = -1; if (box) box.hidden = true; return; }
+    step = i;
+    const [sel, title, text] = STEPS[i], t = document.querySelector(sel);
+    if (t) { t.classList.add('tour-on'); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    box.querySelector('.tc').textContent = `${i + 1} of ${STEPS.length}`;
+    box.querySelector('b').textContent = title;
+    box.querySelector('p').textContent = text;
+    box.querySelector('.tn').textContent = i === STEPS.length - 1 ? 'Done' : 'Next';
+    box.hidden = false;
+  }
+  if (REPLAY) {
+    box = document.createElement('div'); box.id = 'tour'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Tour');
+    box.innerHTML = '<span class="tc"></span><b></b><p></p><div><button class="ts">Skip</button><button class="tn">Next</button></div>';   // fixed markup, text set with textContent
+    document.body.appendChild(box);
+    box.querySelector('.tn').onclick = () => tourShow(step + 1);
+    box.querySelector('.ts').onclick = () => tourShow(-1);
+    document.addEventListener('keydown', e => { if (step >= 0 && e.key === 'Escape') tourShow(-1); });
+    const go = document.createElement('button'); go.id = 'tourgo'; go.textContent = 'Take the 60-second tour';
+    go.onclick = () => tourShow(0);
+    el('coach').querySelector('.who').appendChild(go);
+  }
+
   /* ---------- rail and replay end ---------- */
   document.querySelectorAll('.rail a[data-go]').forEach(a => { a.onclick = e => { e.preventDefault(); const t = document.querySelector(a.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   el('railfinish').onclick = e => { e.preventDefault(); el('finish').click(); };
