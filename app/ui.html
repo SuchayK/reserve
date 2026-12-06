@@ -614,6 +614,7 @@ $('finish').onclick = openSummary;
 $('sumclose').onclick = () => { $('summary').hidden = true; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('summary').hidden = true; });
 function renderSummary() {
+  S.sumKey = summaryKey();
   const sets = history.slice().reverse(), last = history[0];
   const tot = Coach.totals(sets), pc = Coach.poincare(S.bbiAll.map(p => p[1]));
   const trusted = S.hrAll.filter(p => p[2]).map(p => p[1]);
@@ -642,7 +643,12 @@ function renderSummary() {
   }).join('') : `<tr><td colspan="10" style="text-align:left;padding:14px 6px">No sets yet.</td></tr>`);
   drawSessionHR(sets); drawPoincare(pc);
 }
-setInterval(() => { if (!$('summary').hidden) renderSummary(); }, 2000);
+// while open, rebuild only when something it shows has changed (new set, rest finished, HRR60, every ~30 more HR readings or beats)
+function summaryKey() {
+  return [history.length, ...history.map(h => `${h.rest}|${h.recov}|${h.hrr60 && h.hrr60.drop}|${h.paced}|${h.drift && h.drift.warn}`),
+          REST.on, REST.ready, Math.floor(S.hrAll.length / 30), Math.floor(S.bbiAll.length / 30), S.goal].join(',');
+}
+setInterval(() => { if (!$('summary').hidden && summaryKey() !== S.sumKey) renderSummary(); }, 2000);
 function drawSessionHR(sets) {
   const [g, W, H] = setup($('sumhr')), d = S.hrAll;
   if (d.length < 2) return empty(g, W, H, 'no heart-rate data yet');
@@ -661,16 +667,22 @@ function drawSessionHR(sets) {
 function drawPoincare(pc) {
   const c = $('poincare'), [g, W, H] = setup(c);
   if (pc.pts.length < 5) return empty(g, W, H, 'needs more heartbeats…');
-  const all = pc.pts.flat(), lo = pct(all, 0.01) - 30, hi = pct(all, 0.99) + 30, pad = 26;
-  const sx = v => pad + (v - lo) / (hi - lo) * (W - pad - 8), sy = v => H - pad - (v - lo) / (hi - lo) * (H - pad - 8);
+  const all = pc.pts.flat(); let lo = pct(all, 0.01) - 30, hi = pct(all, 0.99) + 30; const pad = 26;
+  const mean = pc.pts.reduce((s, p) => s + p[0], 0) / pc.pts.length;
+  if (pc.sd1 != null) {   // widen the axes so the whole SD1/SD2 ellipse (2 SD, rotated 45 degrees) fits
+    const ext = Math.sqrt(((2 * pc.sd2) ** 2 + (2 * pc.sd1) ** 2) / 2) + 10;
+    lo = Math.min(lo, mean - ext); hi = Math.max(hi, mean + ext);
+  }
+  const k = Math.min(W - pad - 8, H - pad - 8) / (hi - lo);   // same scale on both axes, so the diagonal and the ellipse are true
+  const sx = v => pad + (v - lo) * k, sy = v => H - pad - (v - lo) * k;
   g.strokeStyle = css('--line'); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(sx(lo), sy(lo)); g.lineTo(sx(hi), sy(hi)); g.stroke(); g.setLineDash([]);
   g.fillStyle = css('--faint'); g.font = '10px sans-serif';
-  g.fillText(`${Math.round(lo)}`, pad, H - 8); g.fillText(`${Math.round(hi)} ms`, W - 48, H - 8); g.fillText('beat n (ms) →', W / 2 - 30, H - 8);
+  g.fillText(`${Math.round(lo)}`, pad, H - 8); g.fillText(`${Math.round(hi)} ms`, sx(hi) - 40, H - 8); g.fillText('beat n (ms) →', W / 2 - 30, H - 8);
   g.save(); g.translate(10, H / 2 + 30); g.rotate(-Math.PI / 2); g.fillText('beat n+1 (ms) →', 0, 0); g.restore();
   g.fillStyle = 'rgba(255,77,94,.45)';
   for (const [a, b] of pc.pts) { g.beginPath(); g.arc(sx(a), sy(b), 2.6, 0, 7); g.fill(); }
   if (pc.sd1 != null) {   // SD1/SD2 ellipse around the mean, rotated 45 degrees
-    const m = pc.pts.reduce((s, p) => s + p[0], 0) / pc.pts.length, k = (W - pad - 8) / (hi - lo);
+    const m = mean;
     g.save(); g.beginPath(); g.rect(pad, 0, W - pad, H - pad); g.clip();
     g.strokeStyle = css('--acc'); g.lineWidth = 1.5; g.beginPath();
     g.ellipse(sx(m), sy(m), pc.sd2 * 2 * k, pc.sd1 * 2 * k, -Math.PI / 4, 0, 7); g.stroke(); g.restore();
