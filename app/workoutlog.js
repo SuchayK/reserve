@@ -151,6 +151,12 @@
   const store = (() => { try { return root.localStorage; } catch (e) { return null; } })();
   const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
+  const ORDER = ['Bench press', 'Squat', 'Deadlift', 'Curl', 'Overhead press', 'Row', 'Pull-up'];
+  const MUSCLE = { 'Bench press': 'Chest', Squat: 'Quads', Deadlift: 'Back', Curl: 'Biceps', 'Overhead press': 'Shoulders', Row: 'Back', 'Pull-up': 'Lats' };
+  const DRAFT_KEY = 'reserve.workoutdraft';
+  const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.appendChild(p); return s; };
+  const CHECK = 'M5 12.5l4.5 4.5L19 7.5', CROSS = 'M6 6l12 12M18 6L6 18';
+
   const card = mk('section', 'card wlcard'); card.id = 'progress'; card.setAttribute('aria-label', "Today's workout");
   const h = mk('h2', null, "Today's workout "); h.appendChild(mk('span', 'k', 'saved on this device only'));
   const row = mk('div', 'wlrow');
@@ -160,14 +166,9 @@
   const l1 = mk('label', null, 'Split '); l1.appendChild(split);
   const unitBtn = mk('button', 'wlunit'); unitBtn.id = 'wlunit'; unitBtn.title = 'Switch between kg and lb';
   row.append(l1, custom, unitBtn);
-  const arow = mk('div', 'wlrow');
-  const nameIn = mk('input'); nameIn.id = 'wlname'; nameIn.placeholder = 'Exercise name'; nameIn.maxLength = 40; nameIn.setAttribute('aria-label', 'Exercise name');
-  const addBtn = mk('button', 'wladd', 'Add exercise'); addBtn.id = 'wladd';
-  const picks = mk('span', 'wlpicks');
-  PICKS.forEach(p => { const b = mk('button', 'wlpick', p); b.onclick = () => addEx(p); picks.appendChild(b); });
-  arow.append(nameIn, addBtn, picks);
   const badge = mk('p', 'wlbadge', 'Replay: sample history and sample weights, nothing is saved'); badge.id = 'wlsample'; badge.hidden = true;
   const exBox = mk('div', 'wlexs'); exBox.id = 'wlexs';
+  const addBtn = mk('button', 'wladd', '+ Add exercise'); addBtn.id = 'wladd';
   const tot = mk('p', 'wltot'); tot.id = 'wltot';
   const view = mk('div', 'wlview');
   const frow = mk('div', 'wlrow');
@@ -186,11 +187,23 @@
   sure.append(mk('span', null, 'Delete every saved workout? '), yes, no);
   const msg = mk('span', 'wlmsg'); msg.setAttribute('role', 'status');
   foot.append(note, clear, sure, msg);
-  card.append(h, row, arow, badge, exBox, tot, view, empty, foot);
+  card.append(h, row, badge, exBox, addBtn, tot, view, empty, foot);
   anchor.parentNode.insertBefore(card, anchor);
 
+  // The exercise picker: a bottom sheet on a phone, a centred dialog on a desktop. It lives on <body> so the glass card cannot clip it.
+  const sheet = mk('div', 'wlsheet'); sheet.id = 'wlsheet'; sheet.hidden = true;
+  const panel = mk('div', 'wlpanel'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Add exercise');
+  const ph = mk('div', 'wlphead'), pclose = mk('button', 'wlicon'); pclose.setAttribute('aria-label', 'Close'); pclose.appendChild(svg(CROSS));
+  ph.append(mk('h3', null, 'Add exercise'), pclose);
+  const plist = mk('div', 'wlplist');
+  const pcust = mk('div', 'wlpcust');
+  const nameIn = mk('input'); nameIn.id = 'wlname'; nameIn.placeholder = 'Or type another exercise'; nameIn.maxLength = 40; nameIn.setAttribute('aria-label', 'Custom exercise name'); nameIn.setAttribute('enterkeyhint', 'done');
+  const nameGo = mk('button', null, 'Add'); nameGo.id = 'wlnamego';
+  pcust.append(nameIn, nameGo);
+  panel.append(ph, plist, pcust); sheet.appendChild(panel); document.body.appendChild(sheet);
+
   const SAMPLE = W.sample();
-  let replaySeen = false, saved = null, items = store ? W.load(store) : [], unit = 'kg';
+  let replaySeen = false, saved = null, items = store ? W.load(store) : [], unit = 'kg', dsig = '';
   try { if (store.getItem(UNIT_KEY) === 'lb') unit = 'lb'; } catch (e) { /* default kg */ }
   const live = { exs: [], cur: null, seen: 0 }, demo = { exs: [], cur: null, seen: 0 };
   const isReplay = () => !!root.RESERVE_REPLAY || replaySeen;
@@ -204,36 +217,70 @@
   } catch (e) { /* nothing saved yet */ }
   const keepSplit = () => { custom.hidden = split.value !== 'Custom'; try { store.setItem(SPLIT_KEY, JSON.stringify({ split: cur() })); } catch (e) { /* storage full or blocked */ } };
 
+  // Today's unfinished workout survives a reload (same day only). A set row: { w kg|null, reps|null, done, band, hn, rir, slow, rest, recov, fake }.
+  const cleanRow = r => r && typeof r === 'object' ? {
+    w: Number.isFinite(r.w) && r.w >= 0 && r.w <= 1000 ? r.w : null, reps: Number.isInteger(r.reps) && r.reps >= 0 && r.reps <= 1000 ? r.reps : null,
+    done: r.done === true, band: r.band === true, rir: Number.isFinite(r.rir) ? r.rir : null, slow: Number.isFinite(r.slow) ? r.slow : null,
+    rest: Number.isFinite(r.rest) ? r.rest : null, recov: Number.isFinite(r.recov) ? r.recov : null,
+  } : null;
+  try {
+    const d = JSON.parse(store.getItem(DRAFT_KEY));
+    if (d && d.day === new Date().toDateString() && Array.isArray(d.exs)) {
+      d.exs.slice(0, 30).forEach(e => {
+        if (!e || typeof e.name !== 'string' || !Array.isArray(e.sets)) return;
+        live.exs.push({ name: label(e.name) || 'Exercise', sets: e.sets.slice(0, 100).map(cleanRow).filter(Boolean) });
+      });
+      live.cur = live.exs.find(e => e.name === d.cur) || live.exs[live.exs.length - 1] || null;
+      if (Number.isInteger(d.saved) && d.saved <= items.length) saved = d.saved;
+    }
+  } catch (e) { /* no draft */ }
+  const draftSave = () => {
+    if (!store || isReplay()) return;
+    const s = JSON.stringify({ day: new Date().toDateString(), saved, cur: live.cur && live.cur.name, exs: live.exs.map(e => ({ name: e.name, sets: e.sets.map(cleanRow) })) });
+    if (s !== dsig) { dsig = s; try { store.setItem(DRAFT_KEY, s); } catch (e) { /* storage full or blocked */ } }
+  };
+
   const recs = () => isReplay() ? SAMPLE : items;
-  const sets = k => [].concat(...k.exs.map(e => e.sets));
-  const today = () => W.buildRecord(wk().exs, cur(), Date.now());
-  const wtxt = w => w == null ? '' : `${W.show(w, unit)} ${unit}`;
+  const doneSets = k => [].concat(...k.exs.map(e => e.sets.filter(r => r.done && r.reps != null)));
+  // Finished rows only, numbered in order, in the saved-workout shape.
+  const recExs = exs => { let n = 0; return exs.map(e => ({ name: e.name, sets: e.sets.filter(r => r.done && r.reps != null).map(r => ({ n: ++n, w: r.w, reps: r.reps, rir: r.rir, slow: r.slow, rest: r.rest, recov: r.recov })) })); };
+  const today = () => W.buildRecord(recExs(wk().exs), cur(), Date.now());
+  const wtxt = w => w == null ? '' : `${W.show(w, unit)}`;
+  const seed = (rows, last) => {   // a new row starts from the row above, else from the same set last session
+    const p = rows[rows.length - 1] || (last && last[0]);
+    return { w: p ? p.w : null, reps: p ? p.reps : null, done: false, band: false };
+  };
 
   function addEx(name) {
     const n = label(name), k = wk();
     if (!n) return;
-    k.cur = k.exs.find(e => same(e.name, n)) || (k.exs.push({ name: n, sets: [] }), k.exs[k.exs.length - 1]);
-    nameIn.value = ''; render();
+    let e = k.exs.find(x => same(x.name, n));
+    if (!e) { e = { name: n, sets: [] }; e.sets.push(seed([], W.lastSets(pool(), n))); k.exs.push(e); }
+    k.cur = e; tsig = ''; render();
   }
 
-  // New sets from the band become rows under the current exercise; rest and recovery fill in as they arrive.
+  // A set the band finished fills the next empty row of the active exercise (or adds one); rest and recovery fill in as they arrive.
   function ingest() {
     const k = wk(), rep = isReplay();
-    if (history.length < k.seen) { k.exs = []; k.cur = null; k.seen = 0; if (!rep) saved = null; }   // the page reset its history
+    if (history.length < k.seen) { k.exs = []; k.cur = null; k.seen = 0; if (!rep) saved = null; tsig = ''; }   // the page reset its history
     history.slice().reverse().filter(x => x.n > k.seen).forEach(x => {
       if (!k.cur) addEx(rep ? 'Curl' : 'Exercise');
-      const last = W.lastSets(pool(), k.cur.name), prev = history.find(y => y.n === x.n - 1);
-      k.cur.sets.push(W.rowFrom(x, prev, rep ? SAMPLE_KG : W.prefill(k.cur.sets, last)));
-      k.seen = x.n;
+      const e = k.cur, prev = history.find(y => y.n === x.n - 1);
+      let r = e.sets.find(s => !s.done && !s.band);
+      if (!r) e.sets.push(r = seed(e.sets, W.lastSets(pool(), e.name)));
+      const w = r.w != null ? r.w : rep ? SAMPLE_KG : W.prefill(e.sets, W.lastSets(pool(), e.name));
+      Object.assign(r, W.rowFrom(x, prev, w), { hn: x.n, band: true, done: true, fake: rep && r.w == null });
+      k.seen = x.n; tsig = '';
     });
-    sets(k).forEach(r => {
-      const x = history.find(y => y.n === r.n);
-      if (x) { const f = W.rowFrom(x, history.find(y => y.n === r.n - 1), null); r.rest = f.rest; r.recov = f.recov; r.rir = f.rir; }
-    });
+    k.exs.forEach(e => e.sets.forEach(r => {
+      const x = r.hn != null && history.find(y => y.n === r.hn);
+      if (x) { const f = W.rowFrom(x, history.find(y => y.n === r.hn - 1), null); if (f.rest !== r.rest || f.recov !== r.recov || f.rir !== r.rir) { r.rest = f.rest; r.recov = f.recov; r.rir = f.rir; tsig = ''; } }
+    }));
   }
 
-  const num = (cls, val, step, on) => {
-    const i = mk('input', cls); i.type = 'number'; i.min = '0'; i.step = step; i.inputMode = 'decimal'; if (val != null) i.value = String(val);
+  const num = (cls, mode, val, step, label, on) => {
+    const i = mk('input', cls); i.type = 'number'; i.min = '0'; i.step = step; i.inputMode = mode; i.placeholder = '0'; i.setAttribute('aria-label', label); i.setAttribute('enterkeyhint', 'next');
+    if (val != null) i.value = String(val);
     i.addEventListener('input', () => { on(i.value === '' ? NaN : parseFloat(i.value)); render(); });
     return i;
   };
@@ -241,36 +288,55 @@
   let tsig = '';
   function drawTable() {
     const k = wk(), rep = isReplay(), p = pool();
-    const key = JSON.stringify([rep, unit, p.length, k.cur && k.cur.name, k.exs.map(e => [e.name, e.sets.map(r => [r.n, r.rest, r.rir])])]);
+    const key = JSON.stringify([rep, unit, p.length, k.cur && k.cur.name, k.exs.map(e => [e.name, e.sets.map(r => [r.done, r.band, r.rir, r.rest, r.fake])])]);
     if (key === tsig) return; tsig = key;
     exBox.textContent = '';
-    if (!k.exs.length) { exBox.appendChild(mk('p', 'wlempty', 'Add an exercise, then start your set. Each finished set lands here with reps and reps left.')); return; }
+    if (!k.exs.length) { exBox.appendChild(mk('p', 'wlempty', 'No exercises yet. Add one, log your sets, or just start curling with the band and sets land here.')); return; }
     k.exs.forEach(e => {
       const blk = mk('div', 'wlexb' + (e === k.cur ? ' now' : '')), last = W.lastSets(p, e.name);
       const hd = mk('div', 'wlexh'), nm = mk('button', 'wlexn', e.name);
-      nm.title = 'Log the next sets under this exercise'; nm.onclick = () => { k.cur = e; tsig = ''; render(); };
-      const rm = mk('button', 'wlrm', 'Remove'); rm.setAttribute('aria-label', `Remove ${e.name}`);
+      nm.title = 'Band sets land under this exercise'; nm.onclick = () => { k.cur = e; tsig = ''; render(); };
+      const rm = mk('button', 'wlicon'); rm.setAttribute('aria-label', `Remove ${e.name}`); rm.title = 'Remove exercise'; rm.appendChild(svg(CROSS));
       rm.onclick = () => { k.exs = k.exs.filter(x => x !== e); if (k.cur === e) k.cur = k.exs[k.exs.length - 1] || null; tsig = ''; render(); };
-      hd.append(nm, mk('span', 'wlnow', e === k.cur ? 'logging here' : ''), rm);
-      const t = mk('table', 'wltable'), tr = mk('tr');
-      ['Set', `Weight (${unit})${rep ? ' sample' : ''}`, 'Reps', 'Left', 'Rest (s)', 'Last time'].forEach(c => tr.appendChild(mk('th', null, c)));
-      t.appendChild(mk('thead')).appendChild(tr);
-      const tb = mk('tbody'); t.appendChild(tb);
+      hd.append(nm, mk('span', 'wltag', MUSCLE[e.name] || 'Custom'), mk('span', 'wlnow', e === k.cur && k.exs.length > 1 ? 'band sets land here' : ''), rm);
+      const head = mk('div', 'wlg wlgh');
+      ['Set', 'Previous', unit.toUpperCase(), 'Reps', ''].forEach(c => head.appendChild(mk('span', null, c)));
+      blk.append(hd, head);
       e.sets.forEach((r, i) => {
-        const tr2 = mk('tr'), td = () => tr2.appendChild(mk('td')), ls = last && last[i];
-        td().textContent = String(i + 1);
-        td().appendChild(num('wlw' + (rep ? ' wlfake' : ''), W.show(r.w, unit), unit === 'lb' ? '1' : '0.5', v => { r.w = W.weightKg(v, unit); }));
-        td().appendChild(num('wlr', r.reps, '1', v => { r.reps = Number.isFinite(v) ? Math.max(0, Math.min(1000, Math.round(v))) : 0; }));
-        td().textContent = r.rir == null ? '–' : r.rir === 4 ? '4+' : String(r.rir);
-        td().textContent = r.rest == null ? '–' : String(r.rest);
-        td().textContent = ls ? `last: ${ls.w == null ? '' : wtxt(ls.w) + ' × '}${ls.reps}` : '';
-        tb.appendChild(tr2);
+        const wrap = mk('div', 'wlrwrap' + (r.done ? ' done' : '')), rw = mk('div', 'wlg wlrw'), ls = last && last[i];
+        const prevTxt = ls ? `${ls.w == null ? '' : wtxt(ls.w) + ' × '}${ls.reps}` : '–';
+        const wIn = num('wlw' + (r.fake ? ' wlfake' : ''), 'decimal', W.show(r.w, unit), unit === 'lb' ? '1' : '0.5', `Set ${i + 1} weight (${unit})`, v => { r.w = W.weightKg(v, unit); r.fake = false; wIn.classList.remove('wlfake'); });
+        const rIn = num('wlr', 'numeric', r.reps, '1', `Set ${i + 1} reps`, v => { r.reps = Number.isFinite(v) ? Math.max(0, Math.min(1000, Math.round(v))) : null; });
+        const ck = mk('button', 'wlck'); ck.setAttribute('aria-label', `Set ${i + 1} done`); ck.setAttribute('aria-pressed', String(r.done)); ck.appendChild(svg(CHECK));
+        ck.onclick = () => {
+          if (!r.done && r.reps == null) { rIn.focus(); return; }
+          r.done = !r.done; tsig = ''; render();
+        };
+        rw.append(mk('span', 'wlsn', String(i + 1)), mk('span', 'wlprev', prevTxt), wIn, rIn, ck);
+        wrap.appendChild(rw);
+        if (r.band) {
+          const bits = ['Band', r.rir == null ? null : `${r.rir === 4 ? '4+' : r.rir} left`, r.rest == null ? null : `rest ${fmt(r.rest)}`].filter(Boolean);
+          wrap.appendChild(mk('div', 'wlsub', bits.join(' · ')));
+        }
+        blk.appendChild(wrap);
       });
-      const wrap = mk('div', 'wlscroll'); wrap.appendChild(t);
-      blk.append(hd, wrap);
+      const as = mk('button', 'wladdset', '+ Add set');
+      as.onclick = () => { e.sets.push(seed(e.sets, last)); k.cur = e; tsig = ''; render(); };
+      blk.appendChild(as);
       exBox.appendChild(blk);
     });
   }
+
+  function openSheet() {
+    plist.textContent = '';
+    ORDER.forEach(n => {
+      const b = mk('button', 'wlpitem'); b.append(mk('span', null, n), mk('span', 'wltag', MUSCLE[n]));
+      b.onclick = () => { closeSheet(); addEx(n); };
+      plist.appendChild(b);
+    });
+    sheet.hidden = false; plist.firstChild.focus();
+  }
+  function closeSheet() { sheet.hidden = true; nameIn.value = ''; addBtn.focus(); }
 
   function chart(list) {
     const dpr = root.devicePixelRatio || 1, w = cv.clientWidth, hh = cv.clientHeight;
@@ -303,9 +369,9 @@
 
   let sig = '';
   function render() {
-    const all = recs(), rep = isReplay(), k = wk(), st = W.totals(sets(k));
+    const all = recs(), rep = isReplay(), k = wk(), st = W.totals(doneSets(k));
     badge.hidden = !rep; clear.disabled = rep; unitBtn.textContent = unit;
-    drawTable();
+    drawTable(); draftSave();
     tot.textContent = `Today: ${st.sets} ${st.sets === 1 ? 'set' : 'sets'}, ${st.reps} reps, volume ${W.show(st.volume, unit)} ${unit}${rep ? ' (sample weights)' : ''}`;
     const have = W.splitsIn(all), keep = filt.value || 'All';
     const key = JSON.stringify([rep, unit, all.length, all.length ? all[all.length - 1].date : '', filt.value, cur(), st.sets, st.reps, st.volume, cv.clientWidth]);
@@ -328,9 +394,9 @@
   }
 
   function finish() {
-    if (isReplay() || !store || !history.length) return;   // replayed sets never reach the real history
-    const rec = W.buildRecord(live.exs, cur(), Date.now());
-    if (!rec) { msg.textContent = 'Nothing to save yet.'; return; }
+    if (isReplay() || !store) return;   // replayed sets never reach the real history
+    const rec = W.buildRecord(recExs(live.exs), cur(), Date.now());
+    if (!rec) { if (history.length) msg.textContent = 'Nothing to save yet. Tick a set done first.'; return; }
     items = W.add(items, rec, saved != null);
     saved = items.length;
     msg.textContent = W.save(store, items) ? `Saved ${rec.split} workout: ${rec.totals.sets} ${rec.totals.sets === 1 ? 'set' : 'sets'}, ${rec.totals.reps} reps, volume ${W.show(rec.totals.volume, unit)} ${unit}.` : 'Could not save: browser storage is full or blocked.';
@@ -342,8 +408,13 @@
   custom.addEventListener('input', () => { keepSplit(); render(); });
   filt.addEventListener('change', () => { sig = ''; render(); });
   unitBtn.onclick = () => { unit = unit === 'kg' ? 'lb' : 'kg'; try { store.setItem(UNIT_KEY, unit); } catch (e) { /* blocked */ } render(); };
-  addBtn.onclick = () => addEx(nameIn.value);
-  nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') addEx(nameIn.value); });
+  addBtn.onclick = openSheet;
+  pclose.onclick = closeSheet;
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  sheet.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  const addTyped = () => { const n = nameIn.value; if (!label(n)) return; closeSheet(); addEx(n); };
+  nameGo.onclick = addTyped;
+  nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') addTyped(); });
   clear.onclick = () => { clear.hidden = true; sure.hidden = false; };
   no.onclick = () => { clear.hidden = false; sure.hidden = true; };
   yes.onclick = () => { items = []; saved = null; if (store) { try { store.removeItem(KEY); } catch (e) { /* blocked */ } } msg.textContent = 'History cleared.'; no.onclick(); sig = ''; render(); };
