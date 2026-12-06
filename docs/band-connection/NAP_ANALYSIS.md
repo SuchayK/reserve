@@ -82,3 +82,12 @@ Measured ~45 s window after install:
 - Partial IMU messages: **44** (~**1422** rows)
 - Pulls marked `streamed:true`, **0** bad
 - Timestamp lag field still med **~2.0 s** (band buffer floor) — but UI receives many small `imu` chunks during each pull instead of one blob at the end → better *perceived* responsiveness
+
+### Tick 2026-12-06 14:06 UTC
+```
+2026-12-06T14:06:42.474054+00:00
+session=/sdcard/Android/data/com.repsinreserve.reserve/files/sessions/session_080435.jsonl size=178429
+pulls=41 bad=1 catchup=2 partial_imu=60/1922 hr=47 bbi=0
+lag med=2 mean=1.98
+last_hr={'k': 'hr', 'ts': 1796566000, 'bpm': 83, 'conf': 65}
+```
