@@ -58,3 +58,15 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   assert(T.sets === 3 && T.reps === 38 && T.duration === 145 && T.avgRest === 31, 'totals ' + JSON.stringify(T));
   console.log('summary ok');
 }
+
+// breathing pacer
+{
+  const P = Coach.pacer;
+  assert(P(0).phase === 'in' && P(0).size === 0 && P(0).left === 5, 'start of inhale');
+  assert(P(5).phase === 'out' && Math.abs(P(5).size - 1) < 1e-9, 'top of the breath');
+  assert(P(9.5).phase === 'out' && P(9.5).left === 1 && P(10).breath === 1 && P(10).phase === 'in', 'cycle');
+  assert(Math.abs(P(2.5).size - 0.5) < 1e-9, 'eased midpoint');
+  const c = Coach.pacedCompare([{ hrr60: { drop: 20 }, paced: true }, { hrr60: { drop: 30 }, paced: true }, { hrr60: { drop: 15 } }, { hrr60: null, paced: true }]);
+  assert(c.paced === 25 && c.natural === 15 && c.nPaced === 2 && c.nNatural === 1, 'paced compare ' + JSON.stringify(c));
+  console.log('pacer ok');
+}

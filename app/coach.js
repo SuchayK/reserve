@@ -94,5 +94,20 @@
     };
   };
 
+  // ---- breathing pacer: 5 s in, 5 s out (6 breaths a minute) ----
+  // t = seconds since the pacer started. frac = progress through the current half (0..1), size = 0..1 for the animation.
+  Coach.pacer = function (t, inS = 5, outS = 5) {
+    const cyc = inS + outS, k = Math.floor(t / cyc), u = t - k * cyc;
+    const phase = u < inS ? 'in' : 'out', frac = phase === 'in' ? u / inS : (u - inS) / outS;
+    const ease = x => 0.5 - 0.5 * Math.cos(Math.PI * x);
+    return { phase, frac, breath: k, left: Math.ceil((phase === 'in' ? inS - u : cyc - u) - 1e-9), size: phase === 'in' ? ease(frac) : 1 - ease(frac) };
+  };
+  // HRR60 after paced vs natural rests; sets: [{ hrr60: {drop} | null, paced }]
+  Coach.pacedCompare = function (sets) {
+    const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const P = sets.filter(s => s.hrr60 && s.paced).map(s => s.hrr60.drop), N = sets.filter(s => s.hrr60 && !s.paced).map(s => s.hrr60.drop);
+    return { paced: avg(P), natural: avg(N), nPaced: P.length, nNatural: N.length };
+  };
+
   if (typeof module !== 'undefined') module.exports = Coach; else root.Coach = Coach;
 })(this);
