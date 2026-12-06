@@ -78,6 +78,8 @@ async def listen(address, seconds, out, writes):
         subs = []
         for s in c.services:
             for ch in s.characteristics:
+                if ch.uuid.lower().startswith("00002760"):  # Ambiq OTA firmware-update service: never touch
+                    continue
                 if "notify" in ch.properties or "indicate" in ch.properties:
                     try:
                         await c.start_notify(ch.uuid, handler_for(ch.uuid)); subs.append(ch.uuid)
@@ -85,6 +87,7 @@ async def listen(address, seconds, out, writes):
                         print(f"subscribe failed {ch.uuid}: {e}")
         print(f"subscribed to {len(subs)} characteristics: {subs}")
         for w in writes:
+            assert not w.lower().startswith("00002760"), "refusing to write to the OTA firmware service"
             uuid, hx = w.split(":", 1)
             f.write(json.dumps({"t": time.time(), "uuid": uuid, "write": hx}) + "\n")
             await c.write_gatt_char(uuid, bytes.fromhex(hx), response=True)
