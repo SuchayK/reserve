@@ -105,6 +105,7 @@ Rules:
 - No medical language or diagnoses.
 - Action "stop" only when flags.stop_allowed is true.
 - raise_target or lower_target needs next.target 0-3; other actions use null. A lower target means closer to failure.
+- If the last set ended with more reps left than the target, the lifter stopped before the buzz: use lower_target, keep or a weight tip, never raise_target. Use raise_target only when the set reached or passed the target.
 - Weight advice comes from reps in reserve: plenty left at the target means add a little load; near zero means keep it.
 - Answer the question asked. mode "replay" is a sample set recorded by Team 8.`;
   const ASKED = { set: 'Give your take on the set just finished.', how_was_it: 'How was that set?', weight: 'Should I change the weight?',
@@ -165,6 +166,12 @@ Rules:
     if (MEDICAL.test(text)) return bad('medical wording');
     if (next.action === 'stop' && !payload.flags.stop_allowed) return bad('stop not allowed');
     if ((next.target !== null) !== (next.action === 'raise_target' || next.action === 'lower_target')) return bad('target does not match action');
+    // direction: a higher target (stop earlier) only after a set that ended at or under it, a lower one only after reps were left over
+    const last = payload.sets[0], cur = payload.target;
+    if (last && last.rir !== null && cur >= 0 && next.target !== null) {
+      if (next.action === 'raise_target' && (next.target <= cur || last.rir > cur)) return bad('raise_target does not fit the set');
+      if (next.action === 'lower_target' && (next.target >= cur || last.rir < cur)) return bad('lower_target does not fit the set');
+    }
     const pool = allowedNumbers(payload, out);
     for (const m of mentions(text)) if (!pool.some(a => Math.abs(a - m.v) <= m.tol)) return bad(`number not in data: ${m.v}`);
     return { ok: true, reason: '' };

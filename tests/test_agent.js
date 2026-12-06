@@ -134,6 +134,20 @@ const raw = (o = {}) => ({ mode: 'replay', question: 'set', goal: 'growth', targ
   console.log('localFeedback ok');
 }
 
+// target direction must fit the last set
+{
+  const p = Agent.buildPayload(raw()); p.target = 2; p.sets[0].rir = 4;
+  const o = Agent.localFeedback(p);
+  const up = { ...o, next: { action: 'raise_target', target: 3, detail: 'Let the band buzz at 3 left next set.' } };
+  assert.strictEqual(Agent.checkOutput(up, p).ok, false);
+  const down = { ...o, next: { action: 'lower_target', target: 1, detail: 'Let the band buzz at 1 left next set.' } };
+  assert.strictEqual(Agent.checkOutput(down, p).ok, true, JSON.stringify(Agent.checkOutput(down, p)));
+  p.sets[0].rir = 0;
+  assert.strictEqual(Agent.checkOutput(down, p).ok, false);
+  assert.strictEqual(Agent.checkOutput(up, p).ok, true);
+}
+console.log('target direction ok');
+
 // inherited names are not schema keys
 for (const k of ['__proto__', 'constructor', 'toString']) {
   const bad = JSON.parse(JSON.stringify(Agent.buildPayload(raw())).replace('{', `{"${k}":"x",`));

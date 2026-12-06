@@ -39,16 +39,6 @@
    "detail": "Continue with your current load and rest intervals; the heart rate response is within a healthy range."
   }
  },
- "set|2:22:4|1:23:4": {
-  "headline": "You dropped a rep but kept speed and RIR steady, showing consistent effort.",
-  "feedback": "Reps fell from 23 to 22 while speed stayed similar. RIR stayed at 4, well above the target of 2.",
-  "followed_previous": "no",
-  "next": {
-   "action": "lower_target",
-   "target": 1,
-   "detail": "You have plenty of reps in reserve; lower the target to 1 RIR to add a bit more load next set."
-  }
- },
  "how_was_it|2:22:4|1:23:4": {
   "headline": "Slightly fewer reps but speed stayed steady, you held the tempo well",
   "feedback": "You kept the same reps\u2011in\u2011reserve and the speed profile was consistent. The set was a touch shorter, but no loss in power.",
