@@ -33,7 +33,8 @@
   .spacer { flex:1; }
   .tiles { display:grid; grid-template-columns: 1.35fr repeat(4, 1fr); gap:9px; flex:none; }
   .tile, .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:11px 15px; }
-  .card { display:flex; flex-direction:column; min-height:0; }
+  .card { display:flex; flex-direction:column; min-height:0; min-width:0; }
+  .col { min-width:0; }
   .label { color:var(--dim); font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
   .big { font-size:36px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1; margin-top:3px; }
   .big small { font-size:14px; font-weight:500; color:var(--dim); margin-left:4px; }
@@ -47,7 +48,7 @@
   .card h2 { font-size:11.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; font-weight:600; display:flex; gap:10px; align-items:baseline; }
   .card h2 .k { text-transform:none; letter-spacing:0; font-weight:500; color:var(--faint); }
   .card .what { color:var(--faint); font-size:12px; margin:1px 0 5px; }
-  canvas { width:100%; display:block; flex:1 1 0; min-height:40px; }
+  canvas { width:100%; display:block; flex:1 1 0; min-height:40px; min-width:0; }   /* min-width:0: a canvas's own pixel width must never push its card wider */
   .f12 { flex:1.25; } .f1 { flex:1; }
   /* set card */
   .setcard { flex:none; position:relative; }
@@ -123,7 +124,7 @@
   .restview h2 .spacer { flex:1; }
   .restrow { display:flex; gap:12px; flex:1; min-height:0; margin-top:6px; }
   #pacer { flex:0 0 auto; width:270px; }
-  #bbiline { flex:1; }
+  #bbiline { flex:1; min-width:0; }
   button.mini { padding:3px 9px; font-size:11.5px; border-radius:8px; text-transform:none; letter-spacing:0; color:var(--dim); }
   button.mini.on { background:#3a2d5c; color:#fff; border-color:#5b47a0; }
   #movetile.bhwarn { border-color:#5c4a1f; }
