@@ -21,5 +21,19 @@
     return { repDrop, recovRatio, warn: reasons.length > 0, reasons };
   };
 
+  // ---- goal modes: where the wrist buzzes and what counts as recovered ----
+  // target = buzz when the estimate reaches this many reps left (top of the goal's range)
+  // frac = share of the set's heart-rate rise that must be gone, min = minimum rest (s), max = rest after which we call it anyway
+  Coach.GOALS = {
+    strength:  { label: 'Strength',      range: '2-3', target: 3, frac: 0.9, min: 120, max: 300 },
+    growth:    { label: 'Muscle growth', range: '1-2', target: 2, frac: 0.7, min: 60,  max: 180 },
+    endurance: { label: 'Endurance',     range: '0-1', target: 1, frac: 0.4, min: 30,  max: 120 },
+  };
+  // progress 0..1 toward "ready"; recovered = share of the HR rise that is gone, elapsed = seconds of rest
+  Coach.recoveryProgress = function (goal, recovered, elapsed) {
+    const g = Coach.GOALS[goal] || Coach.GOALS.growth;
+    return Math.min(1, Math.max(Math.min(recovered / g.frac, Math.min(1, elapsed / g.min)), elapsed / g.max));
+  };
+
   if (typeof module !== 'undefined') module.exports = Coach; else root.Coach = Coach;
 })(this);

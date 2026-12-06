@@ -15,3 +15,15 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   assert(Coach.drift({ reps: 11, recov: null }, { reps: 11, recov: 300 }).recovRatio === null, 'no set-1 recovery: no ratio');
   console.log('drift ok');
 }
+
+// goal modes
+{
+  const P = Coach.recoveryProgress;
+  assert(P('strength', 0.95, 60) < 1 && P('strength', 0.95, 120) === 1, 'strength needs 2 min');
+  assert(P('strength', 0.8, 200) < 1 && P('strength', 0.2, 300) === 1, 'strength: 90% or the 5 min cap');
+  assert(P('growth', 0.7, 60) === 1 && P('growth', 0.69, 60) < 1, 'growth: 70% + 60 s');
+  assert(P('endurance', 0.4, 30) === 1 && P('endurance', 0.4, 29) < 1, 'endurance: 40% + 30 s');
+  assert(P('nonsense', 0.7, 60) === 1, 'unknown goal falls back to growth');
+  assert(Coach.GOALS.strength.target === 3 && Coach.GOALS.endurance.target === 1, 'targets');
+  console.log('goals ok');
+}

@@ -47,18 +47,18 @@
   .setcard { flex:none; }
   .phase { display:inline-block; padding:4px 11px; border-radius:99px; font-size:12.5px; font-weight:600; background:#1c2027; color:var(--dim); }
   .phase.active { background:#2a2140; color:var(--acc); } .phase.done { background:#173327; color:var(--good); }
-  .setrow { display:grid; grid-template-columns:1fr 1.2fr; align-items:center; margin-top:6px; }
-  .reps { font-size:76px; font-weight:750; color:var(--acc); line-height:1; font-variant-numeric:tabular-nums; text-align:center; }
+  .setrow { display:grid; grid-template-columns:1fr 1.2fr; align-items:center; margin-top:2px; }
+  .reps { font-size:64px; font-weight:750; color:var(--acc); line-height:1; font-variant-numeric:tabular-nums; text-align:center; }
   .rir { font-size:34px; font-weight:750; line-height:1.05; text-align:center; }
-  .stats { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:8px; text-align:center; }
+  .stats { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:6px; text-align:center; }
   .stats b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
-  .controls { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; justify-content:center; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:7px; flex-wrap:wrap; justify-content:center; }
   .seg { display:inline-flex; border:1px solid #333a45; border-radius:10px; overflow:hidden; }
   .seg button { border:0; border-radius:0; margin:0; padding:6px 11px; background:#1b1f26; color:var(--dim); font-weight:600; }
   .seg button.on { background:#3a2d5c; color:#fff; }
   button { background:#232830; color:var(--text); border:1px solid #333a45; border-radius:10px; padding:6px 13px; font-size:12.5px; cursor:pointer; }
   button:hover { background:#2c323c; }
-  details.how { color:var(--faint); font-size:12px; margin-top:8px; line-height:1.5; }
+  details.how { color:var(--faint); font-size:12px; margin-top:6px; line-height:1.5; }
   details.how summary { cursor:pointer; color:var(--dim); text-align:center; list-style:none; }
   details.how summary::-webkit-details-marker { display:none; }
   details.how p { margin-top:6px; }
@@ -161,6 +161,10 @@
         <div><b id="hrrise">–</b><span class="sub">HR rise (peak)</span></div>
       </div>
       <div class="controls">
+        <span class="sub" style="margin:0">Goal</span>
+        <span class="seg" id="goal"><button data-v="strength">Strength</button><button data-v="growth" class="on">Muscle</button><button data-v="endurance">Endurance</button></span>
+      </div>
+      <div class="controls">
         <span class="sub" style="margin:0">Buzz my wrist at</span>
         <span class="seg" id="target"><button data-v="-1">off</button><button data-v="0">0</button><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button></span>
         <span class="sub" style="margin:0">reps left</span>
@@ -170,6 +174,8 @@
         <p>A set starts after 3 evenly spaced reps and ends after 7 s of rest. Each rep's speed is how far the wrist moved divided by how long the rep took.
         As you tire, reps slow down. The slowdown versus your first reps maps to reps left: under 10% ≈ 4+, 20% ≈ 3, 30% ≈ 2, 40% ≈ 1, more ≈ 0.
         When it reaches your target, the band vibrates so you can stop without looking. Between sets, recovery is judged from your heart rate coming back down.
+        Goals: strength stops 2-3 reps short and rests until 90% of the heart-rate rise is gone (at least 2 min); muscle growth 1-2 reps, 70%, 60 s;
+        endurance 0-1 reps, 40%, 30 s.
         These are estimates for training, not medical measurements.</p></details>
     </div>
     <div class="card f1 m-speed"><h2>Rep speed <span class="k">dashed line = your first reps</span></h2>
@@ -194,7 +200,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const S = { imu: [], wave: [], bbi: [], sig: [], hrs: [], hr: null, lastBandBBI: 0, target: 2 };
+const S = { imu: [], wave: [], bbi: [], sig: [], hrs: [], hr: null, lastBandBBI: 0, target: 2, goal: 'growth' };
 const rc = new RepCounter();
 const dg = new Deglitch();   // drops decoding glitches while the wrist is at rest
 const SET = { hrStart: null, hrPeak: null, buzzed: false, n: 0 };
@@ -375,20 +381,27 @@ function tickRest() {
   if (el < 20 && S.hr > (REST.hrEnd || 0)) REST.hrEnd = S.hr;   // HR often peaks just after the last rep
   const base = REST.hrBase ?? S.hr, end = Math.max(REST.hrEnd ?? S.hr, base + 1), now = S.hr ?? end;
   const recovered = Math.max(0, Math.min(1, (end - now) / Math.max(1, end - base)));   // share of the HR rise that is gone
-  const timeOk = Math.min(1, el / 45);
-  const prog = Math.min(1, Math.max(Math.min(recovered / 0.7, timeOk), el / 180));
+  const G = Coach.GOALS[S.goal], prog = Coach.recoveryProgress(S.goal, recovered, el);
   $('restbar').style.width = (prog * 100).toFixed(0) + '%';
   $('restbar').style.background = prog >= 1 ? css('--good') : css('--mid');
   $('restk').textContent = `HR ${end} → ${now} bpm · baseline ${base}`;
   if (!REST.ready && prog >= 1) { REST.ready = true; REST.readyAt = el; if (history[0]) history[0].recov = el; updateDrift(); buzz('recovered', 'pulse', 2); led('recovered', 0, 1, 0, 0, 5); cues.say(`ready${history.length + 1}`, `Recovered. Ready for set ${history.length + 1}`, nowS(), true); }
-  $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}${el < 45 ? ` · minimum rest ${fmt(45)}` : ''}.`;
+  $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone (goal ${Math.round(G.frac * 100)}%)${el < G.min ? ` · minimum rest ${fmt(G.min)}` : ''}${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}.`;
   $('reststatus').style.color = REST.ready ? css('--good') : '';
   if (!REST.ready) updateDrift();
 }
 $('reset').onclick = () => { if (rc.phase === 'active' && rc.reps.length >= 3) endSet(); rc.reset(); if (REST.on) finishRest(); renderSet(); };
 $('testbuzz').onclick = () => buzz('test', 'pulse', 1);
-document.querySelectorAll('#target button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('#target button').forEach(x => x.classList.toggle('on', x === b)); S.target = +b.dataset.v; });
+function setTarget(v) { S.target = v; document.querySelectorAll('#target button').forEach(x => x.classList.toggle('on', +x.dataset.v === v)); }
+document.querySelectorAll('#target button').forEach(b => b.onclick = () => setTarget(+b.dataset.v));
+// goal mode: picks the default buzz target and the recovery rule (Coach.GOALS); the target can still be changed by hand
+function setGoal(g) {
+  if (!Coach.GOALS[g]) g = 'growth';
+  S.goal = g; localStorage.setItem('reserve.goal', g); setTarget(Coach.GOALS[g].target);
+  document.querySelectorAll('#goal button').forEach(x => x.classList.toggle('on', x.dataset.v === g));
+}
+document.querySelectorAll('#goal button').forEach(b => b.onclick = () => setGoal(b.dataset.v));
+setGoal(new URLSearchParams(location.search).get('goal') || localStorage.getItem('reserve.goal') || 'growth');
 
 // ---------- drawing ----------
 function setup(c) { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1;
