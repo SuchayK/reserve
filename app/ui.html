@@ -566,7 +566,7 @@ function tickPacer() {   // every 250 ms: which view to show, haptic per breath,
 }
 function drawPacer() {
   const c = $('pacer'); if (!c.offsetParent) return;
-  const [g, W, H] = setup(c), R1 = Math.max(10, Math.min(H / 2 - 4, W * 0.3)), cx = R1 + 4, cy = H / 2, R0 = R1 * 0.3, tx = cx + R1 + 14;
+  const [g, W, H] = setup(c), R1 = Math.max(10, Math.min(H / 2 - 4, W * 0.24)), cx = R1 + 4, cy = H / 2, R0 = R1 * 0.3, tx = cx + R1 + 14;
   g.strokeStyle = css('--line'); g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R1, 0, 7); g.stroke();
   const on = PACE.on && PACE.t0 != null, p = on ? Coach.pacer(nowS() - PACE.t0) : null;
   if (on) {
@@ -577,7 +577,13 @@ function drawPacer() {
   }
   g.fillStyle = on ? css('--text') : css('--faint'); g.font = on ? '600 17px sans-serif' : '13px sans-serif';
   if (on) { g.fillText(p.phase === 'in' ? 'Breathe in' : 'Breathe out', tx, cy - 4); g.fillStyle = css('--dim'); g.font = '12px sans-serif'; g.fillText('5 s in, 5 s out', tx, cy + 15); }
-  else { g.fillText('Slow breathing', tx, cy - 9); g.fillText('may speed recovery.', tx, cy + 8); g.fillText('Try the pacer.', tx, cy + 25); }
+  else {   // word-wrap the hint into whatever room is left of the circle
+    const lines = [], maxW = W - tx - 4; let line = '';
+    for (const w of 'Slow breathing may speed recovery. Try the pacer.'.split(' ')) {
+      const t = line ? line + ' ' + w : w; if (line && g.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t; }
+    lines.push(line);
+    lines.forEach((l, i) => g.fillText(l, tx, cy + 4 + (i - (lines.length - 1) / 2) * 17));
+  }
 }
 
 // ---------- EXPERIMENTAL breath-hold check (wrist still only; a hint, not an alarm) ----------
