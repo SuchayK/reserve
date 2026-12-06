@@ -22,16 +22,16 @@
   @font-face { font-family: 'Schibsted Grotesk'; src: url('assets/fonts/schibsted-grotesk/schibsted-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
   :root {
     --f: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --ground: #1c2517; --bone: #f1f3ea; --dim: rgba(241,243,234,.68); --faint: rgba(241,243,234,.5);
-    --glass: linear-gradient(165deg, rgba(78,100,60,.50), rgba(36,52,28,.66));
+    --ground: #1c2517; --bone: #f1f3ea; --dim: rgba(241,243,234,.84); --faint: rgba(241,243,234,.68);
+    --glass: linear-gradient(165deg, rgba(86,110,66,.40), rgba(34,50,26,.54));
     --edge: rgba(255,255,255,.14); --rule: rgba(255,255,255,.12);
     --amber: #dca32f;   /* chart marks only, never text */
     --r: 20px;
   }
   * { box-sizing: border-box; margin: 0; }
   html { scroll-behavior: smooth; }
-  body { background: var(--ground); color: var(--bone); font: 400 17px/1.6 var(--f); -webkit-font-smoothing: antialiased; position: relative; overflow-x: hidden; }
-  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(assets/img/aerial.jpg) 38% 50% / cover; filter: blur(34px) saturate(.8) brightness(.42); transform: scale(1.12); }
+  body { background: var(--ground); color: var(--bone); font: 400 16px/1.6 var(--f); -webkit-font-smoothing: antialiased; position: relative; overflow-x: hidden; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(assets/img/aerial.jpg) 38% 50% / cover; filter: blur(16px) saturate(.95) brightness(.6); transform: scale(1.08); }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
@@ -45,48 +45,56 @@
   .tlink:hover { text-decoration-color: var(--bone); }
   .glass { border: 1px solid var(--edge); border-radius: var(--r); background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(.85); backdrop-filter: blur(24px) saturate(.85); box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 10px 40px rgba(8,18,5,.28); }
   .dim { color: var(--dim); }
-  .note { margin-top: 20px; font-size: 14px; color: var(--faint); max-width: 640px; }
+  .note { margin-top: 20px; font-size: 14px; line-height: 1.5; color: var(--faint); max-width: 640px; }
   .tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--dim); vertical-align: 2px; }
 
   /* first screen: the aerial is the ground, the rep path is drawn on it */
   .top { position: relative; }
   .hero { position: relative; height: max(760px, 100svh); container-type: size; overflow: hidden; background: var(--ground); }
+  .hero::before { content: ""; position: absolute; inset: -40px; background: url(assets/img/aerial.jpg) 60% 50% / cover; filter: blur(22px) saturate(.9) brightness(.55); }
   .pl { position: absolute; top: 50%; left: 12cqw; width: max(88cqw, 155.8cqh); aspect-ratio: 1296 / 832; transform: translateY(-50%); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%); mask-image: linear-gradient(90deg, transparent 0, #000 24%); }
   .pl img, .pl svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: none; }
   .pl img { filter: saturate(1.3) contrast(1.04) brightness(1.1); }
   .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(28,37,23,.86) 0, rgba(28,37,23,.5) 30%, rgba(28,37,23,0) 52%), linear-gradient(0deg, rgba(28,37,23,.55), rgba(28,37,23,0) 24%); }
-  .bar { position: absolute; z-index: 3; top: 28px; left: 0; right: 0; }
+  .bar { position: absolute; z-index: 6; top: 28px; left: 0; right: 0; }
   .bar .wrap { max-width: none; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; }
   .logo { font-weight: 700; font-size: 26px; letter-spacing: -.03em; text-decoration: none; font-style: italic; }
   .links { display: flex; gap: 6px; padding: 4px 8px; border-radius: 12px; }
   .links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; font-size: 14px; font-weight: 500; color: var(--dim); text-decoration: none; }
   .links a:hover { color: var(--bone); }
   .bar .go { display: none; min-height: 40px; padding: 0 16px; font-size: 14px; }
+  .menu { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--edge); background: rgba(40,58,30,.55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: var(--bone); cursor: pointer; place-items: center; padding: 0; }
+  .sheet { position: absolute; right: 20px; top: 64px; width: min(240px, calc(100% - 40px)); padding: 8px; display: grid; background: linear-gradient(165deg, rgba(60,82,44,.9), rgba(28,42,22,.94)); }
+  .sheet[hidden] { display: none; }
+  .sheet a { display: flex; align-items: center; min-height: 46px; padding: 0 14px; font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 10px; }
+  .sheet a:hover { background: rgba(255,255,255,.08); }
   .copy { position: absolute; z-index: 3; left: 48px; top: 50%; transform: translateY(-46%); width: min(580px, 46cqw); }
   .copy h1 { font-size: clamp(46px, 4.9vw, 74px); line-height: 1; font-weight: 600; }
-  .copy p { margin-top: 24px; font-size: 18px; line-height: 1.5; color: var(--dim); max-width: 440px; }
+  .copy p { margin-top: 24px; font-size: 18px; line-height: 1.5; color: rgba(232,235,221,.9); max-width: 440px; text-shadow: 0 1px 12px rgba(10,18,6,.55); }
   .ctas { display: flex; align-items: center; gap: 26px; margin-top: 32px; flex-wrap: wrap; }
-  .tabs { position: absolute; z-index: 3; left: calc(100% - 560px); top: 52%; display: grid; gap: 8px; width: 74px; }
+  .tabs { position: absolute; z-index: 3; left: calc(100% - 420px - 88px); top: 352px; display: grid; gap: 8px; width: 74px; }
   .tabs span { display: grid; place-items: center; height: 40px; border-radius: 10px; font-size: 14px; font-weight: 500; background: linear-gradient(180deg, rgba(70,92,52,.78), rgba(44,64,34,.84)); border: 1px solid var(--edge); }
   .tabs span.on { background: var(--amber); border-color: #efc060; color: #231a05; font-weight: 600; box-shadow: 0 4px 16px rgba(220,163,47,.3); }
 
-  .sample { position: absolute; z-index: 4; right: 48px; top: 112px; width: 372px; padding: 22px 20px 18px; }
+  .sample { position: absolute; z-index: 4; right: 48px; top: 112px; width: 372px; padding: 22px 20px 18px; background: linear-gradient(165deg, rgba(60,82,44,.66), rgba(28,42,22,.78)); }
   .sample .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .sample h2 { font-size: 20px; font-weight: 500; letter-spacing: -.01em; max-width: none; }
-  .sample .hd span { font-size: 13px; color: var(--dim); }
+  .sample .hd span { font-size: 14px; color: var(--dim); }
   .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-  .mini { position: relative; min-height: 112px; padding: 12px 12px 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(170deg, rgba(120,150,90,.2), rgba(40,64,30,.3)); overflow: hidden; }
-  .mini .k { font-size: 12px; color: var(--dim); }
+  .mini { position: relative; min-height: 118px; padding: 12px 12px 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(170deg, rgba(120,150,90,.2), rgba(40,64,30,.3)); overflow: hidden; }
+  .mini .k { font-size: 14px; color: var(--dim); }
   .mini b { font-variant-numeric: tabular-nums; display: block; margin-top: 8px; font-size: 27px; line-height: 1; font-weight: 300; letter-spacing: -.02em; }
   .mini b small { font-size: 13px; font-weight: 500; color: var(--dim); letter-spacing: 0; margin-left: 3px; }
-  .mini .s { margin-top: 6px; font-size: 11.5px; color: var(--faint); }
+  .mini .s { margin-top: 6px; font-size: 13px; line-height: 1.35; color: var(--dim); }
   .mini svg { display: block; width: 100%; height: 40px; margin-top: 8px; }
-  .sample .fine { margin-top: 14px; font-size: 12px; line-height: 1.45; color: var(--faint); }
+  .sample .fine { margin-top: 14px; font-size: 13px; line-height: 1.45; color: var(--dim); }
 
   section.s { margin-top: 28px; }
+  section.full { margin-top: 28px; background: linear-gradient(180deg, rgba(20,30,14,.62), rgba(20,30,14,.5)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-block: 1px solid var(--rule); }
+  section.full .panel { padding-left: 0; padding-right: 0; }
   .hero + section.s, .top + section.s { margin-top: 56px; }
   .panel { padding: 56px 56px 52px; }
-  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: start; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; }
   .lede { color: var(--dim); font-size: 19px; line-height: 1.5; max-width: 600px; margin-top: 18px; }
   .rows > div { display: grid; grid-template-columns: 130px 1fr; gap: 20px; padding: 16px 0; border-top: 1px solid var(--rule); }
   .rows > div:last-child { border-bottom: 1px solid var(--rule); }
@@ -96,40 +104,43 @@
   .cols > div { padding-top: 18px; border-top: 1px solid rgba(255,255,255,.26); }
   .cols h3 { margin-bottom: 10px; }
   .cols p { color: var(--dim); font-size: 16px; }
+  .cols.tiles { gap: 14px; }
+  .cols.tiles > div { padding: 22px 22px 24px; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; background: linear-gradient(170deg, rgba(120,150,90,.2), rgba(40,64,30,.34)); }
   .cols .step { display: block; margin-bottom: 10px; font-size: 15px; font-weight: 600; }
   .chart { margin-top: 40px; padding: 22px 24px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(170deg, rgba(40,58,30,.55), rgba(24,36,18,.6)); }
   .chart h3 { font-size: 18px; font-weight: 500; }
-  .chart .cap { font-size: 13px; color: var(--faint); margin-top: 4px; }
+  .chart .cap { font-size: 13px; color: var(--dim); margin-top: 4px; }
   .chart svg { display: block; width: 100%; height: auto; margin-top: 10px; }
-  .pipe { margin-top: 34px; font-size: 15px; color: var(--dim); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-  .pipe span { padding: 6px 12px; border-radius: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); color: var(--bone); }
+  .pipe { margin-top: 34px; font-size: 15px; color: var(--dim); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .pipe span { padding: 9px 14px; font-size: 14px; border-radius: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); color: var(--bone); }
   .pipe i { font-style: normal; color: var(--faint); }
 
   table.map { font-variant-numeric: tabular-nums; width: 100%; margin-top: 36px; border-collapse: collapse; }
-  table.map th { font-size: 13px; font-weight: 500; color: var(--faint); text-align: left; padding: 0 0 12px; }
-  table.map td { padding: 4px 0; border-top: 1px solid var(--rule); vertical-align: middle; }
+  table.map th { font-size: 14px; font-weight: 500; color: var(--dim); text-align: left; padding: 0 0 12px; }
+  table.map td { padding: 10px 0; border-top: 1px solid var(--rule); vertical-align: middle; }
   table.map td.r { width: 34%; font-size: 17px; color: var(--dim); }
-  table.map td.n { width: 20%; font-size: clamp(52px, 7vw, 92px); line-height: 1.04; font-weight: 300; letter-spacing: -.03em; }
+  table.map td.n { width: 20%; font-size: clamp(40px, 5vw, 56px); line-height: 1.1; font-weight: 500; letter-spacing: -.02em; }
   table.map td.m { padding-right: 4px; }
   table.map td.m i { display: block; height: 8px; border-radius: 4px; background: var(--amber); min-width: 6px; }
 
   .quote { margin-top: 36px; padding: 28px 30px; border-radius: 16px; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(170deg, rgba(40,58,30,.55), rgba(24,36,18,.62)); }
-  .quote .k { font-size: 13px; color: var(--faint); }
+  .quote .k { font-size: 14px; color: var(--dim); }
   .quote .samplehead { font-size: 26px; line-height: 1.2; margin-top: 10px; font-weight: 500; letter-spacing: -.01em; }
   .quote p { color: var(--dim); margin-top: 10px; }
   .quote .next { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--dim); }
   .quote .next::before { content: "Next: "; font-weight: 600; color: var(--bone); }
   .qs { margin-top: 24px; }
   .qs ul { list-style: none; padding: 0; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
-  .qs li { padding: 9px 0; border-top: 1px solid var(--rule); font-size: 15px; color: var(--dim); }
+  .qs li { padding: 10px 0; border-top: 1px solid var(--rule); font-size: 15px; color: var(--dim); }
 
-  .bandfig { position: relative; margin-top: 36px; border-radius: 16px; border: 1px solid var(--edge); overflow: hidden; aspect-ratio: 16 / 6; }
-  .bandfig .photo { position: absolute; inset: 0; background: url(assets/img/band.jpg) 70% 50% / cover no-repeat; filter: saturate(.7) brightness(.85); }
-  .cap { margin-top: 12px; font-size: 14px; color: var(--faint); }
+  .bandfig { position: relative; margin-top: 36px; border-radius: 16px; border: 1px solid var(--edge); overflow: hidden; aspect-ratio: 16 / 5; }
+  .bandfig::after { content: ""; position: absolute; inset: 0; background: #56723a; mix-blend-mode: color; opacity: .7; }
+  .bandfig .photo { position: absolute; inset: 0; background: url(assets/img/band.jpg) 70% 50% / cover no-repeat; filter: saturate(.8) brightness(.9); }
+  .cap { margin-top: 12px; font-size: 13px; color: var(--faint); }
   .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 28px; margin-top: 30px; }
-  .four > div { padding-top: 14px; border-top: 1px solid rgba(255,255,255,.26); }
+  .four > div { padding: 16px 16px 18px; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; background: linear-gradient(170deg, rgba(120,150,90,.2), rgba(40,64,30,.34)); }
   .four b { display: block; font-weight: 600; margin-bottom: 6px; }
-  .four span.d { color: var(--dim); font-size: 15px; }
+  .four span.d { color: var(--dim); font-size: 15px; line-height: 1.5; }
   .people { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 32px; }
   .people div { padding: 2px 24px; border-left: 1px solid rgba(255,255,255,.22); }
   .people div:first-child { padding-left: 0; border-left: 0; }
@@ -137,7 +148,8 @@
   .people span { color: var(--dim); font-size: 15px; }
   .closer { margin: 28px auto 0; padding: 48px 56px; display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
   .closer h2 { max-width: 18ch; }
-  footer { padding: 32px 0 48px; color: var(--faint); font-size: 14px; }
+  footer { padding: 32px 0 48px; color: var(--faint); font-size: 14px; line-height: 1.5; }
+  footer .fnote { flex-basis: 100%; max-width: 760px; font-size: 13px; }
   footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
   main .s .wrap, .closer-wrap { }
   [id] { scroll-margin-top: 24px; }
@@ -145,23 +157,28 @@
   @media (max-width: 1100px) { .tabs { display: none; } }
   @media (max-width: 900px) {
     .links { display: none; }
+    .menu { display: grid; }
     
     .bar { top: 16px; } .bar .wrap { padding: 0 20px; }
     .hero { height: max(780px, 100svh); }
-    .pl { top: 84px; transform: none; left: calc(72px - 48.8cqh); width: calc(1.558 * (100cqh - 84px)); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%); mask-image: linear-gradient(180deg, transparent 0, #000 14%); }
-    .hero::after { background: linear-gradient(180deg, rgba(28,37,23,.9) 0, rgba(28,37,23,.62) 30%, rgba(28,37,23,0) 44%), linear-gradient(0deg, rgba(28,37,23,.9), rgba(28,37,23,0) 26%); }
+    .pl { top: 275px; transform: none; left: calc(396px - 0.9395 * (100cqh - 275px)); width: calc(1.558 * (100cqh - 275px)); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%); mask-image: linear-gradient(180deg, transparent 0, #000 12%); }
+    .hero::after { background: linear-gradient(180deg, rgba(24,32,19,.94) 0, rgba(24,32,19,.9) 32%, rgba(24,32,19,0) 50%), linear-gradient(0deg, rgba(24,32,19,.9), rgba(24,32,19,0) 24%); }
     .copy { left: 20px; right: 20px; width: auto; top: 76px; transform: none; }
     .copy h1 { font-size: 42px; }
     .copy p { font-size: 16px; margin-top: 14px; }
-    .ctas { position: absolute; left: 0; right: 0; top: calc(100cqh - 160px - 76px); margin: 0; }
-    .ctas .btn { flex: 1; min-height: 54px; }
-    .ctas .tlink { display: none; }
-    .sample { position: relative; right: auto; top: auto; width: auto; margin: -28px 16px 0; z-index: 5; }
+    .ctas { position: absolute; left: 0; right: 0; top: calc(100cqh - 76px - 124px); margin: 0; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
+    .ctas .btn { min-height: 54px; }
+    .ctas .tlink { justify-self: center; padding: 4px 0; }
+    .sample { position: relative; right: auto; top: auto; width: auto; margin: 4px 16px 0; z-index: 5; }
     .top + section.s { margin-top: 28px; }
     .panel { padding: 36px 22px 34px; }
     .two { grid-template-columns: 1fr; gap: 26px; }
     .cols { grid-template-columns: 1fr; gap: 24px; }
-    .four { grid-template-columns: 1fr 1fr; row-gap: 22px; }
+    .four { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pipe { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .pipe i { display: none; }
+    .chart svg text { font-size: 16px; }
+    .chart { padding: 18px 14px 10px; }
     .people { grid-template-columns: 1fr; row-gap: 16px; }
     .people div, .people div:first-child { padding: 0 0 0 16px; border-left: 1px solid rgba(255,255,255,.22); }
     .bandfig { aspect-ratio: 4 / 3; }
@@ -172,7 +189,8 @@
     .rows > div { grid-template-columns: 1fr; gap: 2px; }
     .qs ul { grid-template-columns: 1fr; }
     .four { grid-template-columns: 1fr; }
-    table.map td.r { width: 40%; font-size: 15px; } table.map td.n { width: 24%; }
+    .copy h1 { font-size: 40px; }
+    table.map td.r { width: 60%; font-size: 15px; } table.map td.n { width: 40%; } table.map th:last-child { display: none; }
     table.map td.m { display: none; }
     .quote { padding: 22px; } .quote .samplehead { font-size: 22px; }
     footer .wrap { flex-direction: column; gap: 6px; }
@@ -196,6 +214,8 @@
     <a class="logo" href="/" aria-label="Reserve, home">Reserve</a>
     <nav class="links glass" aria-label="Main"><a href="#log">Log</a><a href="#band-adds">Band</a><a href="#safety">Safety</a><a href="#protocol">Protocol</a><a href="#coach">Coach</a><a href="#team">Team 8</a></nav>
     <a class="btn solid go" href="demo.html">Try the replay</a>
+    <button class="menu" type="button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="sheet"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 1.5h18M1 7h18M1 12.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <nav class="sheet glass" id="sheet" aria-label="Menu" hidden><a href="#log">Log</a><a href="#band-adds">Band</a><a href="#safety">Safety</a><a href="#protocol">Protocol</a><a href="#coach">Coach</a><a href="#team">Team 8</a><a href="demo.html">Try the replay</a></nav>
   </div></div>
   <div class="copy">
     <h1>Band-powered workout tracker.</h1>
@@ -212,7 +232,7 @@
     <div class="mini"><div class="k">Heart rate</div><b>104<small>bpm</small></b><svg viewBox="0 0 136 44" role="img" aria-label="Heart rate trace over the last minute of a sample set"><polyline points="4.0,35.3 7.8,34.6 11.5,32.6 15.3,25.8 19.1,26.4 22.8,27.1 26.6,28.5 30.4,30.5 34.1,31.9 37.9,31.9 41.6,31.2 45.4,31.2 49.2,30.5 52.9,29.8 56.7,30.5 60.5,29.8 64.2,30.5 68.0,31.2 71.8,31.9 75.5,31.9 79.3,31.2 83.1,29.8 86.8,27.8 90.6,26.4 94.4,25.1 98.1,24.4 101.9,23.7 105.6,23.7 109.4,23.7 113.2,23.0 116.9,22.4 120.7,21.7 124.5,20.3 128.2,18.3 132.0,16.2" fill="none" stroke="#dca32f" stroke-width="1.8" stroke-linejoin="round"/><circle cx="132.0" cy="16.2" r="3.4" fill="#dca32f"/></svg></div>
     <div class="mini"><div class="k">Recovery</div><b>1:52</b><div class="s">Rested, ready for set 3</div></div>
   </div>
-  <p class="fine">Illustration, not the demo recording. The aerial is a generated picture and the trace is drawn to show rep speed falling over a set. The replay plays a recorded set from Team 8, so no band is needed. Reps left is an estimate from rep speed, a couple of seconds behind real time. Not a medical measurement.</p>
+  <p class="fine">Illustration, not the demo recording or a medical measurement. The replay plays a recorded Team 8 set.</p>
 </aside>
 </div>
 
@@ -238,14 +258,14 @@
     <div><h3>Recovery timing</h3><p>After the set, Reserve watches your heart rate come back down and buzzes again when you have recovered for your goal. Strength waits for 90% of the rise to be gone, at least 2 min. Muscle: 70%, at least 60 s. Endurance: 40%, at least 30 s.</p></div>
     <div><h3>Live heart rate</h3><p>Heart rate and beat intervals stream from the optical sensor while you lift.</p></div>
   </div>
-  <div class="chart"><h3>Rep speed</h3><div class="cap">Sample set, each rep against your first three reps. Drawn illustration, not the demo recording.</div><svg viewBox="0 0 520 176" role="img" aria-label="Sample rep speed bars, each rep against the first three reps, falling from 100% to about 73% by rep 9. A drawn illustration."><line x1="44" y1="10" x2="508" y2="10" stroke="rgba(255,255,255,.14)"/><text x="36" y="14" text-anchor="end" font-size="11" fill="rgba(241,243,234,.6)">100%</text><line x1="44" y1="38" x2="508" y2="38" stroke="rgba(255,255,255,.14)"/><text x="36" y="42" text-anchor="end" font-size="11" fill="rgba(241,243,234,.6)">80%</text><line x1="44" y1="66" x2="508" y2="66" stroke="rgba(255,255,255,.14)"/><text x="36" y="70" text-anchor="end" font-size="11" fill="rgba(241,243,234,.6)">60%</text><line x1="44" y1="94" x2="508" y2="94" stroke="rgba(255,255,255,.14)"/><text x="36" y="98" text-anchor="end" font-size="11" fill="rgba(241,243,234,.6)">40%</text><line x1="44" y1="122" x2="508" y2="122" stroke="rgba(255,255,255,.14)"/><text x="36" y="126" text-anchor="end" font-size="11" fill="rgba(241,243,234,.6)">20%</text><line x1="44" y1="150" x2="508" y2="150" stroke="rgba(255,255,255,.14)"/><text x="36" y="154" text-anchor="end" font-size="11" fill="rgba(241,243,234,.6)">0%</text><rect x="73" y="10.0" width="6" height="140.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="76" y="168" text-anchor="middle" font-size="11" fill="rgba(241,243,234,.7)">1</text><rect x="123" y="11.4" width="6" height="138.6" rx="3" fill="#dca32f" opacity="0.55"/><text x="126" y="168" text-anchor="middle" font-size="11" fill="rgba(241,243,234,.7)">2</text><rect x="173" y="10.0" width="6" height="140.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="176" y="168" text-anchor="middle" font-size="11" fill="rgba(241,243,234,.7)">3</text><rect x="223" y="19.8" width="6" height="130.2" rx="3" fill="#dca32f" opacity="0.55"/><text x="226" y="168" text-anchor="middle" font-size="11" fill="rgba(241,243,234,.7)">4</text><rect x="273" y="26.8" width="6" height="123.2" rx="3" fill="#dca32f" opacity="0.55"/><text x="276" y="168" text-anchor="middle" font-size="11" fill="rgba(241,243,234,.7)">5</text><rect x="323" y="31.0" width="6" height="119.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="326" y="168" text-anchor="middle" font-size="11" fill="rgba(241,243,234,.7)">6</text><rect x="373" y="38.0" width="6" height="112.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="376" y="168" text-anchor="middle" font-size="11" fill="rgba(241,243,234,.7)">7</text><rect x="423" y="42.2" width="6" height="107.8" rx="3" fill="#dca32f" opacity="0.55"/><text x="426" y="168" text-anchor="middle" font-size="11" fill="rgba(241,243,234,.7)">8</text><rect x="473" y="47.8" width="6" height="102.2" rx="3" fill="#dca32f" opacity="1"/><text x="476" y="168" text-anchor="middle" font-size="11" fill="rgba(241,243,234,.7)">9</text></svg></div>
+  <div class="chart"><h3>Rep speed</h3><div class="cap">Sample set, each rep against your first three reps. Drawn illustration, not the demo recording.</div><svg viewBox="0 0 520 176" role="img" aria-label="Sample rep speed bars, each rep against the first three reps, falling from 100% to about 73% by rep 9. A drawn illustration."><line x1="44" y1="10" x2="508" y2="10" stroke="rgba(255,255,255,.14)"/><text x="36" y="14" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">100%</text><line x1="44" y1="38" x2="508" y2="38" stroke="rgba(255,255,255,.14)"/><text x="36" y="42" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">80%</text><line x1="44" y1="66" x2="508" y2="66" stroke="rgba(255,255,255,.14)"/><text x="36" y="70" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">60%</text><line x1="44" y1="94" x2="508" y2="94" stroke="rgba(255,255,255,.14)"/><text x="36" y="98" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">40%</text><line x1="44" y1="122" x2="508" y2="122" stroke="rgba(255,255,255,.14)"/><text x="36" y="126" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">20%</text><line x1="44" y1="150" x2="508" y2="150" stroke="rgba(255,255,255,.14)"/><text x="36" y="154" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">0%</text><rect x="73" y="10.0" width="6" height="140.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="76" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">1</text><rect x="123" y="11.4" width="6" height="138.6" rx="3" fill="#dca32f" opacity="0.55"/><text x="126" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">2</text><rect x="173" y="10.0" width="6" height="140.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="176" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">3</text><rect x="223" y="19.8" width="6" height="130.2" rx="3" fill="#dca32f" opacity="0.55"/><text x="226" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">4</text><rect x="273" y="26.8" width="6" height="123.2" rx="3" fill="#dca32f" opacity="0.55"/><text x="276" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">5</text><rect x="323" y="31.0" width="6" height="119.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="326" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">6</text><rect x="373" y="38.0" width="6" height="112.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="376" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">7</text><rect x="423" y="42.2" width="6" height="107.8" rx="3" fill="#dca32f" opacity="0.55"/><text x="426" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">8</text><rect x="473" y="47.8" width="6" height="102.2" rx="3" fill="#dca32f" opacity="1"/><text x="476" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">9</text></svg></div>
   <p class="note">Reps left is a training estimate from rep speed. Not a medical measurement.</p>
 </div></div></section>
 
 <section class="s" id="safety"><div class="wrap"><div class="glass panel">
   <h2>It watches for what you cannot see mid-set.</h2>
   <p class="lede">These are training estimates from the band's signals. They are not medical advice, and they cannot replace stopping when something feels wrong.</p>
-  <div class="cols">
+  <div class="cols tiles">
     <div><h3>Heart-rate trust</h3><p>A moving wrist, as when you grip and lift, disturbs the optical reading. A good, fair or poor meter weighs reading confidence, signal quality and wrist movement. When it is poor, the heart rate greys out and recovery timing pauses.</p></div>
     <div><h3>Breath hold<span class="tag">Experimental</span></h3><p>While your wrist is still, such as in a plank, it looks for beat intervals shortening and the pulse wave weakening. It says &ldquo;possible breath hold&rdquo; and no more. It is not validated.</p></div>
     <div><h3>Fatigue drift</h3><p>Each set is compared with set 1. Reserve warns at 30% fewer reps, or at twice the recovery time.</p></div>
@@ -264,7 +284,7 @@
   <p class="note">The laptop server (Python and bleak) and the Android app (Kotlin BLE client) both do this and feed the same dashboard.</p>
 </div></div></section>
 
-<section class="s" id="table"><div class="wrap"><div class="glass panel">
+<section class="s full" id="table"><div class="wrap"><div class="panel">
   <h2>Velocity-based training, from the wrist.</h2>
   <p class="lede">Reserve takes the median speed of your first three reps as the baseline and compares it with the average of your last two. The slowdown maps to reps in reserve.</p>
   <table class="map"><tr><th>Slower than your baseline</th><th>Reps left</th><th></th></tr>
@@ -327,8 +347,9 @@
 </div></div></section>
 </main>
 
-<footer><div class="wrap"><span>Reserve &middot; Team 8 &middot; Hack the Waveform 2026, SHP &times; Sensor Bio</span><span>Training estimates, not medical advice.</span></div></footer>
+<footer><div class="wrap"><span>Reserve &middot; Team 8 &middot; Hack the Waveform 2026, SHP &times; Sensor Bio</span><span>Training estimates, not medical advice.</span><span class="fnote">The aerial is a generated picture, and the rep path and the sample set on the first screen are drawn to show rep speed falling over a set. No band is needed for the replay. Reps left is an estimate from rep speed, a couple of seconds behind real time.</span></div></footer>
 <script>
+(() => { const b = document.querySelector('.menu'), m = document.getElementById('sheet'); const set = o => { m.hidden = !o; b.setAttribute('aria-expanded', String(o)); }; b.addEventListener('click', () => set(m.hidden)); m.addEventListener('click', e => { if (e.target.closest('a')) set(false); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); })();
 // swap in the recorded coach answer for set 1 of the demo replay; the static text above is the same answer
 fetch('coach_recorded.json').then(r => r.ok ? r.json() : null).then(rec => {
   const out = rec && rec['set|1:23:4'];
