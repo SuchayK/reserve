@@ -75,6 +75,8 @@ async def ws_handler(ws, *_):
             except ValueError: continue
             if m.get("cmd") == "buzz" and CMDQ is not None:
                 CMDQ.put_nowait(m)
+            elif m.get("cmd") == "led" and CMDQ is not None and LED_ON:   # user LED (see led_bytes)
+                CMDQ.put_nowait(m)
     except Exception:
         pass
     finally:
@@ -87,6 +89,21 @@ def buzz_bytes(m):
     secs = max(1, min(5, int(m.get("seconds", 1))))
     inten = max(10, min(100, int(m.get("intensity", 100))))
     return bytes([0x14, kind, secs, inten])
+
+
+# ---- user LED (plan item 2). Disable with --no-led. ----
+LED_ON = True
+
+
+def led_bytes(m):
+    """SDK userLed: [0x10, red, green, blue, blink, seconds]; each colour and blink is 0 or 1"""
+    on = lambda k: 1 if m.get(k) else 0
+    secs = max(1, min(30, int(m.get("seconds", 3))))
+    return bytes([0x10, on("r"), on("g"), on("b"), on("blink"), secs])
+
+
+def cmd_bytes(m):
+    return led_bytes(m) if m.get("cmd") == "led" else buzz_bytes(m)
 
 
 def serve_http(port):
@@ -145,7 +162,9 @@ async def replay(a, stop):
             if m.get("k") in ("wave", "bbi") and "ts" in m: m["ts"] += (w0 - t0)
             broadcast(m)
             while not CMDQ.empty():
-                c = CMDQ.get_nowait(); print("(replay) would buzz the band:", buzz_bytes(c).hex(), c.get("why", ""))
+                c = CMDQ.get_nowait()
+                if c.get("cmd") == "led": print("(replay) would set the band LED:", led_bytes(c).hex(), c.get("why", "")); continue
+                print("(replay) would buzz the band:", buzz_bytes(c).hex(), c.get("why", ""))
                 broadcast({"k": "buzzed", "why": c.get("why", ""), "sim": True})
         await asyncio.sleep(2)
 
@@ -242,10 +261,11 @@ async def band_session(a, stop, st, dec, pool, rawlog):
                 while not CMDQ.empty():
                     cmd = CMDQ.get_nowait()
                     try:
-                        await send(buzz_bytes(cmd), wait=0.1)
+                        await send(cmd_bytes(cmd), wait=0.1)
+                        if cmd.get("cmd") == "led": print("led:", cmd_bytes(cmd).hex(), cmd.get("why", "")); continue
                         broadcast({"k": "buzzed", "why": cmd.get("why", "")}); print("buzz:", cmd.get("why", ""))
                     except Exception as e:
-                        print("buzz failed:", e)
+                        print(f"{cmd.get('cmd')} failed:", e)
                 if a.no_raw:
                     await asyncio.sleep(1)
                 else:
@@ -311,9 +331,11 @@ if __name__ == "__main__":
     p.add_argument("--fresh", type=float, default=8, help="only draw accel samples newer than this (s)")
     p.add_argument("--no-raw", action="store_true", help="only the instant streams (no accelerometer)")
     p.add_argument("--no-browser", action="store_true")
+    p.add_argument("--no-led", action="store_true", help="ignore LED commands from the dashboard")
     p.add_argument("--http-port", type=int, default=8000)
     p.add_argument("--ws-port", type=int, default=8765)
     args = p.parse_args()
+    LED_ON = not args.no_led
     if not args.replay and not args.address:
         p.error("give --address (or SENSR_ADDRESS), or use --replay")
     try:

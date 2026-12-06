@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
-.venv/
+.venv
 .DS_Store
 # Sensor Bio's parser is downloaded by scripts/fetch_parser.py, not committed
 app/vendor/
@@ -13,3 +13,4 @@ CLAUDE.local.md
 KICKOFF.md
 DEVPOST.md
 STATUS.local.md
+shots/

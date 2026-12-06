@@ -29,3 +29,17 @@ const DG = require('../app/deglitch.js');
   if (rc2.reps.length !== n0) throw new Error(`glitch filter changed the rep count: ${rc2.reps.length} vs ${n0}`);
   console.log('deglitch ok');
 }
+
+// spoken cues: once per key, rate limited, urgent cues skip the limit, muted cues are not replayed later
+const Cues = require('../app/cues.js');
+{
+  const out = []; const c = new Cues(t => out.push(t), { minGap: 3 });
+  c.say('start1', 'Set 1 started', 0); c.say('start1', 'Set 1 started', 10);
+  c.say('rir1_3', 'Three reps left', 1);            // too soon after the last cue: dropped
+  c.say('rack1', 'Rack it', 1.5, true);              // urgent: spoken anyway
+  c.muted = true; c.say('end1', 'Set 1 done', 20); c.muted = false; c.say('end1', 'Set 1 done', 30);
+  c.say('ready2', 'Ready', 40);
+  if (out.join('|') !== 'Set 1 started|Rack it|Ready') throw new Error('cues: ' + out.join('|'));
+  if (Cues.repsLeft(2) !== 'Two reps left' || Cues.repsLeft(1) !== 'One rep left' || Cues.repsLeft(0) !== 'Near failure') throw new Error('repsLeft wording');
+  console.log('cues ok');
+}
