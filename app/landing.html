@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserve · know how many reps you have left</title>
+<meta name="description" content="Reserve turns a Sensor Bio wrist band into a reps-in-reserve coach: it reads your rep speed, buzzes your wrist at the reps left you pick, times your rest from your heart, and an AI coach reviews every set. Training estimates, not medical advice.">
+<meta property="og:title" content="Reserve · know how many reps you have left">
+<meta property="og:description" content="A wrist band that feels your reps slow down, buzzes before failure, and tells you when your heart says go again. Built for Hack the Waveform with the Sensor Bio band.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://reserve-waveform.vercel.app/assets/img/lifter.jpg">
+<meta property="og:image:alt" content="Illustration of a lifter mid-curl with a wrist band">
+<meta property="og:url" content="https://reserve-waveform.vercel.app/">
+<meta property="og:site_name" content="Reserve">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://reserve-waveform.vercel.app/">
+<meta name="theme-color" content="#0c0a07">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  @font-face { font-family: "Manrope"; src: url(assets/fonts/manrope-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+  :root { --bg:#0c0a07; --text:#f4f0e9; --dim:#c2bdb3; --faint:#9a948a; --acc:#f26a2e; --acc2:#ffb48f; --good:#b9e05a; --mid:#f6b52b; --bad:#ff5a4e;
+          --glass: linear-gradient(160deg, rgba(150,138,118,.18), rgba(44,38,30,.5)); --edge: rgba(255,255,255,.14); }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font: 17px/1.55 "Manrope", -apple-system, "Segoe UI", sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 99px; font-weight: 700; font-size: 16px; text-decoration: none; border: 1px solid rgba(255,255,255,.22); background: rgba(20,18,15,.55); }
+  .btn.solid { background: var(--acc); border-color: var(--acc); color: #1a0d06; }
+  .btn:hover { filter: brightness(1.1); }
+  .kicker { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--acc2); }
+  h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -.025em; font-weight: 750; margin-top: 10px; }
+  .lede { color: var(--dim); font-size: 19px; max-width: 640px; margin-top: 14px; }
+  .glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 26px; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 12px 32px rgba(0,0,0,.3); }
+
+  /* nav */
+  nav.top { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(16px) saturate(1.2); background: rgba(12,10,7,.62); border-bottom: 1px solid rgba(255,255,255,.07); }
+  nav.top .wrap { display: flex; align-items: center; gap: 30px; height: 68px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px; text-decoration: none; letter-spacing: -.01em; }
+  .logo i { width: 30px; height: 30px; border-radius: 50%; background: var(--acc); color: #1a0d06; display: grid; place-items: center; font-style: normal; font-size: 14px; }
+  nav.top .links { display: flex; gap: 24px; font-size: 15px; color: var(--dim); }
+  nav.top .links a { text-decoration: none; } nav.top .links a:hover { color: var(--text); }
+  nav.top .btn { margin-left: auto; padding: 10px 18px; font-size: 14px; }
+
+  /* hero */
+  .credit { position: absolute; right: 16px; bottom: 12px; font-size: 11px; color: #c2bdb3; opacity: .75; z-index: 2; }
+  .hero { position: relative; min-height: min(88vh, 820px); display: flex; align-items: flex-end; overflow: hidden; }
+  .hero .photo { position: absolute; inset: 0; background: url(assets/img/lifter.jpg) 82% 30% / cover no-repeat; }
+  .hero .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0c0a07 0%, #0c0a07 34%, rgba(12,10,7,.55) 50%, rgba(12,10,7,0) 64%), linear-gradient(0deg, var(--bg) 0%, rgba(12,10,7,0) 35%); }
+  .grain { position: absolute; inset: 0; opacity: .25; mix-blend-mode: overlay; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .hero .wrap { position: relative; width: 100%; padding-bottom: 72px; display: flex; align-items: flex-end; gap: 40px; }
+  .hero .copy { max-width: 560px; }
+  .hero h1 { font-size: clamp(44px, 5.6vw, 76px); line-height: .98; letter-spacing: -.035em; font-weight: 700; margin-top: 14px; }
+  .hero h1 em { font-style: normal; color: var(--acc); }
+  .hero .kicker { color: var(--acc2); }
+  .hero p { color: #e2ddd4; font-size: 18px; margin-top: 20px; max-width: 500px; }
+  .hero .ctas { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .hero .fine { color: var(--faint); font-size: 13px; margin-top: 16px; max-width: 460px; }
+  .live { margin-left: auto; width: 280px; padding: 20px 22px; }
+  .live small { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+  .live .n { display: flex; align-items: baseline; gap: 14px; margin-top: 6px; }
+  .live .n b { font-size: 68px; line-height: 1; font-weight: 750; letter-spacing: -.04em; }
+  .live .n em { font-style: normal; font-size: 30px; font-weight: 750; color: var(--acc); }
+  .live .buzz { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--acc2); }
+  .live .buzz::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px var(--good); }
+  .live svg { display: block; margin-top: 14px; width: 100%; height: auto; }
+
+  section.band-sec, section.how, section.science, section.coach, section.built, section.team { padding: 110px 0 0; }
+  .kicker.k { color: var(--faint); }
+  /* how it works */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+  .step { padding: 24px; display: flex; flex-direction: column; }
+  .step .num { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.08); color: var(--text); display: grid; place-items: center; font-weight: 800; }
+  .step h3 { font-size: 21px; margin-top: 16px; letter-spacing: -.01em; }
+  .step p { color: var(--dim); font-size: 15.5px; margin-top: 8px; }
+  .step svg { display: block; width: 100%; height: 70px; margin-top: auto; padding-top: 16px; box-sizing: content-box; }
+
+  /* science */
+  .sci { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; margin-top: 40px; align-items: start; }
+  .sci .prose p { color: var(--dim); margin-top: 14px; }
+  .sci .prose p:first-child { margin-top: 0; }
+  .sci .prose b { color: var(--text); }
+  table.map { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .maptable { padding: 22px 24px; }
+  .maptable h3 { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+  table.map td, table.map th { padding: 12px 6px; border-top: 1px solid rgba(255,255,255,.09); text-align: left; }
+  table.map th { color: var(--faint); font-size: 13px; font-weight: 700; border-top: 0; }
+  table.map td:last-child { font-weight: 750; font-size: 20px; text-align: right; }
+  table.map tr.hot td { color: var(--acc2); }
+  .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 44px; }
+  .goals div { padding: 4px 28px; border-left: 1px solid rgba(255,255,255,.14); font-size: 15px; color: var(--dim); }
+  .goals div:first-child { padding-left: 0; border-left: 0; }
+  .goals b { display: block; color: var(--text); font-size: 18px; margin-bottom: 4px; }
+
+  /* band */
+  .band-sec .panel { position: relative; overflow: hidden; border-radius: 30px; border: 1px solid var(--edge); min-height: 560px; display: flex; align-items: center; }
+  .band-sec .pic { position: absolute; inset: 0; background: url(assets/img/band.jpg) 88% 50% / cover no-repeat; }
+  .band-sec .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,10,7,.92) 0%, rgba(12,10,7,.6) 38%, rgba(12,10,7,0) 62%); }
+  .band-sec .inner { position: relative; padding: 48px; max-width: 600px; }
+  .senses { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; margin-top: 26px; }
+  .senses div { font-size: 14.5px; color: var(--dim); }
+  .senses b { display: block; color: var(--text); font-size: 16px; }
+
+  /* coach */
+  .coachgrid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; margin-top: 40px; align-items: center; }
+  .coachgrid .note { color: var(--faint); font-size: 14.5px; margin-top: 18px; }
+  .quote { padding: 28px 30px; }
+  .quote .who { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .quote .who i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.12); color: var(--text); display: grid; place-items: center; font-style: normal; font-size: 12px; flex: none; }
+  .quote .who span { color: var(--faint); letter-spacing: .02em; text-transform: none; font-weight: 600; }
+  .quote .samplehead { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin-top: 14px; font-weight: 700; }
+  .quote p { color: #e2ddd4; font-size: 18px; font-weight: 300; margin-top: 10px; }
+  .quote p.samplehead { color: var(--text); font-size: 26px; font-weight: 700; }
+  .quote .next { margin-top: 14px; font-size: 15px; color: var(--dim); }
+  .quote .next::before { content: "Next: "; color: var(--acc2); font-weight: 800; }
+  .chipcap { margin-top: 20px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .chips span { padding: 7px 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); font-size: 13px; color: var(--dim); cursor: default; }
+  ul.points { list-style: none; padding: 0; margin-top: 18px; display: grid; gap: 12px; }
+  ul.points li { padding-left: 26px; position: relative; color: var(--dim); }
+  ul.points li::before { content: ""; position: absolute; left: 0; top: 9px; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.3); }
+  ul.points b { color: var(--text); }
+
+  /* built with + team: hairline columns */
+  .stack, .people { display: grid; gap: 0; margin-top: 34px; }
+  .stack { grid-template-columns: repeat(4, 1fr); }
+  .people { grid-template-columns: repeat(3, 1fr); }
+  .stack div, .people div { padding: 2px 24px; border-left: 1px solid rgba(255,255,255,.16); font-size: 14.5px; color: var(--dim); }
+  .stack div:first-child, .people div:first-child { padding-left: 0; border-left: 0; }
+  .stack b { display: block; color: var(--text); font-size: 17px; margin-bottom: 6px; }
+  .people b { font-size: 19px; display: block; color: var(--text); } .people span { color: var(--faint); font-size: 14px; }
+  section.cta { position: relative; margin-top: 110px; padding: 150px 0; text-align: center; overflow: hidden; }
+  section.cta .photo { position: absolute; inset: 0; background: url(assets/img/lifter.jpg) 70% 30% / cover no-repeat; }
+  section.cta .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg) 0%, rgba(12,10,7,.78) 35%, rgba(12,10,7,.78) 65%, var(--bg) 100%); }
+  section.cta .wrap { position: relative; }
+  .cta h2 { font-size: clamp(36px, 5vw, 64px); margin: 0 auto; max-width: 780px; font-weight: 700; }
+  .cta .btn { margin-top: 30px; }
+  footer { padding: 50px 0 60px; color: var(--faint); font-size: 14px; }
+  footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+  .logo { min-height: 44px; }
+  nav.top .btn .short { display: none; }
+
+  @media (max-width: 900px) {
+    nav.top .links { display: none; }
+    .hero { display: block; min-height: 0; }
+    .hero .photo { position: relative; inset: auto; height: 220px; background-position: 82% 25%; }
+    .hero .photo::after { background: linear-gradient(180deg, rgba(12,10,7,0) 40%, var(--bg) 100%); }
+    .hero .grain { display: none; }
+    .hero .credit { top: 196px; bottom: auto; }
+    .hero .wrap { flex-direction: column; align-items: flex-start; padding-bottom: 40px; gap: 28px; }
+    .hero .copy { max-width: 560px; }
+    .live { margin-left: 0; width: 100%; max-width: 360px; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .stack { grid-template-columns: 1fr 1fr; row-gap: 26px; }
+    .stack div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .sci, .coachgrid { grid-template-columns: 1fr; }
+    .sci { gap: 28px; }
+    .people { grid-template-columns: 1fr; row-gap: 18px; }
+    .people div, .people div:first-child { padding: 0 0 0 16px; border-left: 1px solid rgba(255,255,255,.16); }
+    .goals { grid-template-columns: 1fr; row-gap: 18px; margin-top: 32px; }
+    .goals div, .goals div:first-child { padding: 0 0 0 16px; border-left: 1px solid rgba(255,255,255,.16); }
+    .band-sec .panel { display: block; min-height: 0; }
+    .band-sec .pic { position: relative; inset: auto; height: 220px; background-position: 88% 50%; }
+    .band-sec .pic::after { background: linear-gradient(180deg, rgba(12,10,7,0) 50%, var(--bg) 100%); }
+    .band-sec .panel .credit { top: 196px; bottom: auto; }
+    .band-sec .inner { padding: 8px 22px 30px; max-width: none; }
+    section.band-sec, section.how, section.science, section.coach, section.built, section.team { padding-top: 56px; }
+    section.cta { padding: 100px 0; margin-top: 56px; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 18px; }
+    nav.top .btn .long { display: none; } nav.top .btn .short { display: inline; }
+    nav.top .wrap { gap: 12px; }
+    .hero h1 { font-size: 40px; } .hero p { font-size: 17px; margin-top: 16px; }
+    .hero .ctas { margin-top: 22px; }
+    .hero .wrap { padding-bottom: 32px; }
+    .live { display: none; }
+    .steps { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-right: -18px; padding-right: 18px; padding-bottom: 6px; }
+    .step { flex: 0 0 82%; scroll-snap-align: start; }
+    .stack { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 0; margin-right: -18px; }
+    .stack div, .stack div:nth-child(odd) { flex: 0 0 72%; scroll-snap-align: start; padding: 2px 20px; border-left: 1px solid rgba(255,255,255,.16); }
+    .stack div:first-child { padding-left: 0; border-left: 0; }
+    .senses { grid-template-columns: 1fr; gap: 14px; }
+    .quote { padding: 22px; } .quote .samplehead, .quote p.samplehead { font-size: 22px; }
+    footer .wrap { flex-direction: column; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/"><i>R</i>Reserve</a>
+    <div class="links"><a href="#how">How it works</a><a href="#science">The science</a><a href="#band">The band</a><a href="#coach">AI coach</a><a href="#team">Team 8</a></div>
+    <a class="btn solid" href="demo.html"><span class="long">Open the live demo</span><span class="short">Live demo</span></a>
+  </div>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="photo" role="img" aria-label="Illustration of a lifter mid-curl with a wrist band"></div><div class="grain"></div><span class="credit">Illustration</span>
+  <div class="wrap">
+    <div class="copy">
+      <div class="kicker">Hack the Waveform · Sensor Bio band</div>
+      <h1>Know how many reps you have <em>left.</em></h1>
+      <p>Reserve feels your reps slow down through a wrist band, counts the reps you have left, and buzzes at your target. Between sets it watches your heart and says when to go again.</p>
+      <div class="ctas"><a class="btn solid" href="demo.html">Open the live demo</a><a class="btn" href="#how">See how it works</a></div>
+      <div class="fine">The demo replays a recorded set from Team 8. No band needed.<br>An estimate from rep speed, about a second behind real time. Not a medical measurement.</div>
+    </div>
+    <aside class="live glass" aria-label="Example readout">
+      <small>Set 1 · curl</small>
+      <div class="n"><b>23</b><em>4 left</em></div>
+      <div class="buzz">Buzz target: 2 left</div>
+      <svg viewBox="0 0 260 60" aria-hidden="true">
+        <g fill="#c2bdb3" opacity=".55"><rect x="0" y="6" width="20" height="54" rx="5"/><rect x="29" y="5" width="20" height="55" rx="5"/><rect x="58" y="6" width="20" height="54" rx="5"/><rect x="87" y="9" width="20" height="51" rx="5"/><rect x="116" y="12" width="20" height="48" rx="5"/><rect x="145" y="15" width="20" height="45" rx="5"/></g>
+        <rect x="174" y="19" width="20" height="41" rx="5" fill="#f6b52b"/><rect x="203" y="24" width="20" height="36" rx="5" fill="#f6b52b"/><rect x="232" y="28" width="20" height="32" rx="5" fill="#f26a2e"/>
+      </svg>
+    </aside>
+  </div>
+</header>
+
+<section class="how" id="how"><div class="wrap">
+  <div class="kicker k">How it works</div>
+  <h2>Your reps get slower before they fail.</h2>
+  <p class="lede">You can feel it, but you can't count it mid-set. The band can. Reserve turns that slowdown into one number, then gets out of the way.</p>
+  <div class="steps">
+    <div class="step glass"><div class="num">1</div><h3>It counts every rep</h3><p>The band's accelerometer streams 50 samples a second. Reserve finds each curl and times how fast it moves.</p>
+      <svg viewBox="0 0 240 70" aria-hidden="true"><path d="M0 40 C 20 5, 40 5, 60 40 S 100 75, 120 40 S 160 5, 180 40 S 220 75, 240 40" fill="none" stroke="#f26a2e" stroke-width="2.5"/><g fill="#f4f0e9"><circle cx="30" cy="14" r="4"/><circle cx="90" cy="66" r="0"/><circle cx="150" cy="14" r="4"/></g></svg></div>
+    <div class="step glass"><div class="num">2</div><h3>It reads the slowdown</h3><p>Each rep's speed is compared with your first reps. The more you slow down, the fewer reps you have left.</p>
+      <svg viewBox="0 0 240 70" aria-hidden="true"><g fill="#c2bdb3" opacity=".5"><rect x="0" y="8" width="22" height="62" rx="5"/><rect x="30" y="9" width="22" height="61" rx="5"/><rect x="60" y="12" width="22" height="58" rx="5"/><rect x="90" y="17" width="22" height="53" rx="5"/></g><rect x="120" y="23" width="22" height="47" rx="5" fill="#f6b52b"/><rect x="150" y="30" width="22" height="40" rx="5" fill="#f6b52b"/><rect x="180" y="37" width="22" height="33" rx="5" fill="#f26a2e"/><line x1="0" y1="8" x2="240" y2="8" stroke="#f4f0e9" stroke-dasharray="3 5" opacity=".5"/></svg></div>
+    <div class="step glass"><div class="num">3</div><h3>It buzzes at your number</h3><p>Pick 0 to 3 reps in reserve. When the estimate reaches it, the band vibrates, so you can rack the weight without looking.</p>
+      <svg viewBox="0 0 240 70" aria-hidden="true"><circle cx="120" cy="35" r="12" fill="#b9e05a"/><circle cx="120" cy="35" r="22" fill="none" stroke="#b9e05a" opacity=".5" stroke-width="2"/><circle cx="120" cy="35" r="33" fill="none" stroke="#b9e05a" opacity=".22" stroke-width="2"/></svg></div>
+    <div class="step glass"><div class="num">4</div><h3>It times your rest</h3><p>After the set, Reserve watches your heart rate come back down and buzzes again when you've recovered for your goal.</p>
+      <svg viewBox="0 0 240 70" aria-hidden="true"><path d="M0 60 L30 58 L50 14 L70 10 L100 26 L140 44 L180 52 L240 56" fill="none" stroke="#ff5a4e" stroke-width="2.5"/><line x1="180" y1="0" x2="180" y2="70" stroke="#b9e05a" stroke-dasharray="3 4"/></svg></div>
+  </div>
+</div></section>
+
+<section class="science" id="science"><div class="wrap">
+  <div class="kicker k">The science</div>
+  <h2>Velocity-based training, from a wrist band.</h2>
+  <div class="sci">
+    <div class="prose">
+      <p>Coaches use bar-speed trackers to stop a set before it turns into grinding reps. The idea is simple: <b>as a muscle fatigues, every rep moves a little slower</b>, and how much slower tells you how close you are to failure.</p>
+      <p>Reserve does the same thing from the wrist. It takes the median speed of your first three reps as the baseline, compares it with the average speed of your last two reps, and maps the slowdown to reps in reserve.</p>
+      <p>Recovery works the same way: Reserve measures how much of the heart-rate rise from the set is gone, and each goal sets its own bar and minimum rest. It's a training estimate, not a medical measurement.</p>
+    </div>
+    <div class="maptable glass">
+      <h3>Slowdown to reps left</h3>
+      <table class="map"><tr><th>Slower than your baseline</th><th style="text-align:right">Reps left</th></tr>
+        <tr><td>under 10%</td><td>4+</td></tr><tr><td>10–20%</td><td>3</td></tr><tr class="hot"><td>20–30%</td><td>2</td></tr><tr><td>30–40%</td><td>1</td></tr><tr><td>40% or more</td><td>0</td></tr></table>
+    </div>
+  </div>
+  <div class="goals">
+    <div><b>Strength</b>stop 2-3 short; rest until 90% of the heart-rate rise is gone, at least 2 min</div>
+    <div><b>Muscle</b>stop 1-2 short; 70% recovered, at least 60 s</div>
+    <div><b>Endurance</b>stop 0-1 short; 40% recovered, at least 30 s</div>
+  </div>
+</div></section>
+
+<section class="band-sec" id="band"><div class="wrap">
+  <div class="panel"><div class="pic" role="img" aria-label="Illustration of a wrist band on a wrist, on a dumbbell handle"></div><span class="credit">Illustration</span>
+    <div class="inner">
+      <div class="kicker k">The band</div>
+      <h2>One band. Four signals.</h2>
+      <p class="lede">Everything comes from the Sensor Bio band, over Bluetooth to the laptop or to our Android app.</p>
+      <div class="senses">
+        <div><b>Accelerometer</b>rep count and rep speed, 50 samples a second</div>
+        <div><b>Optical sensor</b>heart rate, beat intervals, HRV and breathing</div>
+        <div><b>Haptic motor</b>the buzz at your target, and when you've recovered</div>
+        <div><b>LED</b>red at your target, green when you're ready</div>
+      </div>
+    </div></div>
+</div></section>
+
+<section class="coach" id="coach"><div class="wrap">
+  <div class="kicker k">AI coach</div>
+  <h2>A coach that remembers your last set.</h2>
+  <div class="coachgrid">
+    <div>
+      <p class="lede">After every set, an AI coach compares it with your earlier sets: your rep speed, the reps you had left when the band buzzed, your heart rate and how fast you recovered. It tells you what happened and what to change.</p>
+      <ul class="points">
+        <li><b>It follows up.</b> It checks whether you took its last advice and says how that went.</li>
+        <li><b>It can act.</b> If it suggests a new buzz target, one tap applies it.</li>
+        <li><b>It stays honest.</b> Every number it says must come from your data, or a built-in answer is shown instead.</li>
+      </ul>
+      <p class="note">On the web demo, live answers come from Groq. Offline, or when an answer fails the number check, a built-in coach answers instead. The Android app currently uses the built-in coach.</p>
+    </div>
+    <div class="quote glass" id="sample">
+      <div class="who"><i>AI</i>Coach <span id="samplesrc">a recorded answer from the real model, for set 1 of the demo replay</span></div>
+      <p class="samplehead" id="samplehead">Strong set with consistent speed and plenty in reserve</p>
+      <p id="sampletext">You kept the tempo steady across reps. You still had 4 reps left, so you can push a bit harder.</p>
+      <div class="next" id="samplenext">Set the buzz to trigger at 1 rep in reserve to increase intensity.</div>
+      <div class="chipcap">Questions you can ask in the demo</div>
+      <div class="chips"><span>How was that set?</span><span>Should I change the weight?</span><span>How long should I rest?</span><span>What do my heart numbers mean?</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="built"><div class="wrap">
+  <div class="kicker k">Built with</div>
+  <h2>From raw packets to a buzz on your wrist.</h2>
+  <div class="stack">
+    <div><b>Sensor Bio band</b>Bluetooth stream: accelerometer, heart rate, beat intervals, breathing, haptics and LED</div>
+    <div><b>Laptop server</b>Python and bleak read the band and stream to the dashboard</div>
+    <div><b>Android app</b>Kotlin BLE client and Sensor Bio's parser, with the same dashboard in a WebView</div>
+    <div><b>AI coach</b>Groq running gpt-oss-120b behind a Vercel function, with strict JSON and checked numbers; the Android app uses the built-in coach</div>
+  </div>
+</div></section>
+
+<section class="team" id="team"><div class="wrap">
+  <div class="kicker k">Team 8</div>
+  <h2>Made at Hack the Waveform in Austin.</h2>
+  <div class="people">
+    <div><b>Suchay Kommisetty</b><span>Band protocol, Android app, dashboard features</span></div>
+    <div><b>Gatik Goyal</b><span>Bio Spotter feature brief, Android band reliability</span></div>
+    <div><b>Toyeshh Medikonda</b><span>Design, AI coach, web demo</span></div>
+  </div>
+</div></section>
+
+<section class="cta"><div class="photo" aria-hidden="true"></div><span class="credit">Illustration</span>
+  <div class="wrap">
+    <h2>See it count down a real set.</h2>
+    <a class="btn solid" href="demo.html">Open the live demo</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Reserve · Team 8 · Hack the Waveform 2026, SHP × Sensor Bio</span><span>Training estimates, not medical advice.</span></div></footer>
+<script>
+// swap in the recorded coach answer for set 1 of the demo replay; the static text above is the same answer
+fetch('coach_recorded.json').then(r => r.ok ? r.json() : null).then(rec => {
+  const out = rec && rec['set|1:23:4'];
+  if (!out) return;
+  document.getElementById('samplehead').textContent = out.headline;
+  document.getElementById('sampletext').textContent = out.feedback;
+  document.getElementById('samplenext').textContent = (out.next && out.next.detail) || '';
+}).catch(() => {});
+</script>
+</body>
+</html>
