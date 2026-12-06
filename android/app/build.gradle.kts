@@ -13,11 +13,17 @@ val debugAssetsOut = layout.buildDirectory.dir("generated/debugAssets")
 val jniOut = layout.buildDirectory.dir("generated/sbJniLibs")
 
 // Copy the shared dashboard (ui.html, reps.js, deglitch.js, any other .js) into the APK's assets/web/.
-val copyWebUi by tasks.registering(Copy::class) {
+val copyWebUi by tasks.registering(Sync::class) {
     from(File(repoRoot, "app")) {
-        include("ui.html", "*.js", "*.css")
+        include("ui.html", "*.js", "*.css", "*.svg")
+        into("web")
     }
-    into(webOut.map { it.dir("web") })
+    // the committed demo recording, played by the app's Demo mode (no band needed)
+    from(File(repoRoot, "app/sessions")) {
+        include("demo_curls.jsonl")
+        into("demo")
+    }
+    into(webOut)
 }
 
 // Debug builds also carry the recorded raw packets so the decoder can be checked on the phone.
