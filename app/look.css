@@ -5,7 +5,7 @@
 :root {
   --bg: var(--ink); --panel: var(--ink-2); --panel2: var(--ink-3); --line: var(--rule); --text: var(--bone); --dim: var(--bone-2); --faint: var(--bone-3);
   /* series colours: desaturated, no orange. HR leans clay, motion axes lean cool, live signal is sage */
-  --hr: var(--clay); --x: #8fa9b8; --y: var(--sage); --z: var(--amber); --ppg: #c9a597;
+  --hr: var(--clay); --x: #8fa9b8; --y: var(--sage); --z: var(--bone-2); --ppg: #c9a597;
   --acc: var(--sage); --good: var(--sage); --mid: var(--amber); --bad: var(--clay);
   --edge: var(--rule-2);
 }
@@ -32,7 +32,7 @@ header { font-family: var(--f-mono); }
 header span.pill:not(.replay) { border-color: transparent; padding-inline: 4px; }
 .pill.live { color: var(--sage); border-color: transparent; }
 .pill.live::before { background: var(--sage); }
-.pill.warn { color: var(--amber); border-color: transparent; }
+.pill.warn { color: var(--bone-3); border-color: transparent; }
 .pill.accent, .pill.replay { color: var(--bone); border-color: var(--bone-3); }
 button.pill { cursor: pointer; }
 button.pill:hover { background: var(--ink-3); }
@@ -49,7 +49,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .phase.active { background: var(--sage-dim); color: var(--sage); }
 .phase.done { background: var(--ink-3); color: var(--bone-2); }
 .bar { background: var(--ink-3); }
-.bar i { background: var(--amber); }
+.bar i { background: var(--bone-2); }
 .trust .dots i { background: var(--ink-3); }
 .hist div { border-top-color: var(--rule); }
 .hist div b { font-family: var(--f-mono); font-weight: 400; }
@@ -200,3 +200,47 @@ input[type=checkbox] { accent-color: var(--sage); }
 @media (min-width: 701px) { header .brand .tag { display: none; } #status { width: 220px; } #lag { width: 160px; } #batt { width: 120px; } #voice { width: 190px; } }
 header button.pill { border-color: var(--rule-2); }
 @media (max-width: 700px) { header > #status { grid-column: 2 / span 2; } header > .brand { grid-column: 1; } }
+
+/* ---------- critique fixes ---------- */
+:root { color-scheme: dark; }
+/* voice: full label, bone while off or waiting, sage once on */
+#voice { overflow: visible !important; text-overflow: clip !important; }
+@media (min-width: 701px) {
+  #voice { width: auto !important; min-width: 120px; }
+  header .pill, header button.pill { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; }
+  .seg button, button.chip, #reset, #testbuzz, #testled, #wlclear, #finish { min-height: 36px; }
+}
+/* custom checkboxes, dark native fields */
+input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1px solid var(--rule-2); border-radius: 5px; background: transparent center / 14px no-repeat; cursor: pointer; }
+input[type=checkbox]:checked { background-color: var(--sage); border-color: var(--sage); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%230f1213' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+input[type=checkbox]:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+label:has(> input[type=checkbox]), .sptog, .m-set .sc-buzz { min-height: 40px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+select, input[type=text], input:not([type]) { background: var(--ink-2); color: var(--bone); border: 1px solid var(--rule-2); border-radius: 10px; min-height: 40px; padding: 6px 10px; font-family: var(--f-ui); font-size: 14px; }
+select:focus-visible, input:focus-visible { outline: 2px solid var(--sage); outline-offset: 1px; }
+/* card rhythm */
+.card { gap: 6px; }
+.m-rest { align-self: start; min-height: 0; }
+.excard, .bmcard, .spcard { min-height: 0; }
+.excard .exmsg, .excard .exrow { margin-top: 6px; }
+@media (min-width: 1101px) { body .excard, body .bmcard, body .spcard { grid-column: span 4; } }
+/* tour button: a quiet ghost at the right end of the coach label row */
+#tourgo { background: transparent; color: var(--bone-2); border-color: var(--rule-2); font-weight: 500; min-height: 34px; }
+#tourgo:hover { background: var(--ink-3); color: var(--bone); }
+
+@media (max-width: 520px) {
+  /* header: brand and status on row one, buttons wrap to row two */
+  header { display: flex !important; flex-wrap: wrap; gap: 8px; align-items: center; }
+  header > .brand { flex: 1 1 calc(100% - 110px); grid-column: auto; min-width: 0; }
+  header > #status { flex: 0 1 auto; grid-column: auto; width: auto !important; white-space: nowrap; overflow: visible; text-overflow: clip; text-align: right; }
+  header > #status.replay { font-size: 0; padding: 0; }
+  header > #status.replay::after { content: 'Replay'; font-size: 10px; letter-spacing: .08em; }
+  header > button.pill { flex: 1 1 28%; min-width: 96px; width: auto !important; overflow: visible; text-overflow: clip; white-space: nowrap; min-height: 40px; }
+  header > #voice { font-size: 10px; white-space: normal; line-height: 1.2; padding-inline: 6px; }
+  /* the core of the product first */
+  .hero .photo { display: none; }
+  .coach { padding: 20px 16px 18px; }
+  .card, .tile { order: 20; }
+  .m-set { order: 1; } .m-gauge { order: 2; } .m-hr { order: 3; } .m-speed { order: 4; } .m-repsig, .m-repsig.resting { order: 5; } .m-rest { order: 6; }
+  .card h2 { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .seg button, button.chip, .coach .chips button, #reset, #testbuzz, #testled { min-height: 44px; }
+}

@@ -4,7 +4,7 @@
 .sppill.active { background: var(--sage-dim); color: var(--sage); }
 .sppill.nosignal { color: var(--faint); }
 .spcmp { margin: 0; font-size: 14px; color: var(--dim); }
-.spcmp.warn { color: var(--amber); }
+.spcmp.warn { color: var(--bone-2); }
 .spmsg { margin: 10px 0 0; font-size: 14px; color: var(--dim); }
 .sptog { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--dim); cursor: pointer; }
 .sptog input { width: 18px; height: 18px; accent-color: var(--acc); }

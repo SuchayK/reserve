@@ -5,5 +5,5 @@
 .fpc b { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.1; }
 .fpc span { font-size: 12px; color: var(--faint); }
 .fpmsg { margin: 10px 0 0; font-size: 14px; color: var(--dim); }
-.fpmsg.warn { color: var(--amber); }
+.fpmsg.warn { color: var(--bone-2); }
 @media (max-width: 700px) { .fpcard canvas { height: 150px; } .fpstats { gap: 18px; } .fpc b { font-size: 22px; } }
