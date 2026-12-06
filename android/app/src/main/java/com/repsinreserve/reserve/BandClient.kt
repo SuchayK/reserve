@@ -288,47 +288,9 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
         }
     }
 
-    private suspend fun pull(main: BluetoothGattCharacteristic) {
-        synchronized(rawLock) { batch = ArrayList(); complete = null }
-        val t0 = System.currentTimeMillis()
-        lastRx = t0
-        send(main, byteArrayOf(0x06), 50)
-        // wait for the end-of-batch packet; only give up after 3 s with no packets at all
-        var lastProgress = 0L
-        while (connected) {
-            val (n, done) = synchronized(rawLock) { batch.size to (complete != null) }
-            if (done) break
-            val t = System.currentTimeMillis()
-            if (t - lastRx >= 3000 || t - t0 >= 300_000) break
-            if (n > 200 && t - lastProgress > 1000) {
-                lastProgress = t
-                emit(JSONObject().put("k", "pull").put("n", n).put("ms", t - t0).put("imu", 0).put("lag", JSONObject.NULL).put("catchup", n))
-            }
-            delay(50)
-        }
-        val (pk, end) = synchronized(rawLock) { ArrayList(batch) to complete }
-        rawLog?.let { it.flush(); it.fd.sync() }
-        if (pk.isEmpty()) return
-        val seqs = pk.map { if (it.size >= 3) u16(it, 1) else -1 }
-        val contiguous = seqs.withIndex().all { (i, s) -> s == ((seqs[0] + i) and 0xFFFF) }
-        val good = end != null && crcOk(end) && pk.all { crcOk(it) } && contiguous
-        if (!good) {
-            val why = if (end == null) "no end-of-batch packet" else "CRC or sequence check failed"
-            badPulls++
-            Log.w(TAG, "batch of ${pk.size} not acknowledged ($why); badPulls=$badPulls")
-            emit(JSONObject().put("k", "pull").put("n", pk.size).put("ms", System.currentTimeMillis() - t0)
-                .put("imu", 0).put("lag", JSONObject.NULL).put("catchup", 0).put("bad", true).put("why", why))
-            // Persistent verify failures usually mean a wedged GATT link — reconnect cleanly.
-            if (badPulls >= 5) {
-                badPulls = 0
-                prefs.edit().putBoolean("direct", false).apply()
-                throw IllegalStateException("too many bad raw pulls ($why)")
-            }
-            return
-        }
-        badPulls = 0
-        replies.clear(); send(main, byteArrayOf(0x09, 0x01), 50)
-        val recs = pk.flatMap { decoder.feed(it) }
+    /** Decode CRC-good raw packets into IMU rows and emit immediately (perceived-latency path). Ack still waits for full batch verify. */
+    private fun emitImuFromPackets(pk: List<ByteArray>, partial: Boolean): Pair<Int, Double?> {
+        val recs = pk.flatMap { if (crcOk(it)) decoder.feed(it) else emptyList() }
         val nowS = now()
         val imu = ArrayList<DoubleArray>()
         for ((t, r) in recs) {
@@ -345,10 +307,78 @@ class BandClient(private val ctx: Context, private val post: (JSONObject) -> Uni
         if (fresh.isNotEmpty()) {
             val d = JSONArray()
             for (p in fresh) d.put(JSONArray().put(p[0]).put(p[1]).put(p[2]).put(p[3]))
-            emit(JSONObject().put("k", "imu").put("d", d))
+            val msg = JSONObject().put("k", "imu").put("d", d)
+            if (partial) msg.put("partial", true)
+            emit(msg)
         }
-        emit(JSONObject().put("k", "pull").put("n", pk.size).put("ms", System.currentTimeMillis() - t0).put("imu", imu.size)
-            .put("lag", lag ?: JSONObject.NULL).put("catchup", imu.size - fresh.size))
+        return fresh.size to lag
+    }
+
+    private suspend fun pull(main: BluetoothGattCharacteristic) {
+        synchronized(rawLock) { batch = ArrayList(); complete = null }
+        val t0 = System.currentTimeMillis()
+        lastRx = t0
+        send(main, byteArrayOf(0x06), 50)
+        // Stream IMU as CRC-good packets arrive (don't wait for end-of-batch to paint).
+        var fed = 0
+        var streamed = 0
+        var lastLag: Double? = null
+        var lastProgress = 0L
+        while (connected) {
+            val (n, done, snap) = synchronized(rawLock) {
+                Triple(batch.size, complete != null, ArrayList(batch))
+            }
+            if (snap.size > fed) {
+                val chunk = snap.subList(fed, snap.size).filter { crcOk(it) }
+                fed = snap.size
+                if (chunk.isNotEmpty()) {
+                    val (nImu, lag) = emitImuFromPackets(chunk, partial = true)
+                    streamed += nImu
+                    if (lag != null) lastLag = lag
+                }
+            }
+            if (done) break
+            val t = System.currentTimeMillis()
+            if (t - lastRx >= 3000 || t - t0 >= 300_000) break
+            if (n > 200 && t - lastProgress > 1000) {
+                lastProgress = t
+                emit(JSONObject().put("k", "pull").put("n", n).put("ms", t - t0).put("imu", streamed)
+                    .put("lag", lastLag ?: JSONObject.NULL).put("catchup", n).put("progress", true))
+            }
+            delay(40)
+        }
+        val (pk, end) = synchronized(rawLock) { ArrayList(batch) to complete }
+        rawLog?.let { it.flush(); it.fd.sync() }
+        if (pk.isEmpty()) return
+        // Feed any tail not yet streamed (e.g. last packets raced the loop).
+        if (pk.size > fed) {
+            val chunk = pk.subList(fed, pk.size).filter { crcOk(it) }
+            if (chunk.isNotEmpty()) {
+                val (nImu, lag) = emitImuFromPackets(chunk, partial = true)
+                streamed += nImu
+                if (lag != null) lastLag = lag
+            }
+        }
+        val seqs = pk.map { if (it.size >= 3) u16(it, 1) else -1 }
+        val contiguous = seqs.withIndex().all { (i, s) -> s == ((seqs[0] + i) and 0xFFFF) }
+        val good = end != null && crcOk(end) && pk.all { crcOk(it) } && contiguous
+        if (!good) {
+            val why = if (end == null) "no end-of-batch packet" else "CRC or sequence check failed"
+            badPulls++
+            Log.w(TAG, "batch of ${pk.size} not acknowledged ($why); badPulls=$badPulls")
+            emit(JSONObject().put("k", "pull").put("n", pk.size).put("ms", System.currentTimeMillis() - t0)
+                .put("imu", streamed).put("lag", lastLag ?: JSONObject.NULL).put("catchup", 0).put("bad", true).put("why", why))
+            if (badPulls >= 5) {
+                badPulls = 0
+                prefs.edit().putBoolean("direct", false).apply()
+                throw IllegalStateException("too many bad raw pulls ($why)")
+            }
+            return
+        }
+        badPulls = 0
+        replies.clear(); send(main, byteArrayOf(0x09, 0x01), 50)
+        emit(JSONObject().put("k", "pull").put("n", pk.size).put("ms", System.currentTimeMillis() - t0).put("imu", streamed)
+            .put("lag", lastLag ?: JSONObject.NULL).put("catchup", 0).put("streamed", true))
     }
 
     private suspend fun restore(main: BluetoothGattCharacteristic) {
