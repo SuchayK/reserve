@@ -1,10 +1,9 @@
-.spcard { grid-column: 1 / -1; }
 .sprow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
-.sppill { font-size: 22px; font-weight: 700; padding: 4px 14px; border-radius: 999px; background: var(--ink-3); color: var(--text); }
-.sppill.active { background: var(--sage-dim); color: var(--sage); }
+.sppill { font-size: 30px; font-weight: 400; padding: 0; background: none; color: var(--text); letter-spacing: -.01em; }
+.sppill.active { color: var(--text); text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .sppill.nosignal { color: var(--faint); }
 .spcmp { margin: 0; font-size: 14px; color: var(--dim); }
 .spcmp.warn { color: var(--bone-2); }
 .spmsg { margin: 10px 0 0; font-size: 14px; color: var(--dim); }
 .sptog { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--dim); cursor: pointer; }
-.sptog input { width: 18px; height: 18px; accent-color: var(--acc); }
+.sptog input { width: 18px; height: 18px; accent-color: #f3eee5; }

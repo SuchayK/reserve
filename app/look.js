@@ -208,9 +208,45 @@
   window.addEventListener('reserve:replay-end', () => { el('replayagain').hidden = false; });
   el('replayagain').onclick = () => location.reload();
 
+  /* ---------- status line: set and exercise in small bold, the live rep call in large light type ---------- */
+  const WORDS = { '4+': 'Four or more reps', 4: 'Four reps', 3: 'Three reps', 2: 'Two reps', 1: 'One rep', 0: 'No reps' };
+  let statusKey = '';
+  function drawStatus() {
+    const sm = rc.phase === 'waiting' ? null : rc.summary(), n = rc.reps.length, last = history[0];
+    const ex = document.querySelector('.wlexb.now .wlexn'), exName = ex ? ex.textContent.trim() : '';
+    let top = 'Live set', main = 'Waiting for your first rep.';
+    if (rc.phase === 'active' || (rc.phase === 'done' && !last)) {
+      top = SET.n ? `Set ${SET.n}${exName ? ' · ' + exName : ''}` : 'Live set';
+      const rir = sm && sm.rir != null ? String(sm.rir) : null;
+      main = rir != null && WORDS[rir] ? `Rep ${n}. ${WORDS[rir]} left.` : `Rep ${n}.`;
+    } else if (last) {
+      top = `Set ${last.n} done${exName ? ' · ' + exName : ''}`;
+      main = `${last.reps} reps.${last.rir != null && WORDS[last.rir] ? ' ' + WORDS[last.rir] + ' left.' : ''}`;
+    }
+    const key = top + '|' + main;
+    if (key === statusKey) return;
+    statusKey = key;
+    el('sl-top').textContent = top; el('sl-main').textContent = main;
+  }
+  window.addEventListener('reserve:msg', drawStatus);
+
+  /* ---------- rail: the section in view lights its button ---------- */
+  const railLinks = [...document.querySelectorAll('.rail a.r')];
+  const railTarget = a => document.querySelector(a.dataset.go || (a.getAttribute('href') !== '#' ? a.getAttribute('href') : '#top'));
+  let railBusy = false;
+  window.addEventListener('scroll', () => {
+    if (railBusy) return; railBusy = true;
+    requestAnimationFrame(() => {
+      railBusy = false;
+      let cur = railLinks[0];
+      for (const a of railLinks) { const t = a.id === 'railfinish' ? null : railTarget(a); if (t && t.getBoundingClientRect().top <= innerHeight * 0.4) cur = a; }
+      railLinks.forEach(a => a.classList.toggle('on', a === cur));
+    });
+  }, { passive: true });
+
   setInterval(() => {
-    snapshot(); drawGauge();
+    snapshot(); drawGauge(); drawStatus();
     if (history[0] && history[0] !== seenTop) { seenTop = history[0]; ask('set'); }
   }, 250);
-  drawGauge();
+  drawGauge(); drawStatus();
 })();
