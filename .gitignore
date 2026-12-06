@@ -9,3 +9,6 @@ app/sessions/*
 !app/sessions/demo_curls.jsonl
 *.jsonl.tmp
 CLAUDE.local.md
+.claude/
+KICKOFF.md
+DEVPOST.md
