@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserve · live reps-in-reserve from your wrist</title>
+<style>
+  :root { --bg:#0b0d10; --panel:#14171c; --panel2:#191d23; --line:#232830; --text:#e8ebf0; --dim:#8a93a2; --faint:#5b6370;
+          --hr:#ff4d5e; --x:#4da3ff; --y:#3ddc97; --z:#ffb84d; --ppg:#ff7ab6; --acc:#b48cff; --good:#3ddc97; --mid:#ffb84d; --bad:#ff4d5e; }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; }
+  body { background:var(--bg); color:var(--text); font:14px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; padding:12px 18px 14px; display:flex; flex-direction:column; gap:9px; overflow:hidden; }
+  header { display:flex; align-items:center; gap:12px; flex:none; }
+  .brand { display:flex; align-items:baseline; gap:10px; }
+  .brand h1 { font-size:21px; font-weight:750; letter-spacing:-.2px; }
+  .brand h1 span { color:var(--acc); }
+  .brand .tag { color:var(--dim); font-size:13px; }
+  .pill { padding:4px 10px; border-radius:99px; background:var(--panel); border:1px solid var(--line); color:var(--dim); font-size:12px; white-space:nowrap; }
+  .pill.live { color:var(--good); border-color:#1f5c43; }
+  .pill.live::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--good); margin-right:6px; animation:blink 1.2s infinite; }
+  .pill.warn { color:var(--mid); border-color:#5c4a1f; }
+  .pill.replay { color:var(--acc); border-color:#4a3a73; }
+  @keyframes blink { 50% { opacity:.25; } }
+  .spacer { flex:1; }
+  .tiles { display:grid; grid-template-columns: 1.35fr repeat(4, 1fr); gap:9px; flex:none; }
+  .tile, .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:11px 15px; }
+  .card { display:flex; flex-direction:column; min-height:0; }
+  .label { color:var(--dim); font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
+  .big { font-size:36px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1; margin-top:3px; }
+  .big small { font-size:14px; font-weight:500; color:var(--dim); margin-left:4px; }
+  .hr .big { color:var(--hr); font-size:46px; }
+  .heart { display:inline-block; transition:transform .12s; }
+  .heart.beat { transform:scale(1.25); }
+  .sub { color:var(--dim); font-size:12px; margin-top:2px; }
+  .grid { display:grid; grid-template-columns: 1.75fr 1fr; gap:9px; flex:1; min-height:0; }
+  .col { display:flex; flex-direction:column; gap:9px; min-height:0; }
+  .pair { display:grid; grid-template-columns:1.5fr 1fr; gap:9px; flex:1; min-height:0; }
+  .card h2 { font-size:11.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; font-weight:600; display:flex; gap:10px; align-items:baseline; }
+  .card h2 .k { text-transform:none; letter-spacing:0; font-weight:500; color:var(--faint); }
+  .card .what { color:var(--faint); font-size:12px; margin:1px 0 5px; }
+  canvas { width:100%; display:block; flex:1 1 0; min-height:40px; }
+  .f12 { flex:1.25; } .f1 { flex:1; }
+  /* set card */
+  .setcard { flex:none; }
+  .phase { display:inline-block; padding:4px 11px; border-radius:99px; font-size:12.5px; font-weight:600; background:#1c2027; color:var(--dim); }
+  .phase.active { background:#2a2140; color:var(--acc); } .phase.done { background:#173327; color:var(--good); }
+  .setrow { display:grid; grid-template-columns:1fr 1.2fr; align-items:center; margin-top:6px; }
+  .reps { font-size:76px; font-weight:750; color:var(--acc); line-height:1; font-variant-numeric:tabular-nums; text-align:center; }
+  .rir { font-size:34px; font-weight:750; line-height:1.05; text-align:center; }
+  .stats { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:8px; text-align:center; }
+  .stats b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; justify-content:center; }
+  .seg { display:inline-flex; border:1px solid #333a45; border-radius:10px; overflow:hidden; }
+  .seg button { border:0; border-radius:0; margin:0; padding:6px 11px; background:#1b1f26; color:var(--dim); font-weight:600; }
+  .seg button.on { background:#3a2d5c; color:#fff; }
+  button { background:#232830; color:var(--text); border:1px solid #333a45; border-radius:10px; padding:6px 13px; font-size:12.5px; cursor:pointer; }
+  button:hover { background:#2c323c; }
+  details.how { color:var(--faint); font-size:12px; margin-top:8px; line-height:1.5; }
+  details.how summary { cursor:pointer; color:var(--dim); text-align:center; list-style:none; }
+  details.how summary::-webkit-details-marker { display:none; }
+  details.how p { margin-top:6px; }
+  /* recovery card */
+  .rest { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:center; }
+  .rest .timer { font-size:34px; font-weight:750; font-variant-numeric:tabular-nums; }
+  .bar { height:8px; background:#232830; border-radius:99px; overflow:hidden; margin-top:6px; }
+  .bar i { display:block; height:100%; width:0; background:var(--mid); transition:width .4s; }
+  .hist { margin-top:8px; font-size:12.5px; overflow:auto; min-height:0; }
+  .hist div { display:grid; grid-template-columns: 52px 62px 1fr 1fr; gap:6px; padding:4px 0; border-top:1px solid var(--line); color:var(--dim); font-variant-numeric:tabular-nums; }
+  .hist div b { color:var(--text); font-weight:600; }
+  /* buzz toast */
+  #toast { position:fixed; left:50%; top:18px; transform:translate(-50%, -250%); visibility:hidden; background:#2a2140; border:1px solid #5b47a0; color:#fff; padding:12px 22px; border-radius:14px;
+           font-size:18px; font-weight:700; box-shadow:0 10px 40px rgba(0,0,0,.5); transition:transform .25s; z-index:9; }
+  #toast.show { transform:translate(-50%, 0); visibility:visible; }
+  #toast.ready { background:#173327; border-color:#2c7a55; }
+  .legend i { display:inline-block; width:10px; height:3px; border-radius:2px; margin:0 4px 2px 8px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header>
+  <div class="brand"><h1><span>Re</span>serve</h1><span class="tag">live reps-in-reserve from your wrist · built on the Sensor Bio band</span></div>
+  <span id="status" class="pill">waiting for server</span>
+  <span id="lag" class="pill" title="How far behind real time the motion data is">motion delay –</span>
+  <span id="batt" class="pill">battery –</span>
+  <span class="spacer"></span>
+  <span class="pill">Team 8 · Hack the Waveform</span>
+</header>
+
+<section class="tiles">
+  <div class="tile hr"><div class="label">Heart rate</div>
+    <div class="big"><span class="heart" id="heart">♥</span> <span id="hr">–</span><small>bpm</small></div>
+    <div class="sub" id="hrconf">waiting for pulse…</div></div>
+  <div class="tile"><div class="label">Beat interval</div><div class="big" id="bbi">–<small>ms</small></div><div class="sub">time between the last two heartbeats</div></div>
+  <div class="tile"><div class="label">HRV</div><div class="big" id="hrv">–<small>ms</small></div><div class="sub" id="hrvsub">beat-to-beat variability (RMSSD)</div></div>
+  <div class="tile"><div class="label">Breathing</div><div class="big" id="rr">–<small>/min</small></div><div class="sub">breaths per minute, from the pulse</div></div>
+  <div class="tile"><div class="label">Movement</div><div class="big" id="move" style="font-size:30px;margin-top:8px">–</div><div class="sub">from the wrist accelerometer</div></div>
+</section>
+
+<section class="grid">
+  <div class="col">
+    <div class="card f12"><h2>Wrist accelerometer <span class="k legend"><i style="background:var(--x)"></i>X<i style="background:var(--y)"></i>Y<i style="background:var(--z)"></i>Z · in g · last 15 s</span></h2>
+      <div class="what">Raw 3-axis motion at 50 samples/s, pulled off the band about once a second. At rest one axis sits near ±1 g (gravity).</div>
+      <canvas id="accel"></canvas></div>
+    <div class="card f1"><h2>Rep detector <span class="k">last 15 s</span></h2>
+      <div class="what">The motion boiled down to one line along your arm's main direction of movement. Each up-and-down swing counts as a rep (dots).</div>
+      <canvas id="repsig"></canvas></div>
+    <div class="pair">
+      <div class="card"><h2>Pulse <span class="k">optical sensor · last 8 s</span></h2>
+        <div class="what">Blood-volume pulse from the band's light sensor. Each bump is one heartbeat.</div>
+        <canvas id="ppg"></canvas></div>
+      <div class="card"><h2>Heart rate <span class="k">last 3 min · bpm</span></h2>
+        <div class="what">Climbs during a set, falls while you recover.</div>
+        <canvas id="hrline"></canvas></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card setcard">
+      <h2 style="justify-content:space-between">This set <span class="phase" id="phase">Waiting: start curling</span></h2>
+      <div class="setrow">
+        <div><div class="reps" id="reps">0</div><div class="sub" style="text-align:center">reps</div></div>
+        <div><div class="rir" id="rir">–</div><div class="sub" style="text-align:center" id="rirsub">estimated reps left before failure</div></div>
+      </div>
+      <div class="stats">
+        <div><b id="vloss">–</b><span class="sub">rep slowdown</span></div>
+        <div><b id="tempo">–</b><span class="sub">last rep (s)</span></div>
+        <div><b id="hrrise">–</b><span class="sub">HR rise</span></div>
+      </div>
+      <div class="controls">
+        <span class="sub" style="margin:0">Buzz my wrist at</span>
+        <span class="seg" id="target"><button data-v="-1">off</button><button data-v="0">0</button><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button></span>
+        <span class="sub" style="margin:0">reps left</span>
+      </div>
+      <div class="controls"><button id="reset">Start new set</button><button id="testbuzz">Test buzz</button></div>
+      <details class="how"><summary>How is this calculated? ▾</summary>
+        <p>A set starts after 3 evenly spaced reps and ends after 7 s of rest. Each rep's speed is how far the wrist moved divided by how long the rep took.
+        As you tire, reps slow down. The slowdown versus your first reps maps to reps left: under 10% ≈ 4+, 20% ≈ 3, 30% ≈ 2, 40% ≈ 1, more ≈ 0.
+        When it reaches your target, the band vibrates so you can stop without looking. Between sets, recovery is judged from your heart rate coming back down.
+        These are estimates for training, not medical measurements.</p></details>
+    </div>
+    <div class="card f1"><h2>Rep speed <span class="k">dashed line = your first reps</span></h2>
+      <div class="what">Green = still fast, amber = slowing, red = near failure.</div>
+      <canvas id="repbars"></canvas></div>
+    <div class="card f1"><h2>Recovery <span class="k" id="restk">starts when a set ends</span></h2>
+      <div class="rest">
+        <div class="timer" id="resttimer">–</div>
+        <div><div id="reststatus" class="sub" style="font-size:13px;margin:0">Do a set, then rest here. The band buzzes when your heart rate has recovered.</div>
+          <div class="bar"><i id="restbar"></i></div></div>
+      </div>
+      <div class="hist" id="hist"></div>
+    </div>
+  </div>
+</section>
+
+<script src="reps.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const S = { imu: [], wave: [], bbi: [], sig: [], hrs: [], hr: null, lastBandBBI: 0, target: 2 };
+const rc = new RepCounter();
+const SET = { hrStart: null, hrPeak: null, buzzed: false, n: 0 };
+const REST = { on: false, t0: 0, hrEnd: null, hrBase: null, ready: false, readyAt: null };
+const history = [];
+let ws;
+
+// ---------- connection ----------
+function connect() {
+  ws = new WebSocket(`ws://${location.hostname || 'localhost'}:8765`);
+  ws.onmessage = e => handle(JSON.parse(e.data));
+  ws.onclose = () => { setStatus('server not running', ''); setTimeout(connect, 1500); };
+  ws.onopen = () => setStatus('server connected', '');
+}
+function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function buzz(why, pattern = 'pulse', seconds = 1) { send({ cmd: 'buzz', why, pattern, seconds, intensity: 100 }); }
+function setStatus(s, cls) { const el = $('status'); el.textContent = s; el.className = 'pill ' + cls; }
+function trimT(arr, tNow, win) { let i = 0; while (i < arr.length && arr[i][0] < tNow - win) i++; if (i) arr.splice(0, i); }
+function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.className = 'show ' + kind; clearTimeout(t._h); t._h = setTimeout(() => t.className = kind, 3200); }
+
+function handle(m) {
+  switch (m.k) {
+    case 'status': setStatus(m.s === 'replay' ? 'replay of a recorded set' : m.s, m.s === 'live' ? 'live' : m.s === 'replay' ? 'replay' : (m.s.startsWith('reconnect') ? 'warn' : '')); break;
+    case 'battery': $('batt').textContent = `battery ${m.v}%`; break;
+    case 'hr': if (m.bpm >= 30 && m.bpm <= 220 && m.conf >= 0 && m.conf <= 100) setHR(m.bpm, m.conf); break;
+    case 'hrm':
+      if (m.bpm >= 30 && m.bpm <= 220 && !S.hrFromStream) setHR(m.bpm);
+      if (Date.now() - S.lastBandBBI > 5000) for (const r of m.rr) addBBI(r);
+      break;
+    case 'bbi': if (m.ms > 250 && m.ms < 2000) { S.lastBandBBI = Date.now(); addBBI(m.ms); } break;
+    case 'rr': if (m.v > 0 && m.v < 60) $('rr').innerHTML = `${m.v}<small>/min</small>`; break;
+    case 'wave': if (isFinite(m.v)) { S.wave.push([m.ts, m.v]); trimT(S.wave, m.ts, 10); } break;
+    case 'imu': for (const p of m.d) addIMU(p); break;
+    case 'buzzed': toast((m.why === 'recovered' ? 'Recovered: band buzzed, next set when ready' : m.why === 'target' ? 'Target reached: band buzzed, rack it' : 'Band buzzed') + (m.sim ? ' (replay)' : ''), m.why === 'recovered' ? 'ready' : ''); break;
+    case 'pull':
+      if (m.lag != null) { const el = $('lag'); el.textContent = m.catchup > 50 ? 'catching up on stored data…' : `motion delay ${m.lag.toFixed(1)} s`;
+        el.className = 'pill' + (m.catchup > 50 || m.lag > 4 ? ' warn' : ''); }
+      break;
+  }
+}
+
+// ---------- heart ----------
+function setHR(bpm, conf) {
+  if (conf !== undefined) S.hrFromStream = true;
+  S.hr = bpm; $('hr').textContent = bpm; S.hrs.push([Date.now() / 1000, bpm]); trimT(S.hrs, Date.now() / 1000, 180);
+  if (conf !== undefined) $('hrconf').textContent = conf >= 50 ? `signal confidence ${conf}%` : `weak signal (${conf}%): snug the band`;
+  if (rc.phase === 'active') { SET.hrPeak = Math.max(SET.hrPeak || 0, bpm); if (SET.hrStart != null) $('hrrise').textContent = (bpm >= SET.hrStart ? '+' : '') + (bpm - SET.hrStart); }
+}
+function baselineHR() {   // median HR over the 20 s before now
+  const t = Date.now() / 1000, v = S.hrs.filter(p => p[0] > t - 20).map(p => p[1]).sort((a, b) => a - b);
+  return v.length ? v[v.length >> 1] : S.hr;
+}
+function addBBI(ms) {
+  S.bbi.push(ms); if (S.bbi.length > 60) S.bbi.shift();
+  $('bbi').innerHTML = `${ms}<small>ms</small>`;
+  const h = $('heart'); h.classList.add('beat'); setTimeout(() => h.classList.remove('beat'), 140);
+  const v = S.bbi.slice(-31); let s = 0, n = 0;
+  for (let i = 1; i < v.length; i++) { const d = v[i] - v[i - 1]; if (Math.abs(d) < 0.2 * v[i - 1]) { s += d * d; n++; } }
+  if (n >= 10) { S.rmssd = Math.round(Math.sqrt(s / n)); $('hrv').innerHTML = `${S.rmssd}<small>ms</small>`; $('hrvsub').textContent = `beat-to-beat variability, last ${n + 1} beats`; }
+  else $('hrvsub').textContent = `collecting beats (${v.length}/12)…`;
+}
+
+// ---------- motion & sets ----------
+function addIMU(p) {
+  const [t, x, y, z] = p;
+  if (S.imu.length && t <= S.imu[S.imu.length - 1][0]) return;
+  S.imu.push(p); trimT(S.imu, t, 16);
+  const before = rc.reps.length, phaseBefore = rc.phase;
+  rc.push(t, x, y, z);
+  if (rc.sig.length) { S.sig.push(rc.sig[rc.sig.length - 1]); trimT(S.sig, t, 16); }
+  if (rc.phase === 'active' && phaseBefore !== 'active') startSet();
+  if (rc.phase === 'done' && phaseBefore === 'active') endSet();
+  if (rc.reps.length !== before || rc.phase !== phaseBefore) renderSet();
+}
+function startSet() {
+  if (REST.on) finishRest();
+  SET.hrStart = REST.hrBase ?? baselineHR(); SET.hrPeak = S.hr; SET.buzzed = false; SET.n = history.length + 1;
+  $('hrrise').textContent = '+0';
+}
+function endSet() {
+  const sm = rc.summary();
+  history.unshift({ n: SET.n, reps: rc.reps.length, rir: sm.rir ?? '–', vl: sm.vl, peak: SET.hrPeak, start: SET.hrStart, rest: null });
+  REST.on = true; REST.ready = false; REST.t0 = Date.now(); REST.hrEnd = S.hr; REST.hrBase = SET.hrStart; REST.readyAt = null;
+  renderHistory();
+}
+function finishRest() { REST.on = false; if (history[0] && history[0].rest == null) history[0].rest = (Date.now() - REST.t0) / 1000; REST.hrBase = null; renderHistory(); }
+const rirNum = r => r == null ? null : r === '4+' ? 4 : +r;
+function renderSet() {
+  const sm = rc.summary(), L = rc.reps;
+  $('reps').textContent = rc.phase === 'waiting' ? 0 : L.length;
+  const ph = $('phase');
+  ph.textContent = rc.phase === 'active' ? 'Set in progress' : rc.phase === 'done' ? `Set ${SET.n} complete` : 'Waiting: start curling';
+  ph.className = 'phase ' + rc.phase;
+  const last = L[L.length - 1]; $('tempo').textContent = last && last.dur ? last.dur.toFixed(1) : '–';
+  if (sm.vl != null) {
+    $('vloss').textContent = Math.round(sm.vl * 100) + '%';
+    $('rir').textContent = `~${sm.rir} left`;
+    $('rir').style.color = sm.vl < 0.2 ? css('--good') : sm.vl < 0.35 ? css('--mid') : css('--bad');
+    $('rirsub').textContent = rc.phase === 'done' ? 'estimated reps you had left at the end' : 'estimated reps left before failure';
+    if (rc.phase === 'active' && !SET.buzzed && S.target >= 0 && L.length >= 4 && rirNum(sm.rir) <= S.target) { SET.buzzed = true; buzz('target', 'on', 1); }
+  } else { $('vloss').textContent = '–'; $('rir').textContent = rc.phase === 'active' ? 'measuring…' : '–'; $('rir').style.color = ''; }
+  if (rc.phase === 'waiting') $('hrrise').textContent = '–';
+}
+function renderHistory() {
+  $('hist').innerHTML = history.slice(0, 6).map(h => `<div><b>Set ${h.n}</b><span><b>${h.reps}</b> reps</span><span>~${h.rir} left · peak ${h.peak ?? '–'} bpm</span><span>${h.rest != null ? 'rested ' + fmt(h.rest) : REST.on && h === history[0] ? 'resting…' : ''}</span></div>`).join('');
+}
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function tickRest() {
+  if (!REST.on) { $('resttimer').textContent = '–'; $('restbar').style.width = '0'; $('restk').textContent = 'starts when a set ends'; return; }
+  const el = (Date.now() - REST.t0) / 1000; $('resttimer').textContent = fmt(el);
+  const base = REST.hrBase ?? S.hr, end = Math.max(REST.hrEnd ?? S.hr, base + 1), now = S.hr ?? end;
+  const recovered = Math.max(0, Math.min(1, (end - now) / Math.max(1, end - base)));   // share of the HR rise that is gone
+  const timeOk = Math.min(1, el / 45);
+  const prog = Math.min(1, Math.max(Math.min(recovered / 0.7, timeOk), el / 180));
+  $('restbar').style.width = (prog * 100).toFixed(0) + '%';
+  $('restbar').style.background = prog >= 1 ? css('--good') : css('--mid');
+  $('restk').textContent = `HR ${end} → ${now} bpm · baseline ${base}`;
+  if (!REST.ready && prog >= 1) { REST.ready = true; REST.readyAt = el; buzz('recovered', 'pulse', 2); }
+  $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}.`;
+  $('reststatus').style.color = REST.ready ? css('--good') : '';
+}
+$('reset').onclick = () => { if (rc.phase === 'active' && rc.reps.length >= 3) endSet(); rc.reset(); if (REST.on) finishRest(); renderSet(); };
+$('testbuzz').onclick = () => buzz('test', 'pulse', 1);
+document.querySelectorAll('#target button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#target button').forEach(x => x.classList.toggle('on', x === b)); S.target = +b.dataset.v; });
+
+// ---------- drawing ----------
+function setup(c) { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1;
+  if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height); return [g, r.width, r.height]; }
+function empty(g, W, H, msg) { g.fillStyle = css('--faint'); g.font = '13px sans-serif'; g.fillText(msg, 12, H / 2 + 4); }
+function pct(a, q) { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1))))]; }
+function med3(d) { return d.map((p, i) => i === 0 || i === d.length - 1 ? p : [p[0], [d[i - 1][1], p[1], d[i + 1][1]].sort((a, b) => a - b)[1]]); }
+function plot(c, series, win, opt = {}) {
+  const [g, W, H] = setup(c), pad = 8;
+  let tN = opt.tNow ?? -Infinity; if (opt.tNow == null) for (const s of series) if (s.d.length) tN = Math.max(tN, s.d[s.d.length - 1][0]);
+  if (!isFinite(tN)) return empty(g, W, H, opt.wait || 'waiting for data…');
+  const vis = series.map(s => s.d.filter(p => p[0] >= tN - win));
+  const all = vis.flat().map(p => p[1]); if (!all.length) return empty(g, W, H, opt.wait || 'waiting for data…');
+  let lo = pct(all, 0.01), hi = pct(all, 0.99);
+  if (opt.range) { lo = Math.min(lo, opt.range[0]); hi = Math.max(hi, opt.range[1]); }
+  const span = Math.max(hi - lo, opt.minSpan || 1e-9); const mid = (hi + lo) / 2; lo = mid - span * 0.55; hi = mid + span * 0.55;
+  const sx = t => W - (tN - t) / win * W, sy = v => Math.max(1, Math.min(H - 1, H - pad - (v - lo) / (hi - lo) * (H - 2 * pad)));
+  g.strokeStyle = css('--line'); g.lineWidth = 1;
+  if (opt.zero) { g.beginPath(); g.moveTo(0, sy(0)); g.lineTo(W, sy(0)); g.stroke(); }
+  for (const k of (opt.ticks || [5, 10])) { const X = sx(tN - k); g.beginPath(); g.moveTo(X, 0); g.lineTo(X, H); g.stroke(); g.fillStyle = css('--faint'); g.font = '10px sans-serif'; g.fillText(opt.tickFmt ? opt.tickFmt(k) : `-${k}s`, X + 3, H - 3); }
+  if (opt.yLabels) { g.fillStyle = css('--faint'); g.font = '10px sans-serif'; g.fillText(Math.round(hi - span * 0.05), 4, 12); g.fillText(Math.round(lo + span * 0.05), 4, H - 4); }
+  series.forEach((s, i) => {
+    const d = vis[i]; if (d.length < 2) return; g.strokeStyle = s.c; g.lineWidth = s.w || 1.6; g.beginPath();
+    if (s.smooth) {
+      g.moveTo(sx(d[0][0]), sy(d[0][1]));
+      for (let j = 0; j < d.length - 1; j++) { const p0 = d[Math.max(0, j - 1)], p1 = d[j], p2 = d[j + 1], p3 = d[Math.min(d.length - 1, j + 2)];
+        g.bezierCurveTo(sx(p1[0] + (p2[0] - p0[0]) / 6), sy(p1[1] + (p2[1] - p0[1]) / 6), sx(p2[0] - (p3[0] - p1[0]) / 6), sy(p2[1] - (p3[1] - p1[1]) / 6), sx(p2[0]), sy(p2[1])); }
+    } else d.forEach((p, j) => j ? g.lineTo(sx(p[0]), sy(p[1])) : g.moveTo(sx(p[0]), sy(p[1])));
+    g.stroke();
+  });
+  if (opt.dots) for (const t of opt.dots) if (t >= tN - win) { g.fillStyle = css('--acc'); g.beginPath(); g.arc(sx(t), 10, 5, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(180,140,255,.35)'; g.beginPath(); g.moveTo(sx(t), 16); g.lineTo(sx(t), H); g.stroke(); }
+}
+function bars(c, vals, ref) {
+  const [g, W, H] = setup(c); if (!vals.length) return empty(g, W, H, 'do a few reps…');
+  const n = Math.max(vals.length, 10), bw = W / n, mx = Math.max(ref || 0, ...vals) * 1.1;
+  vals.forEach((v, i) => { const f = ref ? v / ref : 1, h = (v / mx) * (H - 16);
+    g.fillStyle = f >= 0.8 ? css('--good') : f >= 0.65 ? css('--mid') : css('--bad'); g.fillRect(i * bw + 3, H - h, bw - 6, h);
+    g.fillStyle = css('--faint'); g.font = '10px sans-serif'; g.textAlign = 'center'; g.fillText(i + 2, i * bw + bw / 2, H - h - 4); g.textAlign = 'start'; });
+  if (ref) { const y = H - (ref / mx) * (H - 16); g.strokeStyle = css('--dim'); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]); }
+}
+function movement() {
+  if (S.imu.length < 20) return;
+  const tN = S.imu[S.imu.length - 1][0], r = S.imu.filter(p => p[0] > tN - 2).map(p => Math.hypot(p[1], p[2], p[3]));
+  const m = r.reduce((a, b) => a + b, 0) / r.length, sd = Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / r.length);
+  $('move').textContent = sd < 0.03 ? 'still' : sd < 0.15 ? 'light' : 'active';
+  $('move').style.color = sd < 0.03 ? css('--dim') : sd < 0.15 ? css('--x') : css('--acc');
+}
+let lastSlow = 0;
+function frame() {
+  const imu = S.imu;
+  plot($('accel'), ['--x', '--y', '--z'].map((c, i) => ({ d: med3(imu.map(p => [p[0], p[i + 1]])), c: css(c) })), 15, { range: [-1.1, 1.1], zero: true, wait: 'waiting for motion data…' });
+  plot($('repsig'), [{ d: S.sig, c: css('--acc'), w: 2 }], 15, { minSpan: 0.6, zero: true, dots: rc.reps.map(r => r.t), wait: 'waiting for motion data…' });
+  plot($('ppg'), [{ d: S.wave, c: css('--ppg'), smooth: true, w: 2 }], 8, { wait: 'waiting for pulse…' });
+  if (performance.now() - lastSlow > 250) { lastSlow = performance.now();
+    const sm = rc.summary(); bars($('repbars'), sm.speeds, sm.ref);
+    plot($('hrline'), [{ d: S.hrs, c: css('--hr'), w: 2 }], 180, { tNow: Date.now() / 1000, minSpan: 20, ticks: [60, 120], tickFmt: k => `-${k / 60}m`, yLabels: true, wait: 'waiting for heart rate…' });
+    movement(); tickRest(); }
+  requestAnimationFrame(frame);
+}
+connect(); frame();
+</script>
+</body>
+</html>
