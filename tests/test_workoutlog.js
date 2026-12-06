@@ -35,6 +35,11 @@ assert.strictEqual(W.show(null, 'lb'), null);
 assert.strictEqual(W.toKg(88.2, 'lb'), 40.01);
 assert.strictEqual(W.show(W.toKg(88.2, 'lb'), 'lb'), 88.2);
 assert.strictEqual(W.toKg(40, 'kg'), 40);
+// out-of-range weights clear the field, never the workout
+assert.strictEqual(W.weightKg(-5, 'kg'), null);
+assert.strictEqual(W.weightKg(1360, 'kg'), null);
+assert.strictEqual(W.weightKg(3000, 'lb'), null);
+assert.strictEqual(W.weightKg(50, 'kg'), 50);
 
 // the finished record: exercises with sets
 const now = Date.UTC(2026, 11, 6, 20, 0, 0);
@@ -50,6 +55,9 @@ assert.deepStrictEqual(rec.exercises.map(e => e.name), ['Curl', 'Row']);   // tr
 assert.deepStrictEqual(rec.exercises[0].sets[0], { n: 1, w: 12.5, reps: 10, rir: 4, slow: 8, rest: null, recov: 74 });
 assert.deepStrictEqual(rec.totals, { sets: 3, reps: 30, volume: 12.5 * 18 + 360, endRir: 3 });
 assert.strictEqual(W.buildRecord([], 'Push', now), null);
+// a bad stored weight drops to null; the rest of the workout still saves
+const bad = W.buildRecord([{ name: 'Curl', sets: [{ n: 1, w: -5, reps: 8, rir: 2, slow: null, rest: null, recov: null }] }], 'Push', now);
+assert.ok(bad && bad.exercises[0].sets[0].w === null && bad.exercises[0].sets[0].reps === 8);
 assert.strictEqual(W.buildRecord([{ name: 'Curl', sets: [] }], 'Push', now), null);
 assert.strictEqual(W.buildRecord(exs, '', now).split, 'Custom');
 assert.strictEqual(W.buildRecord([{ name: '', sets: [r1] }], 'Push', now).exercises[0].name, 'Exercise');

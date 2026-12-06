@@ -17,6 +17,8 @@
 
   // Weights are stored in kg; the unit only changes what the card shows and types.
   W.toKg = (v, unit) => unit === 'lb' ? Math.round(v / LB * 100) / 100 : v;
+  // a typed weight outside 0-1000 kg clears that field only; it must never invalidate the whole saved workout
+  W.weightKg = (v, unit) => { if (!Number.isFinite(v)) return null; const kg = W.toKg(v, unit); return kg >= 0 && kg <= 1000 ? kg : null; };
   W.show = (kg, unit) => kg == null ? null : r1(unit === 'lb' ? kg * LB : kg);
 
   W.flat = rec => [].concat(...rec.exercises.map(e => e.sets)).sort((a, b) => a.n - b.n);
@@ -53,7 +55,7 @@
 
   const cleanSet = (s, i) => {
     if (!s || typeof s !== 'object' || !Number.isInteger(s.reps) || s.reps < 0 || s.reps > 1000) return null;
-    const w = nn(s.w, 1000), rir = nn(s.rir, 10), slow = nn(s.slow, 1000), rest = nn(s.rest, 86400), recov = nn(s.recov, 86400);
+    const w = nn(s.w, 1000) === undefined ? null : nn(s.w, 1000), rir = nn(s.rir, 10), slow = nn(s.slow, 1000), rest = nn(s.rest, 86400), recov = nn(s.recov, 86400);
     if ([w, rir, slow, rest, recov].includes(undefined)) return null;
     return { n: Number.isInteger(s.n) ? s.n : i + 1, w, reps: s.reps, rir, slow, rest, recov };
   };
@@ -257,7 +259,7 @@
       e.sets.forEach((r, i) => {
         const tr2 = mk('tr'), td = () => tr2.appendChild(mk('td')), ls = last && last[i];
         td().textContent = String(i + 1);
-        td().appendChild(num('wlw' + (rep ? ' wlfake' : ''), W.show(r.w, unit), unit === 'lb' ? '1' : '0.5', v => { r.w = Number.isFinite(v) && v <= 3000 ? W.toKg(v, unit) : null; }));
+        td().appendChild(num('wlw' + (rep ? ' wlfake' : ''), W.show(r.w, unit), unit === 'lb' ? '1' : '0.5', v => { r.w = W.weightKg(v, unit); }));
         td().appendChild(num('wlr', r.reps, '1', v => { r.reps = Number.isFinite(v) ? Math.max(0, Math.min(1000, Math.round(v))) : 0; }));
         td().textContent = r.rir == null ? '–' : r.rir === 4 ? '4+' : String(r.rir);
         td().textContent = r.rest == null ? '–' : String(r.rest);
