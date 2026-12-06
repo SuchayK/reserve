@@ -70,6 +70,10 @@
   .hist { margin-top:8px; font-size:12.5px; overflow:auto; min-height:0; }
   .hist div { display:grid; grid-template-columns: 52px 62px 1fr 1fr; gap:6px; padding:4px 0; border-top:1px solid var(--line); color:var(--dim); font-variant-numeric:tabular-nums; }
   .hist div b { color:var(--text); font-weight:600; }
+  .drift { font-size:12.5px; margin-top:7px; color:var(--dim); }
+  .drift:empty { display:none; }
+  .drift.warn { color:var(--mid); font-weight:600; }
+  .hist .fat { color:var(--mid); font-weight:600; }
   /* buzz toast */
   #toast { position:fixed; left:50%; top:18px; transform:translate(-50%, -250%); visibility:hidden; background:#2a2140; border:1px solid #5b47a0; color:#fff; padding:12px 22px; border-radius:14px;
            font-size:18px; font-weight:700; box-shadow:0 10px 40px rgba(0,0,0,.5); transition:transform .25s; z-index:9; }
@@ -177,6 +181,7 @@
         <div><div id="reststatus" class="sub" style="font-size:13px;margin:0">Do a set, then rest here. The band buzzes when your heart rate has recovered.</div>
           <div class="bar"><i id="restbar"></i></div></div>
       </div>
+      <div class="drift" id="drift"></div>
       <div class="hist" id="hist"></div>
     </div>
   </div>
@@ -185,6 +190,7 @@
 <script src="reps.js"></script>
 <script src="deglitch.js"></script>
 <script src="cues.js"></script>
+<script src="coach.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -320,7 +326,20 @@ function endSet() {
   history.unshift({ n: SET.n, reps: rc.reps.length, rir: sm.rir ?? '–', vl: sm.vl, peak: SET.hrPeak, start: SET.hrStart, rest: null });
   cues.say(`end${SET.n}`, `Set ${SET.n} done. ${rc.reps.length} reps.`, nowS());
   REST.on = true; REST.ready = false; REST.t0 = Date.now(); REST.hrEnd = Math.max(S.hr || 0, SET.hrPeak || 0) || null; REST.hrBase = SET.hrStart; REST.readyAt = null;
-  renderHistory();
+  renderHistory(); updateDrift();
+}
+// ---------- fatigue drift: this set vs set 1 (>= 30% fewer reps or >= 2x the recovery time) ----------
+function updateDrift() {
+  const el = $('drift'), cur = history[0], first = history[history.length - 1];
+  if (!cur || history.length < 2) { el.textContent = ''; return; }
+  const soFar = REST.on && !REST.ready && cur.recov == null ? (Date.now() - REST.t0) / 1000 : null;
+  const d = Coach.drift(first, cur, soFar); cur.drift = d;
+  if (!d) { el.textContent = ''; return; }
+  const pctTxt = Math.round(-d.repDrop * 100), parts = [`reps ${pctTxt >= 0 ? '+' : ''}${pctTxt}%`];
+  if (d.recovRatio != null) parts.push(`recovery ${d.recovRatio.toFixed(1)}x`);
+  el.textContent = d.warn ? `Fatigue building: ${d.reasons.join("; ")}.` : `Set ${cur.n} vs set 1: ${parts.join(' · ')}`;
+  el.className = 'drift' + (d.warn ? ' warn' : '');
+  if (d.warn) { cues.say(`fatigue${cur.n}`, 'Fatigue is building. Consider a lighter load, or end the workout.', nowS()); renderHistory(); }
 }
 function finishRest() { REST.on = false; if (history[0] && history[0].rest == null) history[0].rest = (Date.now() - REST.t0) / 1000; REST.hrBase = null; renderHistory(); }
 const rirNum = r => r == null ? null : r === '4+' ? 4 : +r;
@@ -345,7 +364,7 @@ function renderSet() {
   if (rc.phase === 'waiting') $('hrrise').textContent = '–';
 }
 function renderHistory() {
-  $('hist').innerHTML = history.slice(0, 6).map(h => `<div><b>Set ${h.n}</b><span><b>${h.reps}</b> reps</span><span>~${h.rir} left · peak ${h.peak ?? '–'} bpm</span><span>${h.rest != null ? 'rested ' + fmt(h.rest) : REST.on && h === history[0] ? 'resting…' : ''}</span></div>`).join('');
+  $('hist').innerHTML = history.slice(0, 6).map(h => `<div><b>Set ${h.n}</b><span><b>${h.reps}</b> reps</span><span>~${h.rir} left · peak ${h.peak ?? '–'} bpm${h.drift && h.drift.warn ? ' · <span class="fat">fatigue</span>' : ''}</span><span>${h.rest != null ? 'rested ' + fmt(h.rest) : REST.on && h === history[0] ? 'resting…' : ''}</span></div>`).join('');
 }
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function tickRest() {
@@ -361,9 +380,10 @@ function tickRest() {
   $('restbar').style.width = (prog * 100).toFixed(0) + '%';
   $('restbar').style.background = prog >= 1 ? css('--good') : css('--mid');
   $('restk').textContent = `HR ${end} → ${now} bpm · baseline ${base}`;
-  if (!REST.ready && prog >= 1) { REST.ready = true; REST.readyAt = el; buzz('recovered', 'pulse', 2); led('recovered', 0, 1, 0, 0, 5); cues.say(`ready${history.length + 1}`, `Recovered. Ready for set ${history.length + 1}`, nowS(), true); }
+  if (!REST.ready && prog >= 1) { REST.ready = true; REST.readyAt = el; if (history[0]) history[0].recov = el; updateDrift(); buzz('recovered', 'pulse', 2); led('recovered', 0, 1, 0, 0, 5); cues.say(`ready${history.length + 1}`, `Recovered. Ready for set ${history.length + 1}`, nowS(), true); }
   $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}${el < 45 ? ` · minimum rest ${fmt(45)}` : ''}.`;
   $('reststatus').style.color = REST.ready ? css('--good') : '';
+  if (!REST.ready) updateDrift();
 }
 $('reset').onclick = () => { if (rc.phase === 'active' && rc.reps.length >= 3) endSet(); rc.reset(); if (REST.on) finishRest(); renderSet(); };
 $('testbuzz').onclick = () => buzz('test', 'pulse', 1);
