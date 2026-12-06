@@ -13,3 +13,5 @@ CLAUDE.local.md
 KICKOFF.md
 DEVPOST.md
 STATUS.local.md
+site/
+.vercel/
