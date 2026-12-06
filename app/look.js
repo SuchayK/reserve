@@ -160,14 +160,14 @@
 
   /* ---------- judge tour (#21): replay only, eight steps, one sentence each ---------- */
   const STEPS = [
+    ['#progress', 'Your workout', 'Each set lands in today\'s workout with your split, and past sessions chart your progress.'],
     ['.m-gauge', 'Reps in reserve', 'Each rep is timed against your first three. Under 10% slower means 4 or more left, 40% slower or more means 0.'],
     ['#setopts', 'The buzz', 'Pick how many reps you want left. The band vibrates your wrist at that number, so you rack the bar without looking.'],
     ['.m-rest', 'Recovery', 'Between sets it times your rest and buzzes when your heart rate has come back down for your goal: strength, muscle or endurance.'],
     ['.m-hr', 'Trust the reading', 'The bars under your heart rate say how far to trust it while your wrist moves.'],
     ['#movetile', 'Breath-hold check', 'An experimental check watches for a held breath while you are still. It is not a medical alarm.'],
     ['.m-rest', 'Fatigue drift', 'If a set has 30% fewer reps than set 1, or twice the recovery time, the log marks it as fatigue.'],
-    ['#progress', 'Your workout', 'Each set lands in today\'s workout with your split, and past sessions chart your progress.'],
-    ['#coach', 'AI coach', 'After every set it compares you with your earlier sets and suggests the next move. Ask it anything with the chips.'],
+    ['#coach', 'AI coach', 'After every set it compares you with your earlier sets and suggests the next move. Pick a question from its menu to ask more.'],
   ];
   let step = -1, box = null;
   function tourShow(i) {
