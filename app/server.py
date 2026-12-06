@@ -199,6 +199,7 @@ async def band_session(a, stop, st, dec, pool, rawlog):
         def on_raw(_, d):
             b = bytes(d)
             rawlog.write(json.dumps({"t": time.time(), "hex": b.hex()}) + "\n")
+            st["last_rx"] = time.time()
             if b[:1] == b"\x0f": st["complete"] = b
             else: st["batch"].append(b)
 
@@ -231,7 +232,7 @@ async def band_session(a, stop, st, dec, pool, rawlog):
         try:
             await send(bytes([0xFD, 0x8F]))                       # live HR/HRV/RR/SpO2 + pulse wave
             if not a.no_raw:
-                await send(bytes([0xFA, ENABLE | PPG | ACCEL]))   # continuous accel + PPG logging
+                await send(bytes([0xFA, ENABLE | ACCEL]))   # continuous accel logging (raw PPG isn't drawn; skipping it keeps batches small)
             status("live")
             last_batt = time.time()
             while not stop.is_set():
@@ -248,9 +249,15 @@ async def band_session(a, stop, st, dec, pool, rawlog):
                 else:
                     st["batch"], st["complete"] = [], None
                     t0 = time.time()
+                    st["last_rx"] = time.time()
                     await send(bytes([0x06]), wait=0.05)
-                    while st["complete"] is None and time.time() - t0 < 15 and c.is_connected:
+                    # wait for the end-of-batch packet; a catch-up batch can take a while, so only give up
+                    # after 3 s with no packets at all (never send another command mid-transfer)
+                    while st["complete"] is None and time.time() - st["last_rx"] < 3 and time.time() - t0 < 300 and c.is_connected:
                         await asyncio.sleep(0.05)
+                        if len(st["batch"]) > 200 and int(time.time() * 2) % 4 == 0:
+                            broadcast({"k": "pull", "n": len(st["batch"]), "ms": round((time.time() - t0) * 1000), "imu": 0,
+                                       "lag": None, "catchup": len(st["batch"])})
                     pk = st["batch"]
                     rawlog.flush(); os.fsync(rawlog.fileno())
                     seqs = [int.from_bytes(p[1:3], "little") for p in pk]
@@ -274,7 +281,8 @@ async def band_session(a, stop, st, dec, pool, rawlog):
                         broadcast({"k": "pull", "n": len(pk), "ms": round((now - t0) * 1000), "imu": len(imu),
                                    "lag": lag, "catchup": len(imu) - len(fresh)})
                     elif pk:
-                        print(f"batch of {len(pk)} failed verification; not acknowledged, will retry")
+                        why = "no end-of-batch packet" if st["complete"] is None else "CRC or sequence check failed"
+                        print(f"batch of {len(pk)} not acknowledged ({why}); will pull again")
                     await asyncio.sleep(a.poll)
                 if time.time() - last_batt > 60:
                     last_batt = time.time()

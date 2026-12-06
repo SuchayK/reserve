@@ -191,8 +191,9 @@ function handle(m) {
     case 'imu': for (const p of m.d) addIMU(p); break;
     case 'buzzed': toast((m.why === 'recovered' ? 'Recovered: band buzzed, next set when ready' : m.why === 'target' ? 'Target reached: band buzzed, rack it' : 'Band buzzed') + (m.sim ? ' (replay)' : ''), m.why === 'recovered' ? 'ready' : ''); break;
     case 'pull':
-      if (m.lag != null) { const el = $('lag'); el.textContent = m.catchup > 50 ? 'catching up on stored data…' : `motion delay ${m.lag.toFixed(1)} s`;
-        el.className = 'pill' + (m.catchup > 50 || m.lag > 4 ? ' warn' : ''); }
+      { const el = $('lag');
+        if (m.catchup > 50) { el.textContent = `catching up on stored motion data (${m.n} packets)…`; el.className = 'pill warn'; }
+        else if (m.lag != null) { el.textContent = `motion delay ${m.lag.toFixed(1)} s`; el.className = 'pill' + (m.lag > 4 ? ' warn' : ''); } }
       break;
   }
 }
