@@ -169,6 +169,7 @@
     #toast { width:calc(100% - 24px); text-align:center; font-size:17px; }
   }
 </style>
+<link rel="stylesheet" href="look.css">
 </head>
 <body>
 <div id="toast"></div>
@@ -205,6 +206,41 @@
   <span class="spacer"></span>
   <span class="pill team">Team 8 · Hack the Waveform</span>
 </header>
+<div id="look">
+  <nav class="rail" aria-label="Sections">
+    <a class="logo" href="#top" title="Reserve">R</a>
+    <a class="r on" href="#top" title="Live set"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></a>
+    <a class="r" href="#" data-go=".m-hr" title="Heart"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></a>
+    <a class="r" href="#" data-go=".m-rest" title="Recovery and set log"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6"/></svg></a>
+    <a class="r" href="#more" title="More signals"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></a>
+    <a class="r" href="#" id="railfinish" title="Finish workout and see the summary"><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></a>
+  </nav>
+  <section class="hero" id="top" aria-label="AI coach">
+    <div class="photo" role="img" aria-label="A lifter mid-curl wearing the Sensor Bio band"></div><div class="grain"></div>
+    <div class="coach" id="coach" aria-live="polite">
+      <div class="who"><i>AI</i>Coach <span class="src" id="coachsrc"></span></div>
+      <h2 id="coachhead">Do a set and I'll tell you how it went.</h2>
+      <p id="coachtext">I compare every set with your earlier ones: rep speed, reps left when the band buzzed, heart rate and recovery.</p>
+      <div class="next" id="coachnext" hidden><b id="coachaction"></b><span id="coachdetail"></span><button class="apply" id="coachapply" hidden></button></div>
+      <div class="chips" id="coachchips">
+        <button data-q="how_was_it">How was that set?</button><button data-q="weight">Should I change the weight?</button>
+        <button data-q="rest">How long should I rest?</button><button data-q="heart">What do my heart numbers mean?</button>
+      </div>
+      <div class="optin" id="coachoptin" hidden><span>The AI coach is off. Turning it on sends heart rate, HRV and rep timings to Vercel and Groq.</span><button id="coachon">Turn on AI coach</button></div>
+      <button id="replayagain" hidden>Replay the set again</button>
+      <div class="fine">Training estimate, not medical advice.</div>
+    </div>
+  </section>
+  <section class="card gauge m-gauge" aria-label="Reps in reserve">
+    <div class="gbg"></div>
+    <h2>Reps in reserve <span class="k">from rep slowdown</span></h2>
+    <div class="scale" id="gscale"><span data-v="4">4+</span><span data-v="3">3</span><span data-v="2">2</span><span data-v="1">1</span><span data-v="0">0</span></div>
+    <svg id="gsvg" viewBox="0 0 300 250" aria-hidden="true"></svg>
+    <div class="gval" id="gval">–</div><div class="gunit">reps left</div>
+    <div class="gcap" id="gcap">Waiting for a set</div><div class="gsub" id="gsub">The ring fills as your reps slow down against your first reps.</div>
+  </section>
+  <h2 class="sect" id="more">More signals</h2>
+</div>
 
 <section class="tiles">
   <div class="tile hr m-hr"><div class="label">Heart rate</div>
@@ -769,5 +805,7 @@ function frame() {
 }
 connect(); frame();
 </script>
+<script src="agent.js"></script>
+<script src="look.js"></script>
 </body>
 </html>

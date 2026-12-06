@@ -16,3 +16,4 @@ STATUS.local.md
 site/
 .vercel/
 shots/
+.env*
