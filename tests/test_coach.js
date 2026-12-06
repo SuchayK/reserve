@@ -103,3 +103,11 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   assert(m.size === 1 && m.has('off'), 'moving wrist: off');
   console.log('breath-hold ok');
 }
+
+// the breath-hold pulse buffer stays bounded with pulse samples only (no beats arriving)
+{
+  const bh = new Coach.BreathHold();
+  for (let t = 0; t < 600; t += 0.08) bh.pulse(t, Math.sin(t));
+  assert(bh.wave.length < 66 / 0.08 + 2 && bh.wave[0][0] >= 600 - 66, 'pulse buffer trimmed: ' + bh.wave.length);
+  console.log('breath-hold buffer ok');
+}

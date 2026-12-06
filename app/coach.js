@@ -126,7 +126,7 @@
       this.beats = []; this.wave = []; this.stillSince = null; this.state = 'off'; this.possibleAt = null; this.since = null; this.releasedAt = null; this.info = null;
     }
     beat(t, ms) { this.beats.push([t, ms]); this._trim(t); }
-    pulse(t, v) { this.wave.push([t, v]); }
+    pulse(t, v) { this.wave.push([t, v]); if (this.wave[0][0] < t - 65) this._trim(t); }   // keep ~60 s even when no beats arrive
     still(t, isStill) { if (!isStill) this.stillSince = null; else if (this.stillSince == null) this.stillSince = t; }
     _trim(t) { while (this.beats.length && this.beats[0][0] < t - 60) this.beats.shift(); while (this.wave.length && this.wave[0][0] < t - 60) this.wave.shift(); }
     static med(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; }
