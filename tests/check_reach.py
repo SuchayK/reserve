@@ -17,7 +17,8 @@ CONTROLS = ["#finish", "#ledtoggle", "#voice", "#reset", "#testbuzz", "#testled"
 VISIBLE = """id => { const e = document.getElementById(id); if (!e) return false; const r = e.getBoundingClientRect(), s = getComputedStyle(e);
   return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0; }"""
 # per element: found?, hit-test at centre after scrollIntoView, size
-HIT = """sel => [...document.querySelectorAll(sel)].map((e, i) => { e.scrollIntoView({block: 'center', inline: 'center'});
+HIT = """sel => [...document.querySelectorAll(sel)].map((e, i) => { for (let d = e.closest('details.menu'); d; d = d.parentElement && d.parentElement.closest('details.menu')) d.open = true;   // options live in menus: open the one holding the control
+  e.scrollIntoView({block: 'center', inline: 'center'});
   const r = e.getBoundingClientRect(), s = getComputedStyle(e);
   if (!r.width || !r.height || s.display === 'none' || s.visibility === 'hidden') return {i, hidden: true, name: e.id || e.textContent.trim()};
   const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

@@ -50,6 +50,7 @@ def main() -> None:
         time.sleep(12)
         browser.close()
     OUT.write_text(json.dumps(saved, indent=1) + "\n")
+    OUT.with_suffix(".js").write_text("window.RESERVE_COACH_RECORDED = " + json.dumps(saved) + ";\n")   # script copy for file:// (Android)
     print(f"saved {len(saved)} answers to {OUT}")
 
 
