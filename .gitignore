@@ -8,3 +8,4 @@ app/vendor/
 app/sessions/*
 !app/sessions/demo_curls.jsonl
 *.jsonl.tmp
+CLAUDE.local.md
