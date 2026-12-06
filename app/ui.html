@@ -17,6 +17,9 @@
   html, body { height:100%; }
   body { background:var(--bg); color:var(--text); font:14px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; padding:12px 18px 14px; display:flex; flex-direction:column; gap:9px; overflow:hidden; }
   header { display:flex; align-items:center; gap:12px; flex:none; }
+  /* fixed-width status pills so changing text never moves the layout */
+  #status, #lag, #batt { overflow:hidden; text-overflow:ellipsis; text-align:center; font-variant-numeric:tabular-nums; flex:none; }
+  #status { width:158px; } #lag { width:142px; } #batt { width:100px; }
   .brand { display:flex; align-items:baseline; gap:10px; }
   .brand h1 { font-size:21px; font-weight:750; letter-spacing:-.2px; }
   .brand h1 span { color:var(--acc); }
@@ -33,7 +36,8 @@
   .spacer { flex:1; }
   .tiles { display:grid; grid-template-columns: 1.35fr repeat(4, 1fr); gap:9px; flex:none; }
   .tile, .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:11px 15px; }
-  .card { display:flex; flex-direction:column; min-height:0; }
+  .card { display:flex; flex-direction:column; min-height:0; min-width:0; }
+  .col { min-width:0; }
   .label { color:var(--dim); font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
   .big { font-size:36px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1; margin-top:3px; }
   .big small { font-size:14px; font-weight:500; color:var(--dim); margin-left:4px; }
@@ -47,7 +51,7 @@
   .card h2 { font-size:11.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; font-weight:600; display:flex; gap:10px; align-items:baseline; }
   .card h2 .k { text-transform:none; letter-spacing:0; font-weight:500; color:var(--faint); }
   .card .what { color:var(--faint); font-size:12px; margin:1px 0 5px; }
-  canvas { width:100%; display:block; flex:1 1 0; min-height:40px; }
+  canvas { width:100%; display:block; flex:1 1 0; min-height:40px; min-width:0; }   /* min-width:0: a canvas's own pixel width must never push its card wider */
   .f12 { flex:1.25; } .f1 { flex:1; }
   /* set card */
   .setcard { flex:none; position:relative; }
@@ -74,7 +78,7 @@
   .rest .timer { font-size:34px; font-weight:750; font-variant-numeric:tabular-nums; }
   .bar { height:8px; background:#232830; border-radius:99px; overflow:hidden; margin-top:6px; }
   .bar i { display:block; height:100%; width:0; background:var(--mid); transition:width .4s; }
-  .hist { margin-top:8px; font-size:12.5px; overflow:auto; min-height:0; }
+  .hist { margin-top:8px; font-size:12.5px; overflow:hidden; min-height:0; flex:1; }   /* rows that don't fit whole are hidden (fitHistory) */
   .hist div { display:grid; grid-template-columns: 52px 62px 1fr 1fr; gap:6px; padding:4px 0; border-top:1px solid var(--line); color:var(--dim); font-variant-numeric:tabular-nums; }
   .hist div b { color:var(--text); font-weight:600; }
   .drift { font-size:12.5px; margin-top:7px; color:var(--dim); }
@@ -123,12 +127,12 @@
   .restview h2 .spacer { flex:1; }
   .restrow { display:flex; gap:12px; flex:1; min-height:0; margin-top:6px; }
   #pacer { flex:0 0 auto; width:270px; }
-  #bbiline { flex:1; }
+  #bbiline { flex:1; min-width:0; }
   button.mini { padding:3px 9px; font-size:11.5px; border-radius:8px; text-transform:none; letter-spacing:0; color:var(--dim); }
   button.mini.on { background:#3a2d5c; color:#fff; border-color:#5b47a0; }
   #movetile.bhwarn { border-color:#5c4a1f; }
   /* buzz toast */
-  #toast { position:fixed; left:50%; top:18px; transform:translate(-50%, -250%); visibility:hidden; background:#2a2140; border:1px solid #5b47a0; color:#fff; padding:12px 22px; border-radius:14px;
+  #toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%, 250%); pointer-events:none; visibility:hidden; background:#2a2140; border:1px solid #5b47a0; color:#fff; padding:12px 22px; border-radius:14px;
            font-size:18px; font-weight:700; box-shadow:0 10px 40px rgba(0,0,0,.5); transition:transform .25s; z-index:9; }
   #toast.show { transform:translate(-50%, 0); visibility:visible; }
   #toast.ready { background:#173327; border-color:#2c7a55; }
@@ -139,7 +143,10 @@
     html, body { height:auto; }
     body { overflow-x:hidden; overflow-y:auto; padding:10px 10px 28px; display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:15px; }
     header, .m-hr, .card { grid-column:1 / -1; }
-    header { flex-wrap:wrap; gap:6px 8px; }
+    header { flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -10px; padding:0 10px 2px; }
+    header::-webkit-scrollbar { display:none; }
+    header > *, header .brand { flex:none; }
+    #status { width:124px; }
     .brand .tag, header .spacer, header .team { display:none; }
     .tiles, .grid, .col, .pair { display:contents; }
     .m-hr { order:1; } .m-set { order:2; } .m-rest { order:3; } .m-speed { order:4; } .m-repsig.resting { order:4; } .m-accel { order:5; } .m-repsig { order:6; }
@@ -283,7 +290,14 @@
 <script src="coach.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// CSS colours are read once and cached (getComputedStyle every frame was expensive); re-read on resize
+const CSS = {};
+const css = v => CSS[v] ?? (CSS[v] = getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+// DOM writes only when the value actually changes (each write invalidates style/layout)
+const setText = (el, t) => { t = String(t); if (el.textContent !== t) el.textContent = t; };
+const setStyle = (el, k, v) => { const o = el._sv || (el._sv = {}); if (o[k] !== v) { o[k] = v; el.style[k] = v; } };   // browsers normalise colours, so compare what we last wrote
+const setClass = (el, c) => { if (el.className !== c) el.className = c; };
+const setAttr = (el, k, v) => { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
 const S = { hrAll: [], bbiAll: [], imu: [], wave: [], bbi: [], sig: [], hrs: [], confs: [], snrs: [], trust: null, trustHold: 0, moveSd: 0, hr: null, lastBandBBI: 0, target: 2, goal: 'growth' };
 const rc = new RepCounter();
 const dg = new Deglitch();   // drops decoding glitches while the wrist is at rest
@@ -361,12 +375,12 @@ function handle(m) {
     case 'bbi': if (m.ms > 250 && m.ms < 2000) { S.lastBandBBI = Date.now(); addBBI(m.ms); } break;
     case 'snr': S.snrs.push([Date.now() / 1000, m.v]); trimT(S.snrs, Date.now() / 1000, 10); break;
     case 'rr': if (m.v > 0 && m.v < 60) $('rr').innerHTML = `${m.v}<small>/min</small>`; break;
-    case 'wave': if (isFinite(m.v)) { S.wave.push([m.ts, m.v]); trimT(S.wave, m.ts, 10); bh.pulse(nowS(), m.v); } break;
-    case 'imu': for (const p of m.d) for (const q of dg.push(p)) addIMU(q); break;
+    case 'wave': if (isFinite(m.v)) { S.wave.push([m.ts, m.v]); trimT(S.wave, m.ts, 10); bh.pulse(nowS(), m.v); DIRTY.ppg = true; } break;
+    case 'imu': for (const p of m.d) for (const q of dg.push(p)) addIMU(q); DIRTY.accel = DIRTY.repsig = DIRTY.bars = DIRTY.move = true; break;
     case 'buzzed': if (m.why === 'breath') break; toast((m.why === 'recovered' ? 'Recovered: band buzzed, next set when ready' : m.why === 'resttime' ? 'Rest time is up: band buzzed, next set when ready' : m.why === 'target' ? 'Target reached: band buzzed, rack it' : 'Band buzzed') + (m.sim ? ' (replay)' : ''), m.why === 'recovered' || m.why === 'resttime' ? 'ready' : ''); break;
     case 'pull':
       { const el = $('lag');
-        if (m.catchup > 50) { el.textContent = `catching up on stored motion data (${m.n} packets)…`; el.className = 'pill warn'; }
+        if (m.catchup > 50) { el.textContent = `catching up (${m.n})`; el.title = 'Catching up on motion data stored on the band'; el.className = 'pill warn'; }
         else if (m.lag != null) { el.textContent = `motion delay ${m.lag.toFixed(1)} s`; el.className = 'pill' + (m.lag > 4 ? ' warn' : ''); } }
       break;
   }
@@ -388,17 +402,19 @@ function updateTrust() {
   const recent = S.hrs.filter(p => p[0] > t - 10).map(p => p[1]).sort((a, b) => a - b);
   const jump = recent.length >= 4 ? Math.abs(S.hr - recent[recent.length >> 1]) : 0;
   const tr = Coach.trust({ conf: S.confs.filter(p => p[0] > t - 6).map(p => p[1]), hrAge: t - S.lastHrT, moveSd: S.moveSd,
-                           snr: S.snrs.filter(p => p[0] > t - 10).map(p => p[1]), jump });
-  // get worse at once, get better only after 3 s, so the meter doesn't flicker
+                           snr: S.snrs.filter(p => p[0] > t - 10).map(p => p[1]), jump, prev: S.trust });
+  // a new level has to hold for 2 s before it's shown when worse, 3 s when better, so the meter doesn't flicker
   const rank = { good: 0, fair: 1, poor: 2 };
-  if (S.trust && rank[tr.level] < rank[S.trust] && t - S.trustHold < 3) return;
-  if (tr.level !== S.trust) S.trustHold = t;
-  S.trust = tr.level;
-  const lastConf = S.confs.length ? S.confs[S.confs.length - 1][1] : null;
-  $('trust').className = 'sub trust ' + tr.level;
-  $('hrconf').textContent = tr.level === 'good' ? `signal good${lastConf != null ? ` · confidence ${lastConf}%` : ''}`
-    : `${tr.level === 'fair' ? 'signal fair' : 'signal poor, HR paused'}: ${tr.reasons[0]}`;
-  $('trust').title = tr.reasons.length ? `Signal ${tr.level}: ${tr.reasons.join(', ')}` : 'Signal good';
+  if (S.trust && tr.level !== S.trust) {
+    if (S.trustCand !== tr.level) { S.trustCand = tr.level; S.trustCandT = t; }
+    if (t - S.trustCandT < (rank[tr.level] > rank[S.trust] ? 2 : 3)) return;
+  }
+  S.trustCand = null; S.trust = tr.level;
+  const lastConf = tr.conf;   // the 6 s median the level is judged on
+  setClass($('trust'), 'sub trust ' + tr.level);
+  setText($('hrconf'), tr.level === 'good' ? `signal good${lastConf != null ? ` · confidence ${lastConf}%` : ''}`
+    : `${tr.level === 'fair' ? 'signal fair' : 'signal poor, HR paused'}: ${tr.reasons[0]}`);
+  setAttr($('trust'), 'title', tr.reasons.length ? `Signal ${tr.level}: ${tr.reasons.join(', ')}` : 'Signal good');
   document.querySelector('.tile.hr').classList.toggle('untrusted', tr.level === 'poor');
 }
 function baselineHR() {   // median HR over the 20 s before now
@@ -457,7 +473,7 @@ function updateDrift() {
   if (d.recovRatio != null) parts.push(`recovery ${d.recovRatio.toFixed(1)}x`);
   el.textContent = d.warn ? `Fatigue building: ${d.reasons.join("; ")}.` : `Set ${cur.n} vs set 1: ${parts.join(' · ')}`;
   el.className = 'drift' + (d.warn ? ' warn' : '');
-  if (d.warn) { cues.say(`fatigue${cur.n}`, 'Fatigue is building. Consider a lighter load, or end the workout.', nowS()); renderHistory(); }
+  if (d.warn && !cur.warned) { cur.warned = true; cues.say(`fatigue${cur.n}`, 'Fatigue is building. Consider a lighter load, or end the workout.', nowS()); renderHistory(); }
 }
 function finishRest(until = nowS()) { REST.on = false; if (history[0] && history[0].rest == null) history[0].rest = (Date.now() - REST.t0) / 1000; updateHRR(until); REST.hrBase = null; renderHistory(); }
 // HR drop in the first 60 s after each set; only trusted HR readings count
@@ -488,30 +504,39 @@ function renderSet() {
   } else { $('vloss').textContent = '–'; $('rir').textContent = rc.phase === 'active' ? 'measuring…' : '–'; $('rir').style.color = ''; $('rirsub').textContent = 'estimated reps left before failure'; }
   if (rc.phase === 'waiting') $('hrrise').textContent = '–';
 }
+// show only the history rows that fit whole in the Recovery card (newest first); the summary has them all
+function fitHistory() {
+  const box = $('hist'), rows = [...box.children]; rows.forEach(r => r.style.display = '');
+  if (getComputedStyle(box).overflow === 'visible') return;   // phone: the card grows instead
+  const bottom = box.getBoundingClientRect().bottom + 0.5; let hide = false;
+  for (const r of rows) { hide = hide || r.getBoundingClientRect().bottom > bottom; if (hide) r.style.display = 'none'; }
+}
+new ResizeObserver(fitHistory).observe($('hist'));
 function renderHistory() {
-  $('hist').innerHTML = history.slice(0, 6).map(h => `<div><b>Set ${h.n}</b><span><b>${h.reps}</b> reps</span><span>~${h.rir} left · peak ${h.peak ?? '–'} bpm${h.drift && h.drift.warn ? ' · <span class="fat">fatigue</span>' : ''}</span><span>${h.rest != null ? 'rested ' + fmt(h.rest) : REST.on && h === history[0] ? 'resting…' : ''}</span></div>`).join('');
+  setTimeout(fitHistory, 0);
+  $('hist').innerHTML = history.slice(0, 6).map(h => `<div><b>Set ${h.n}</b><span><b>${h.reps}</b> reps</span><span>~${h.rir} left · ${h.peak ?? '–'} bpm${h.drift && h.drift.warn ? ' · <span class="fat">fatigue</span>' : ''}</span><span>${h.rest != null ? 'rested ' + fmt(h.rest) : REST.on && h === history[0] ? 'resting…' : ''}</span></div>`).join('');
 }
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function tickRest() {
-  if (!REST.on) { $('resttimer').textContent = '–'; $('restbar').style.width = '0'; $('restk').textContent = 'starts when a set ends';
-    $('reststatus').textContent = rc.phase === 'active' ? 'Set in progress. Rest starts when it ends.' : 'Do a set, then rest here. The band buzzes when your heart rate has recovered.';
-    $('reststatus').style.color = ''; return; }
-  const el = (Date.now() - REST.t0) / 1000; $('resttimer').textContent = fmt(el);
+  if (!REST.on) { setText($('resttimer'), '–'); setStyle($('restbar'), 'width', '0'); setText($('restk'), 'starts when a set ends');
+    setText($('reststatus'), rc.phase === 'active' ? 'Set in progress. Rest starts when it ends.' : 'Do a set, then rest here. The band buzzes when your heart rate has recovered.');
+    setStyle($('reststatus'), 'color', ''); return; }
+  const el = (Date.now() - REST.t0) / 1000; setText($('resttimer'), fmt(el));
   const paused = S.trust === 'poor';   // don't judge recovery from a heart rate we can't trust
   if (el < 20 && !paused && S.hr > (REST.hrEnd || 0)) REST.hrEnd = S.hr;   // HR often peaks just after the last rep
   const base = REST.hrBase ?? S.hr, end = Math.max(REST.hrEnd ?? S.hr, base + 1), now = S.hr ?? end;
   let recovered = Math.max(0, Math.min(1, (end - now) / Math.max(1, end - base)));   // share of the HR rise that is gone
   if (paused) recovered = REST.lastRec ?? 0; else REST.lastRec = recovered;
   const G = Coach.GOALS[S.goal], prog = Coach.recoveryProgress(S.goal, recovered, el);
-  $('restbar').style.width = (prog * 100).toFixed(0) + '%';
-  $('restbar').style.background = prog >= 1 ? css('--good') : css('--mid');
-  $('restk').textContent = `HR ${end} → ${now} bpm · baseline ${base}`;
+  setStyle($('restbar'), 'width', (prog * 100).toFixed(0) + '%');
+  setStyle($('restbar'), 'background', prog >= 1 ? css('--good') : css('--mid'));
+  setText($('restk'), `HR ${end} → ${now} bpm · baseline ${base}`);
   if (!REST.ready && prog >= 1 && (!paused || el >= G.max)) {   // heart-rate rule first; G.max is only rest time
     REST.ready = true; REST.readyAt = el; REST.byHR = !paused && recovered >= G.frac && el >= G.min; if (history[0]) history[0].recov = el; updateDrift();
     buzz(REST.byHR ? 'recovered' : 'resttime', 'pulse', 2); led('recovered', 0, 1, 0, 0, 5);
     cues.say(`ready${history.length + 1}`, `${REST.byHR ? 'Recovered' : 'Rest time is up'}. Ready for set ${history.length + 1}`, nowS(), true); }
-  $('reststatus').textContent = REST.ready ? (REST.byHR ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Rest time is up (${fmt(REST.readyAt)}). ${Math.round(recovered * 100)}% of the heart-rate rise is gone.`) : paused ? 'Recovery check paused: the heart-rate signal is unreliable right now.' : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone (goal ${Math.round(G.frac * 100)}%)${el < G.min ? ` · minimum rest ${fmt(G.min)}` : ''}${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}.`;
-  $('reststatus').style.color = REST.ready ? css('--good') : '';
+  setText($('reststatus'), REST.ready ? (REST.byHR ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Rest time is up (${fmt(REST.readyAt)}). ${Math.round(recovered * 100)}% of the heart-rate rise is gone.`) : paused ? 'Recovery check paused: the heart-rate signal is unreliable right now.' : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone (goal ${Math.round(G.frac * 100)}%)${el < G.min ? ` · minimum rest ${fmt(G.min)}` : ''}${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}.`);
+  setStyle($('reststatus'), 'color', REST.ready ? css('--good') : '');
   if (!REST.ready) updateDrift();
   updateHRR(null);
 }
@@ -532,7 +557,7 @@ setGoal(new URLSearchParams(location.search).get('goal') || localStorage.getItem
 const PACE = { on: localStorage.getItem('reserve.pacer') === 'on', buzz: localStorage.getItem('reserve.breathbuzz') === 'on', t0: null, lastBreath: -1, lastTick: null };
 function renderPacerBtns() { $('pacerbtn').classList.toggle('on', PACE.on); $('pacerbtn').textContent = PACE.on ? 'Pacer on' : 'Breathing pacer';
   $('breathbuzz').classList.toggle('on', PACE.buzz); $('breathbuzz').style.display = PACE.on ? '' : 'none'; }
-$('pacerbtn').onclick = () => { PACE.on = !PACE.on; PACE.t0 = null; localStorage.setItem('reserve.pacer', PACE.on ? 'on' : 'off'); renderPacerBtns(); };
+$('pacerbtn').onclick = () => { PACE.on = !PACE.on; PACE.t0 = null; DIRTY.pacer = true; localStorage.setItem('reserve.pacer', PACE.on ? 'on' : 'off'); renderPacerBtns(); };
 $('breathbuzz').onclick = () => { PACE.buzz = !PACE.buzz; localStorage.setItem('reserve.breathbuzz', PACE.buzz ? 'on' : 'off'); renderPacerBtns(); };
 renderPacerBtns();
 function tickPacer() {   // every 250 ms: which view to show, haptic per breath, and paced time for HRR60 comparisons
@@ -548,7 +573,7 @@ function tickPacer() {   // every 250 ms: which view to show, haptic per breath,
 }
 function drawPacer() {
   const c = $('pacer'); if (!c.offsetParent) return;
-  const [g, W, H] = setup(c), R1 = Math.max(10, Math.min(H / 2 - 4, W * 0.3)), cx = R1 + 4, cy = H / 2, R0 = R1 * 0.3, tx = cx + R1 + 14;
+  const [g, W, H] = setup(c), R1 = Math.max(10, Math.min(H / 2 - 4, W * 0.24)), cx = R1 + 4, cy = H / 2, R0 = R1 * 0.3, tx = cx + R1 + 14;
   g.strokeStyle = css('--line'); g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R1, 0, 7); g.stroke();
   const on = PACE.on && PACE.t0 != null, p = on ? Coach.pacer(nowS() - PACE.t0) : null;
   if (on) {
@@ -559,18 +584,24 @@ function drawPacer() {
   }
   g.fillStyle = on ? css('--text') : css('--faint'); g.font = on ? '600 17px sans-serif' : '13px sans-serif';
   if (on) { g.fillText(p.phase === 'in' ? 'Breathe in' : 'Breathe out', tx, cy - 4); g.fillStyle = css('--dim'); g.font = '12px sans-serif'; g.fillText('5 s in, 5 s out', tx, cy + 15); }
-  else { g.fillText('Slow breathing', tx, cy - 9); g.fillText('may speed recovery.', tx, cy + 8); g.fillText('Try the pacer.', tx, cy + 25); }
+  else {   // word-wrap the hint into whatever room is left of the circle
+    const lines = [], maxW = W - tx - 4; let line = '';
+    for (const w of 'Slow breathing may speed recovery. Try the pacer.'.split(' ')) {
+      const t = line ? line + ' ' + w : w; if (line && g.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t; }
+    lines.push(line);
+    lines.forEach((l, i) => g.fillText(l, tx, cy + 4 + (i - (lines.length - 1) / 2) * 17));
+  }
 }
 
 // ---------- EXPERIMENTAL breath-hold check (wrist still only; a hint, not an alarm) ----------
 const bh = new Coach.BreathHold();
 function tickBreathHold() {
   const st = S.trust === 'poor' ? 'off' : bh.update(nowS()), el = $('bhold');
-  el.textContent = st === 'off' ? 'from the wrist accelerometer'
+  setText(el, st === 'off' ? 'from the wrist accelerometer'
     : st === 'possible' ? 'possible breath hold? keep breathing (experimental)'
     : st === 'released' || st === 'rebound' ? 'breathing again, heart settling (experimental)'
-    : 'still: breath-hold check on (experimental)';
-  el.style.color = st === 'possible' ? css('--mid') : '';
+    : 'still: breath-hold check on (experimental)');
+  setStyle(el, 'color', st === 'possible' ? css('--mid') : '');
   $('movetile').classList.toggle('bhwarn', st === 'possible');
 }
 
@@ -583,6 +614,7 @@ $('finish').onclick = openSummary;
 $('sumclose').onclick = () => { $('summary').hidden = true; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('summary').hidden = true; });
 function renderSummary() {
+  S.sumKey = summaryKey();
   const sets = history.slice().reverse(), last = history[0];
   const tot = Coach.totals(sets), pc = Coach.poincare(S.bbiAll.map(p => p[1]));
   const trusted = S.hrAll.filter(p => p[2]).map(p => p[1]);
@@ -611,7 +643,12 @@ function renderSummary() {
   }).join('') : `<tr><td colspan="10" style="text-align:left;padding:14px 6px">No sets yet.</td></tr>`);
   drawSessionHR(sets); drawPoincare(pc);
 }
-setInterval(() => { if (!$('summary').hidden) renderSummary(); }, 2000);
+// while open, rebuild only when something it shows has changed (new set, rest finished, HRR60, every ~30 more HR readings or beats)
+function summaryKey() {
+  return [history.length, ...history.map(h => `${h.rest}|${h.recov}|${h.hrr60 && h.hrr60.drop}|${h.paced}|${h.drift && h.drift.warn}`),
+          REST.on, REST.ready, Math.floor(S.hrAll.length / 30), Math.floor(S.bbiAll.length / 30), S.goal].join(',');
+}
+setInterval(() => { if (!$('summary').hidden && summaryKey() !== S.sumKey) renderSummary(); }, 2000);
 function drawSessionHR(sets) {
   const [g, W, H] = setup($('sumhr')), d = S.hrAll;
   if (d.length < 2) return empty(g, W, H, 'no heart-rate data yet');
@@ -630,16 +667,22 @@ function drawSessionHR(sets) {
 function drawPoincare(pc) {
   const c = $('poincare'), [g, W, H] = setup(c);
   if (pc.pts.length < 5) return empty(g, W, H, 'needs more heartbeats…');
-  const all = pc.pts.flat(), lo = pct(all, 0.01) - 30, hi = pct(all, 0.99) + 30, pad = 26;
-  const sx = v => pad + (v - lo) / (hi - lo) * (W - pad - 8), sy = v => H - pad - (v - lo) / (hi - lo) * (H - pad - 8);
+  const all = pc.pts.flat(); let lo = pct(all, 0.01) - 30, hi = pct(all, 0.99) + 30; const pad = 26;
+  const mean = pc.pts.reduce((s, p) => s + p[0], 0) / pc.pts.length;
+  if (pc.sd1 != null) {   // widen the axes so the whole SD1/SD2 ellipse (2 SD, rotated 45 degrees) fits
+    const ext = Math.sqrt(((2 * pc.sd2) ** 2 + (2 * pc.sd1) ** 2) / 2) + 10;
+    lo = Math.min(lo, mean - ext); hi = Math.max(hi, mean + ext);
+  }
+  const k = Math.min(W - pad - 8, H - pad - 8) / (hi - lo);   // same scale on both axes, so the diagonal and the ellipse are true
+  const sx = v => pad + (v - lo) * k, sy = v => H - pad - (v - lo) * k;
   g.strokeStyle = css('--line'); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(sx(lo), sy(lo)); g.lineTo(sx(hi), sy(hi)); g.stroke(); g.setLineDash([]);
   g.fillStyle = css('--faint'); g.font = '10px sans-serif';
-  g.fillText(`${Math.round(lo)}`, pad, H - 8); g.fillText(`${Math.round(hi)} ms`, W - 48, H - 8); g.fillText('beat n (ms) →', W / 2 - 30, H - 8);
+  g.fillText(`${Math.round(lo)}`, pad, H - 8); g.fillText(`${Math.round(hi)} ms`, sx(hi) - 40, H - 8); g.fillText('beat n (ms) →', W / 2 - 30, H - 8);
   g.save(); g.translate(10, H / 2 + 30); g.rotate(-Math.PI / 2); g.fillText('beat n+1 (ms) →', 0, 0); g.restore();
   g.fillStyle = 'rgba(255,77,94,.45)';
   for (const [a, b] of pc.pts) { g.beginPath(); g.arc(sx(a), sy(b), 2.6, 0, 7); g.fill(); }
   if (pc.sd1 != null) {   // SD1/SD2 ellipse around the mean, rotated 45 degrees
-    const m = pc.pts.reduce((s, p) => s + p[0], 0) / pc.pts.length, k = (W - pad - 8) / (hi - lo);
+    const m = mean;
     g.save(); g.beginPath(); g.rect(pad, 0, W - pad, H - pad); g.clip();
     g.strokeStyle = css('--acc'); g.lineWidth = 1.5; g.beginPath();
     g.ellipse(sx(m), sy(m), pc.sd2 * 2 * k, pc.sd1 * 2 * k, -Math.PI / 4, 0, 7); g.stroke(); g.restore();
@@ -653,7 +696,8 @@ function setup(c) { const r = c.getBoundingClientRect(), d = devicePixelRatio ||
   const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height); return [g, r.width, r.height]; }
 function empty(g, W, H, msg) { g.fillStyle = css('--faint'); g.font = '13px sans-serif'; g.fillText(msg, 12, H / 2 + 4); }
 function pct(a, q) { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1))))]; }
-function med3(d) { return d.map((p, i) => i === 0 || i === d.length - 1 ? p : [p[0], [d[i - 1][1], p[1], d[i + 1][1]].sort((a, b) => a - b)[1]]); }
+function med3(d) { return d.map((p, i) => { if (i === 0 || i === d.length - 1) return p; const a = d[i - 1][1], b = p[1], c = d[i + 1][1];   // median of 3 without sorting
+  return [p[0], Math.max(Math.min(a, b), Math.min(Math.max(a, b), c))]; }); }
 function plot(c, series, win, opt = {}) {
   const [g, W, H] = setup(c), pad = 8;
   let tN = opt.tNow ?? -Infinity; if (opt.tNow == null) for (const s of series) if (s.d.length) tN = Math.max(tN, s.d[s.d.length - 1][0]);
@@ -693,21 +737,30 @@ function movement() {
   const tN = S.imu[S.imu.length - 1][0], r = S.imu.filter(p => p[0] > tN - 2).map(p => Math.hypot(p[1], p[2], p[3]));
   const m = r.reduce((a, b) => a + b, 0) / r.length, sd = Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / r.length);
   S.moveSd = sd; bh.still(nowS(), sd < 0.03 && rc.phase !== 'active');
-  $('move').textContent = sd < 0.03 ? 'still' : sd < 0.15 ? 'light' : 'active';
-  $('move').style.color = sd < 0.03 ? css('--dim') : sd < 0.15 ? css('--x') : css('--acc');
+  setText($('move'), sd < 0.03 ? 'still' : sd < 0.15 ? 'light' : 'active');
+  setStyle($('move'), 'color', sd < 0.03 ? css('--dim') : sd < 0.15 ? css('--x') : css('--acc'));
 }
-let lastSlow = 0;
+// Charts are redrawn only when their data changes (IMU arrives about once a second, the pulse wave at 12.5 Hz) or
+// when the layout changes; the clock-driven charts (3 min HR, beat interval) once a second; the pacer only while it runs.
+const DIRTY = { accel: true, repsig: true, ppg: true, bars: true, move: true, pacer: true };
+let lastSlow = 0, lastSec = 0;
+function markAll() { for (const k in DIRTY) DIRTY[k] = true; lastSec = 0; }
+window.addEventListener('resize', () => { for (const k in CSS) delete CSS[k]; markAll(); });
+const canvasRO = new ResizeObserver(markAll); document.querySelectorAll('canvas').forEach(c => canvasRO.observe(c));
 function frame() {
-  const imu = S.imu;
-  plot($('accel'), ['--x', '--y', '--z'].map((c, i) => ({ d: med3(imu.map(p => [p[0], p[i + 1]])), c: css(c) })), 15, { range: [-1.1, 1.1], zero: true, wait: 'waiting for motion data…' });
-  plot($('repsig'), [{ d: S.sig, c: css('--acc'), w: 2 }], 15, { minSpan: 0.6, zero: true, dots: rc.reps.map(r => r.t), wait: 'waiting for motion data…' });
-  plot($('ppg'), [{ d: S.wave, c: css('--ppg'), smooth: true, w: 2 }], 8, { wait: 'waiting for pulse…' });
-  if (performance.now() - lastSlow > 250) { lastSlow = performance.now();
-    const sm = rc.summary(); bars($('repbars'), sm.speeds, sm.ref);
-    plot($('hrline'), [{ d: S.hrs, c: css('--hr'), w: 2 }], 180, { tNow: Date.now() / 1000, minSpan: 20, ticks: [60, 120], tickFmt: k => `-${k / 60}m`, yLabels: true, wait: 'waiting for heart rate…' });
-    movement(); updateTrust(); tickRest(); tickPacer(); tickBreathHold();
-    if ($('sigcard').classList.contains('resting')) plot($('bbiline'), [{ d: S.bbiAll, c: css('--hr'), w: 2 }], 60, { tNow: Date.now() / 1000, minSpan: 80, ticks: [20, 40], yLabels: true, wait: 'waiting for heartbeats…' }); }
-  if ($('sigcard').classList.contains('resting')) drawPacer();
+  if (DIRTY.accel) { DIRTY.accel = false; const imu = S.imu;
+    plot($('accel'), ['--x', '--y', '--z'].map((c, i) => ({ d: med3(imu.map(p => [p[0], p[i + 1]])), c: css(c) })), 15, { range: [-1.1, 1.1], zero: true, wait: 'waiting for motion data…' }); }
+  if (DIRTY.repsig) { DIRTY.repsig = false; plot($('repsig'), [{ d: S.sig, c: css('--acc'), w: 2 }], 15, { minSpan: 0.6, zero: true, dots: rc.reps.map(r => r.t), wait: 'waiting for motion data…' }); }
+  if (DIRTY.ppg) { DIRTY.ppg = false; plot($('ppg'), [{ d: S.wave, c: css('--ppg'), smooth: true, w: 2 }], 8, { wait: 'waiting for pulse…' }); }
+  const now = performance.now();
+  if (now - lastSlow > 250) { lastSlow = now;
+    if (DIRTY.move) { DIRTY.move = false; movement(); }
+    if (DIRTY.bars) { DIRTY.bars = false; const sm = rc.summary(); bars($('repbars'), sm.speeds, sm.ref); }
+    updateTrust(); tickRest(); tickPacer(); tickBreathHold();
+    if (now - lastSec > 1000) { lastSec = now;
+      plot($('hrline'), [{ d: S.hrs, c: css('--hr'), w: 2 }], 180, { tNow: Date.now() / 1000, minSpan: 20, ticks: [60, 120], tickFmt: k => `-${k / 60}m`, yLabels: true, wait: 'waiting for heart rate…' });
+      if ($('sigcard').classList.contains('resting')) plot($('bbiline'), [{ d: S.bbiAll, c: css('--hr'), w: 2 }], 60, { tNow: Date.now() / 1000, minSpan: 80, ticks: [20, 40], yLabels: true, wait: 'waiting for heartbeats…' }); } }
+  if ((PACE.on && PACE.t0 != null) || DIRTY.pacer) { DIRTY.pacer = false; drawPacer(); }
   requestAnimationFrame(frame);
 }
 connect(); frame();
