@@ -7,6 +7,7 @@ gets most of the strength gain with far less fatigue, but people are bad at judg
 you from the Sensor Bio band on your wrist, and **buzzes the band when you hit your target**, so you can rack the weight
 without looking at a screen. Between sets it watches your heart rate come back down and buzzes again when you're recovered.
 
+![Reserve dashboard](docs/dashboard.png)
 
 ## What it does
 
