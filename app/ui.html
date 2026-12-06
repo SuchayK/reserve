@@ -167,19 +167,11 @@
   </div>
 </div>
 <header>
-  <div class="brand"><h1>Reserve</h1><span class="tag">workout tracker · Sensor Bio band</span></div>
-  <span class="spacer"></span>
-  <span id="status" class="pill">waiting for server</span>
-  <span id="lag" class="pill" title="How far behind real time the motion data is">motion delay –</span>
-  <span id="batt" class="pill">battery –</span>
-  <button id="ledtoggle" class="pill" title="Band LED: blinking red at your target, green when recovered">band light on</button>
-  <button id="voice" class="pill" title="Spoken cues: set started, reps left, rack it, ready for the next set">voice on</button>
-  <button id="finish" class="pill accent" title="Show the post-workout summary">Finish workout</button>
-  <span class="pill team">Team 8 · Hack the Waveform</span>
+  <div class="brand"><h1>Reserve</h1><span class="tag">Rep tracker</span></div>
 </header>
 <div id="look">
   <nav class="rail" aria-label="Sections">
-    <a class="logo" href="#top" title="Reserve" aria-label="Reserve, back to the top">R</a>
+    <a class="logo" href="#top" title="Reserve" aria-label="Reserve, back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18V8M12 18V5M17 18v-7"/></svg></a>
     <a class="r on" href="#top" title="Live set" aria-label="Live set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></a>
     <a class="r" href="#" data-go=".m-hr" title="Heart" aria-label="Heart rate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></a>
     <a class="r" href="#" data-go="#progress" title="Today's workout" aria-label="Today's workout log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg></a>
@@ -187,17 +179,24 @@
     <a class="r" href="#" id="railfinish" title="Finish workout and see the summary" aria-label="Finish workout and see the summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></a>
   </nav>
   <section class="hero" id="top" aria-label="Live status">
+    <div class="hstat"><span id="status" class="pill">waiting for server</span><span class="hsub"><span id="lag" class="pill" title="How far behind real time the motion data is">motion delay –</span><span id="batt" class="pill">battery –</span></span></div>
+    <div class="hctl">
+      <button id="ledtoggle" class="pill ibtn" aria-label="Band light" title="Band LED: blinking red at your target, green when recovered">band light on</button>
+      <button id="voice" class="pill ibtn" aria-label="Spoken cues" title="Spoken cues: set started, reps left, rack it, ready for the next set">voice on</button>
+      <button id="finish" class="pill accent" title="Show the post-workout summary">Finish workout</button>
+    </div>
     <div class="statusline" id="statusline" role="status" aria-live="off"><div class="sl-top" id="sl-top">Live set</div><div class="sl-main" id="sl-main">Waiting for your first rep.</div></div>
   </section>
   <section class="card coach m-coach" id="coach" aria-live="polite" aria-label="AI coach">
-    <div class="who"><i aria-hidden="true">C</i>Coach <span class="src" id="coachsrc"></span></div>
+    <div class="coachtitle">Coach <span class="src" id="coachsrc"></span></div>
     <h2 id="coachhead">Do a set and I'll tell you how it went.</h2>
     <p id="coachtext">Finish a set and I will compare it with your earlier sets: speed, reps left, heart rate, recovery.</p>
     <div class="next" id="coachnext" hidden><b id="coachaction"></b><span id="coachdetail"></span><button class="apply" id="coachapply" hidden></button></div>
-    <div class="chips" id="coachchips">
-      <button data-q="how_was_it">How was that set?</button><button data-q="weight">Should I change the weight?</button>
-      <button data-q="rest">How long should I rest?</button><button data-q="heart">What do my heart numbers mean?</button>
-    </div>
+    <details class="menu coachask"><summary>Ask the coach</summary>
+      <div class="pop chips" id="coachchips">
+        <button data-q="how_was_it">How was that set?</button><button data-q="weight">Should I change the weight?</button>
+        <button data-q="rest">How long should I rest?</button><button data-q="heart">What do my heart numbers mean?</button>
+      </div></details>
     <div class="optin" id="coachoptin" hidden><span>The AI coach is off. Turning it on sends heart rate, HRV and rep timings to Vercel and Groq.</span><button id="coachon">Turn on AI coach</button></div>
     <button id="replayagain" hidden>Replay the set again</button>
     <div class="fine">Training estimate, not medical advice.</div>
@@ -248,26 +247,30 @@
 
   <div class="col">
     <div class="card setcard m-set">
-      <h2 style="justify-content:space-between">This set <span class="phase" id="phase">Waiting: start curling</span></h2>
+      <h2>This set <span class="phase" id="phase">Waiting: start curling</span></h2>
       <div class="setrow">
-        <div><div class="reps" id="reps">0</div><div class="sub" style="text-align:center">reps</div></div>
-        <div><div class="rir" id="rir">–</div><div class="sub" style="text-align:center" id="rirsub">estimated reps left before failure</div></div>
+        <div><div class="reps" id="reps">0</div><div class="sub">reps</div></div>
+        <div><div class="rir" id="rir">–</div><div class="sub" id="rirsub">estimated reps left before failure</div></div>
       </div>
       <div class="stats">
         <div><b id="vloss">–</b><span class="sub">rep slowdown</span></div>
         <div><b id="tempo">–</b><span class="sub">last rep (s)</span></div>
         <div><b id="hrrise">–</b><span class="sub">HR rise (peak)</span></div>
       </div>
-      <div class="controls">
-        <span class="sub" style="margin:0">Goal</span>
-        <span class="seg" id="goal"><button data-v="strength">Strength</button><button data-v="growth" class="on">Muscle</button><button data-v="endurance">Endurance</button></span>
+      <div class="setfoot">
+        <details class="menu" id="setopts"><summary>Goal and buzz</summary>
+          <div class="pop">
+            <div class="mrow"><span class="sub">Goal</span>
+              <span class="seg" id="goal"><button data-v="strength">Strength</button><button data-v="growth" class="on">Muscle</button><button data-v="endurance">Endurance</button></span></div>
+            <div class="mrow"><span class="sub">Buzz my wrist at … reps left</span>
+              <span class="seg" id="target"><button data-v="-1">off</button><button data-v="0">0</button><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button></span></div>
+          </div></details>
+        <span class="icons">
+          <button id="reset" class="ibtn" aria-label="Start new set" title="Start new set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="testbuzz" class="ibtn" aria-label="Test buzz" title="Test buzz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4 9v6M20 9v6"/></svg></button>
+          <button id="testled" class="ibtn" aria-label="Test light" title="Test light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+        </span>
       </div>
-      <div class="controls">
-        <span class="sub" style="margin:0">Buzz my wrist at</span>
-        <span class="seg" id="target"><button data-v="-1">off</button><button data-v="0">0</button><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button></span>
-        <span class="sub" style="margin:0">reps left</span>
-      </div>
-      <div class="controls"><button id="reset">Start new set</button><button id="testbuzz">Test buzz</button><button id="testled">Test light</button></div>
       <details class="how"><summary>How is this calculated? ▾</summary>
         <p>A set starts after 3 evenly spaced reps and ends after 7 s of rest. Each rep's speed is how far the wrist moved divided by how long the rep took.
         As you tire, reps slow down. The slowdown versus your first reps maps to reps left: under 10% ≈ 4+, 20% ≈ 3, 30% ≈ 2, 40% ≈ 1, more ≈ 0.
@@ -277,7 +280,7 @@
         These are estimates for training, not medical measurements.</p></details>
     </div>
     <div class="card f1 m-speed"><h2>Rep speed <span class="k">dashed line = your first reps</span></h2>
-      <div class="what">One bar per rep. Green = still fast, amber = slowing, red = near failure.</div>
+      <div class="what">One bar per rep. Orange = still fast, yellow = slowing, red = near failure.</div>
       <canvas id="repbars"></canvas></div>
     <div class="card f1 m-rest"><h2>Recovery and fatigue <span class="k" id="restk">starts when a set ends</span></h2>
       <div class="rest">

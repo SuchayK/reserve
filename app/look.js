@@ -16,6 +16,13 @@
     l.setAttribute('x2', (CX + RO * Math.cos(a)).toFixed(1)); l.setAttribute('y2', (CY + RO * Math.sin(a)).toFixed(1));
     el('gsvg').appendChild(l); ticks.push(l);
   }
+  // numbers on the ring: slowdown of 10/20/30/40/50% is 4+/3/2/1/0 reps left (the same mapping the page uses)
+  const tickAt = vl => Math.round(Math.min(vl / 0.5, 1) * (N - 1));
+  ['4+', '3', '2', '1', '0'].forEach((txt, k) => {
+    const a = (A0 + SPAN * tickAt(0.1 * (k + 1)) / (N - 1)) * Math.PI / 180, t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', (CX + (RI - 22) * Math.cos(a)).toFixed(1)); t.setAttribute('y', (CY + (RI - 22) * Math.sin(a) + 4).toFixed(1));
+    t.setAttribute('text-anchor', 'middle'); t.textContent = txt; el('gsvg').appendChild(t);
+  });
   let gaugeKey = '';
   function drawGauge() {
     const sm = rc.phase === 'waiting' ? null : rc.summary();
@@ -24,14 +31,15 @@
     if (key === gaugeKey) return;
     gaugeKey = key;
     const lit = vl == null ? 0 : Math.round(Math.min(vl / 0.5, 1) * (N - 1));
-    ticks.forEach((t, i) => t.setAttribute('class', i < lit - 2 ? 'on' : i < lit ? 'hot' : ''));
+    const tg = S.target >= 0 ? tickAt(0.1 * (5 - S.target)) : -1;
+    ticks.forEach((t, i) => t.setAttribute('class', (i < lit - 2 ? 'on' : i < lit ? 'hot' : '') + (i === tg ? ' tgt' : '')));
     el('gval').textContent = rir ?? '–';
     const now = rir == null ? null : rir === '4+' ? 4 : +rir;
     el('gscale').querySelectorAll('span').forEach(s => { s.classList.toggle('now', +s.dataset.v === now); s.classList.toggle('tgt', +s.dataset.v === S.target); });
     el('gcap').textContent = vl == null ? (rc.phase === 'active' ? 'Measuring your first reps' : 'Waiting for a set')
       : `Reps ${Math.round(vl * 100)}% slower than your first`;
     el('gsub').textContent = rc.phase === 'done' ? `Set ${SET.n} ended with ${rir ?? '–'} in reserve.`
-      : S.target >= 0 ? `The band buzzes at ${S.target} left. Outlined chip = your target.` : 'Buzz is off.';
+      : S.target >= 0 ? `The band buzzes at ${S.target} left (the bright tick).` : 'Buzz is off.';
   }
 
   /* ---------- per-set snapshot: speeds and the buzz rep aren't kept in history ---------- */
@@ -153,7 +161,7 @@
   /* ---------- judge tour (#21): replay only, eight steps, one sentence each ---------- */
   const STEPS = [
     ['.m-gauge', 'Reps in reserve', 'Each rep is timed against your first three. Under 10% slower means 4 or more left, 40% slower or more means 0.'],
-    ['#target', 'The buzz', 'Pick how many reps you want left. The band vibrates your wrist at that number, so you rack the bar without looking.'],
+    ['#setopts', 'The buzz', 'Pick how many reps you want left. The band vibrates your wrist at that number, so you rack the bar without looking.'],
     ['.m-rest', 'Recovery', 'Between sets it times your rest and buzzes when your heart rate has come back down for your goal: strength, muscle or endurance.'],
     ['.m-hr', 'Trust the reading', 'The bars under your heart rate say how far to trust it while your wrist moves.'],
     ['#movetile', 'Breath-hold check', 'An experimental check watches for a held breath while you are still. It is not a medical alarm.'],
@@ -167,7 +175,7 @@
     if (i < 0 || i >= STEPS.length) { step = -1; if (box) box.hidden = true; return; }
     step = i;
     const [sel, title, text] = STEPS[i], t = document.querySelector(sel);
-    if (t) { t.classList.add('tour-on'); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (t) { const d = t.closest('details'); if (d) d.open = true; t.classList.add('tour-on'); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     box.querySelector('.tc').textContent = `${i + 1} of ${STEPS.length}`;
     box.querySelector('b').textContent = title;
     box.querySelector('p').textContent = text;
@@ -184,7 +192,7 @@
     document.addEventListener('keydown', e => { if (step >= 0 && e.key === 'Escape') tourShow(-1); });
     const go = document.createElement('button'); go.id = 'tourgo'; go.textContent = 'Take the 60-second tour';
     go.onclick = () => tourShow(0);
-    el('coach').querySelector('.who').appendChild(go);
+    el('coach').querySelector('.coachtitle').appendChild(go);
   }
   if (REPLAY) mountTour();
   // Android Demo mode replays the same recording natively and says so with a status message: treat it like the web replay
@@ -202,6 +210,18 @@
     }
   });
 
+  /* ---------- menus: one open at a time, closed by a click elsewhere or Escape; the options summary shows the current choice ---------- */
+  const menus = [...document.querySelectorAll('details.menu')];
+  menus.forEach(d => d.addEventListener('toggle', () => { if (d.open) menus.forEach(o => { if (o !== d) o.open = false; }); }));
+  document.addEventListener('click', e => { menus.forEach(d => { if (d.open && !d.contains(e.target)) d.open = false; }); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') menus.forEach(d => { d.open = false; }); });
+  const optsum = document.querySelector('#setopts summary');
+  setInterval(() => {
+    const g = document.querySelector('#goal button.on'), t = document.querySelector('#target button.on');
+    const txt = `${g ? g.textContent : 'Goal'} · ${t ? (t.dataset.v === '-1' ? 'no buzz' : 'buzz ' + t.textContent) : ''}`;
+    if (optsum.textContent !== txt) optsum.textContent = txt;
+  }, 400);
+
   /* ---------- rail and replay end ---------- */
   document.querySelectorAll('.rail a[data-go]').forEach(a => { a.onclick = e => { e.preventDefault(); const t = document.querySelector(a.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   el('railfinish').onclick = e => { e.preventDefault(); el('finish').click(); };
@@ -210,18 +230,20 @@
 
   /* ---------- status line: set and exercise in small bold, the live rep call in large light type ---------- */
   const WORDS = { '4+': 'Four or more reps', 4: 'Four reps', 3: 'Three reps', 2: 'Two reps', 1: 'One rep', 0: 'No reps' };
+  const SHORT = { '4+': 'Four or more', 4: 'Four', 3: 'Three', 2: 'Two', 1: 'One', 0: 'None' };
   let statusKey = '';
   function drawStatus() {
     const sm = rc.phase === 'waiting' ? null : rc.summary(), n = rc.reps.length, last = history[0];
     const ex = document.querySelector('.wlexb.now .wlexn'), exName = ex ? ex.textContent.trim() : '';
+    const W = matchMedia('(max-width: 700px)').matches ? SHORT : WORDS;   // shorter on a phone so it stays on one line
     let top = 'Live set', main = 'Waiting for your first rep.';
     if (rc.phase === 'active' || (rc.phase === 'done' && !last)) {
       top = SET.n ? `Set ${SET.n}${exName ? ' · ' + exName : ''}` : 'Live set';
       const rir = sm && sm.rir != null ? String(sm.rir) : null;
-      main = rir != null && WORDS[rir] ? `Rep ${n}. ${WORDS[rir]} left.` : `Rep ${n}.`;
+      main = rir != null && W[rir] ? `Rep ${n}. ${W[rir]} left.` : `Rep ${n}.`;
     } else if (last) {
       top = `Set ${last.n} done${exName ? ' · ' + exName : ''}`;
-      main = `${last.reps} reps.${last.rir != null && WORDS[last.rir] ? ' ' + WORDS[last.rir] + ' left.' : ''}`;
+      main = `${last.reps} reps.${last.rir != null && W[last.rir] ? ' ' + W[last.rir] + ' left.' : ''}`;
     }
     const key = top + '|' + main;
     if (key === statusKey) return;
