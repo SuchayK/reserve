@@ -78,6 +78,7 @@ class MainActivity : AppCompatActivity() {
         }
         updateModeBtn()
 
+        if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
@@ -94,6 +95,8 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView, url: String) {
                 pageReady = true
                 Log.i(TAG, "dashboard loaded: $url")
+                if (BuildConfig.DEBUG) view.evaluateJavascript(PERF_PROBE, null)
+                if (started && demo) replayer.start()   // a replay started before the page loaded would lose its first messages
                 scheduleFlush()
             }
         }
@@ -126,7 +129,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startSources() {
-        if (demo) replayer.start()
+        if (demo) { if (pageReady) replayer.start() }
         else if (hasPerms()) band.start() else requestPermissions(perms(), 1)
     }
 
@@ -157,6 +160,7 @@ class MainActivity : AppCompatActivity() {
         val js = StringBuilder("(function(f){if(!f)return;")
         for (m in batch) js.append("f(").append(m).append(");")
         js.append("})(window.onReserveMessage)")
+        if (BuildConfig.DEBUG) { js.insert(0, "var __t0=performance.now();"); js.append(";window.__perf&&window.__perf.msg(performance.now()-__t0,${batch.size});") }
         web.evaluateJavascript(js.toString(), null)
     }
 
@@ -215,6 +219,24 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val FLUSH_MS = 50L
+        /** Debug builds: every 10 s log long tasks (>50 ms), page frame rate and time spent handling messages. */
+        private const val PERF_PROBE = """
+(function(){
+  if (window.__perf) return;
+  var P = window.__perf = { lt: 0, ltMs: 0, ltMax: 0, frames: 0, slow: 0, last: 0, msgMs: 0, msgMax: 0, calls: 0, msgs: 0,
+    msg: function(ms, n){ P.msgMs += ms; P.calls++; P.msgs += n; if (ms > P.msgMax) P.msgMax = ms; } };
+  try { new PerformanceObserver(function(l){ l.getEntries().forEach(function(e){ P.lt++; P.ltMs += e.duration; if (e.duration > P.ltMax) P.ltMax = e.duration; }); }).observe({ entryTypes: ['longtask'] }); } catch (e) { console.log('no longtask api'); }
+  function raf(t){ if (P.last && t - P.last > 50) P.slow++; P.last = t; P.frames++; requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+  P.fMs = 0; P.fN = 0; P.fMax = 0;
+  if (typeof window.frame === 'function') { var F = window.frame; window.frame = function(){ var t = performance.now(); F(); var d = performance.now() - t; P.fMs += d; P.fN++; if (d > P.fMax) P.fMax = d; }; }
+  setInterval(function(){
+    console.log('perf frame(): avg ' + (P.fMs / Math.max(1, P.fN)).toFixed(1) + ' ms, max ' + P.fMax.toFixed(1) + ' ms over ' + P.fN + ' frames'); P.fMs = P.fN = P.fMax = 0;
+    console.log('perf 10s: fps ' + (P.frames/10).toFixed(1) + ', frames>50ms ' + P.slow + ', longtasks ' + P.lt + ' (' + P.ltMs.toFixed(0) + ' ms, max ' + P.ltMax.toFixed(0) + '), msg handling ' + P.msgMs.toFixed(0) + ' ms in ' + P.calls + ' calls / ' + P.msgs + ' msgs, max ' + P.msgMax.toFixed(1) + ' ms');
+    P.lt = P.ltMs = P.ltMax = P.frames = P.slow = P.msgMs = P.msgMax = P.calls = P.msgs = 0;
+  }, 10000);
+})();
+"""
         private val BG = Color.parseColor("#0f1115")
     }
 }
