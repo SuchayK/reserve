@@ -119,7 +119,7 @@
      Every cue the page says is a short fixed sentence, so each one is pre-recorded in assets/voice/. A sentence with
      no recording stays silent rather than falling back to the robotic system voice. */
   let voiceMap = null, voiceQ = [], voiceEl = null;
-  fetch('assets/voice/manifest.json').then(r => r.ok ? r.json() : null).then(m => { voiceMap = m; }).catch(() => {});
+  { const vs = document.createElement('script'); vs.src = 'assets/voice/manifest.js'; vs.onload = () => { voiceMap = window.RESERVE_VOICE_MAP || null; }; document.head.appendChild(vs); }   // a script, not fetch: works from file:// in the Android WebView
   const voiceKey = sentence => sentence.toLowerCase().replace(/[.!?]+$/, '').trim();
   function playNext() {
     if (voiceEl || !voiceQ.length) return;
