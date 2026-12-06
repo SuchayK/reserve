@@ -196,6 +196,17 @@
     footer .wrap { flex-direction: column; gap: 6px; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+
+  /* scroll motion (applied by the second script; all of it is skipped under reduced motion) */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .odo { display: inline-flex; vertical-align: top; height: 1em; overflow: hidden; line-height: 1; }
+  .odo > span { display: block; height: 1em; }
+  .odo .c { display: block; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .odo .c i { display: block; height: 1em; font-style: normal; }
+  #protocol .pipe span { position: relative; overflow: hidden; }
+  #protocol .pipe span::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--amber); transform-origin: 0 50%; transform: scaleX(var(--f, 1)); }
+  #protocol .cols > div { position: relative; }
+  #protocol .cols > div::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--bone); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
 </style>
 </head>
 <body>
@@ -358,6 +369,126 @@ fetch('coach_recorded.json').then(r => r.ok ? r.json() : null).then(rec => {
   document.getElementById('sampletext').textContent = out.feedback;
   document.getElementById('samplenext').textContent = (out.next && out.next.detail) || '';
 }).catch(() => {});
+</script>
+<script>
+// Scroll motion for the landing page. Everything here is progressive: with JS off, or with
+// prefers-reduced-motion, the markup above is already the final state.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const smooth = t => t * t * (3 - 2 * t);
+  const out = t => 1 - Math.pow(1 - t, 3);
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+  // ---- 1. the rep path draws itself; dots and labels light up as the line passes them ----
+  const svg = $('.pl svg');
+  const paths = $$('path', svg);
+  const mask = mk('mask', { id: 'pmask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1296, height: 832 });
+  const mp = mk('path', { d: paths[0].getAttribute('d'), fill: 'none', stroke: '#fff', 'stroke-width': 44, pathLength: 1, 'stroke-dasharray': 1 });
+  mask.appendChild(mp); svg.insertBefore(mk('defs', {}), svg.firstChild).appendChild(mask);
+  paths.forEach(p => p.setAttribute('mask', 'url(#pmask)'));
+  const geo = paths[0], total = geo.getTotalLength();
+  const frac = (x, y) => { let best = 0, bd = 1e9; for (let i = 0; i <= 400; i++) { const q = geo.getPointAtLength(total * i / 400), d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < bd) { bd = d; best = i / 400; } } return best; };
+  const circles = $$('circle', svg);
+  // circles: [start ring, start dot, 7 dots, marker ring, marker dot]; reps 1..9 sit in that order
+  const repGroups = [[0, 1], ...circles.slice(2, 9).map((_, i) => [i + 2]), [9, 10]];
+  const dots = repGroups.map(g => { const els = g.map(i => circles[i]); els.forEach(e => { e.style.transformBox = 'fill-box'; e.style.transformOrigin = 'center'; }); return { els, f: Math.min(frac(+circles[g[0]].getAttribute('cx'), +circles[g[0]].getAttribute('cy')), 1) }; });
+  dots[8].f = .9;
+  const labels = $$('g', svg).map(g => { const inner = mk('g', {}); while (g.firstChild) inner.appendChild(g.firstChild); g.appendChild(inner); const m = /translate\(([\d.]+) ([\d.]+)\)/.exec(g.getAttribute('transform')); return { inner, f: frac(+m[1], +m[2]) }; });
+  labels[labels.length - 1].f = .9;
+  const reps = dots.map(d => d.f);
+
+  // ---- 2. odometer digits in the sample card, driven by the same progress ----
+  const D = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const odo = (b, spec) => {
+    const tn = b.firstChild, txt = tn.textContent; tn.textContent = '';
+    const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = txt; b.insertBefore(sr, b.firstChild);
+    const wrap = document.createElement('span'); wrap.className = 'odo'; wrap.setAttribute('aria-hidden', 'true'); b.insertBefore(wrap, sr.nextSibling);
+    const cols = spec.map(cells => {
+      const s = document.createElement('span');
+      if (typeof cells === 'string') { s.textContent = cells; wrap.appendChild(s); return null; }
+      const c = document.createElement('span'); c.className = 'c'; cells.forEach(v => { const i = document.createElement('i'); i.textContent = v; c.appendChild(i); });
+      s.appendChild(c); wrap.appendChild(s); return c;
+    });
+    return v => { let k = 0; spec.forEach((cells, i) => { if (cols[i]) cols[i].style.transform = 'translateY(' + (-v[k++]) + 'em)'; }); };
+  };
+  const [mReps, mLeft, mHr, mRec] = $$('.sample .mini b');
+  const setReps = odo(mReps, [D]), setLeft = odo(mLeft, [D]), setHr = odo(mHr, [['', 1], D, D]), setRec = odo(mRec, [[0, 1], ':', [0, 1, 2, 3, 4, 5], D]);
+  const roll = (q, r) => {
+    const n = reps.filter(f => q >= f - 1e-6).length;
+    setReps([n]); setLeft([n >= 8 ? 2 : n >= 6 ? 3 : 4]);
+    const hr = Math.round(88 + 16 * q); setHr([hr >= 100 ? 1 : 0, Math.floor(hr / 10) % 10, hr % 10]);
+    const s = Math.round(112 * r), ss = s % 60; setRec([Math.floor(s / 60), Math.floor(ss / 10), ss % 10]);
+  };
+
+  const DUR = 2600, REC = 1300;
+  const pathFrame = q => {
+    mp.setAttribute('stroke-dashoffset', 1 - q);
+    dots.forEach(d => { const s = out(clamp((q - d.f) / .05 + (d.f === 0 ? 1 : 0))); d.els.forEach(e => { e.style.transform = 'scale(' + s + ')'; }); });
+    labels.forEach(l => { l.inner.style.clipPath = 'inset(0 ' + (100 - 100 * out(clamp((q - l.f) / .09 + (l.f === 0 ? 1 : 0)))) + '% 0 0)'; });
+  };
+  const play = (frame, t0) => { const step = now => { const t = now - t0; frame(t); if (t < DUR + REC) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  const qOf = t => smooth(clamp(t / DUR));
+  const rOf = t => out(clamp((t - DUR) / REC));
+  pathFrame(0); roll(0, 0);
+  const card = $('.sample'), seen = () => { const r = card.getBoundingClientRect(); return r.top < innerHeight * .85 && r.bottom > 0; };
+  const t0 = performance.now() + 250;
+  play(t => { pathFrame(qOf(t)); }, t0);
+  if (seen()) play(t => roll(qOf(t), rOf(t)), t0);
+  else new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); play(t => roll(qOf(t), rOf(t)), performance.now()); } }, { threshold: .4 }).observe(card);
+
+  // ---- 3. scroll-linked pieces ----
+  const hero = $('.hero'), layers = [$('.pl img'), $('.pl svg')];
+  const wipes = $$('main .panel h2, main .closer h2').map(el => ({ el, mx: 0 }));
+  const photo = $('.bandfig .photo'); let photoMx = 0;
+  photo.style.scale = '1.12';
+  const chart = $('#band-adds .chart svg'), bars = $$('rect[rx]', chart);
+  bars.forEach(r => { r.style.transformBox = 'fill-box'; r.style.transformOrigin = '50% 100%'; r.style.transform = 'scaleY(0)'; });
+  const bx = bars.map(r => +r.getAttribute('x') + 3), by = bars.map(r => +r.getAttribute('y')), bh = bars.map(r => +r.getAttribute('height'));
+  const line = mk('polyline', { fill: 'none', stroke: '#dca32f', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+  const tip = mk('circle', { r: 4.5, fill: '#fff', stroke: '#dca32f', 'stroke-width': 2 });
+  const ring = mk('circle', { r: 11, fill: 'rgba(220,163,47,.3)', stroke: '#dca32f', 'stroke-width': 2 });
+  chart.append(line, ring, tip); let chartMx = 0;
+  const rows = $$('table.map td.m i'); rows.forEach(i => { i.style.transformOrigin = '0 50%'; i.style.transform = 'scaleX(0)'; }); let tableMx = 0;
+  const chips = $$('#protocol .pipe span'), stepCols = $$('#protocol .cols > div');
+  const lit = [...chips, ...stepCols].map(el => ({ el, mx: 0 })); lit.forEach(l => l.el.style.setProperty('--f', 0));
+
+  const frame = () => {
+    tick = false;
+    const y = scrollY, vh = innerHeight, rect = el => el.getBoundingClientRect();
+    // hero photo + path: depth as you leave the first screen
+    const h = clamp(y / (hero.offsetHeight * .8)), ty = Math.min(y * .12, 50), sc = 1 + .12 * h;
+    layers.forEach(l => { l.style.translate = '0 ' + ty + 'px'; l.style.scale = sc; });
+    // heading wipes
+    wipes.forEach(w => { w.mx = Math.max(w.mx, clamp((vh * .92 - rect(w.el).top) / (vh * .2))); w.el.style.clipPath = w.mx >= 1 ? '' : 'inset(0 ' + (100 - 100 * smooth(w.mx)) + '% 0 0)'; });
+    // band photo: wipe down, then drift against the scroll
+    const pr = rect(photo.parentElement);
+    photoMx = Math.max(photoMx, clamp((vh * .92 - pr.top) / (vh * .35)));
+    photo.style.clipPath = photoMx >= 1 ? '' : 'inset(0 0 ' + (100 - 100 * smooth(photoMx)) + '% 0)';
+    photo.style.translate = '0 ' + ((clamp((vh - pr.top) / (vh + pr.height)) - .5) * -30) + 'px';
+    // rep-speed chart: bars grow behind a marker that slides down the slowdown to the buzz point
+    chartMx = Math.max(chartMx, clamp((vh * .9 - rect(chart).top) / (vh * .5)));
+    const pos = chartMx * 9, mi = clamp(pos - 1, 0, 8);
+    bars.forEach((r, k) => { r.style.transform = 'scaleY(' + out(clamp(pos - k)) + ')'; });
+    const k0 = Math.min(Math.floor(mi), 7), f = mi - k0, topK = by[k0], topN = 150 - bh[k0 + 1] * clamp(f);
+    const px = bx[k0] + (bx[k0 + 1] - bx[k0]) * f, py = chartMx < 1 / 9 ? 150 - bh[0] * clamp(pos) : topK + (topN - topK) * f;
+    const pts = []; for (let k = 0; k <= k0; k++) if (pos >= 1 || k === 0) pts.push(bx[k] + ',' + (k === 0 ? 150 - bh[0] * clamp(pos) : by[k]));
+    pts.push(px + ',' + py); line.setAttribute('points', pts.join(' '));
+    tip.setAttribute('cx', px); tip.setAttribute('cy', py); ring.setAttribute('cx', px); ring.setAttribute('cy', py);
+    ring.setAttribute('r', 11 * smooth(clamp((chartMx - .92) / .08)));
+    // velocity table: bars scrub in row by row
+    tableMx = Math.max(tableMx, clamp((vh * .9 - rect(rows[0]).top) / (vh * .5)));
+    rows.forEach((r, i) => { r.style.transform = 'scaleX(' + out(clamp(tableMx * 6 - i)) + ')'; });
+    // protocol: the pipeline and the three steps fill in order as you reach them
+    lit.forEach(l => { l.mx = Math.max(l.mx, clamp((vh * .88 - rect(l.el).top) / (vh * .22))); l.el.style.setProperty('--f', l.mx); });
+  };
+  let tick = false;
+  const queue = () => { if (!tick) { tick = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue, { passive: true });
+  frame();
+})();
 </script>
 </body>
 </html>
