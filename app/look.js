@@ -1,0 +1,129 @@
+'use strict';
+// R1 look (issue #7): the reps-in-reserve gauge, the AI coach and the section rail.
+// Reads the dashboard's own state (rc, S, SET, REST, history, VOICE, NATIVE) and never writes it.
+// Loaded after the page's inline script, inside an IIFE, so no name here can clash with it.
+(function () {
+  const el = id => document.getElementById(id);
+  const REPLAY = !!window.RESERVE_REPLAY;
+
+  /* ---------- gauge: R1's tick ring, filled by rep slowdown (0 to 50%) ---------- */
+  const N = 61, CX = 150, CY = 138, RI = 100, RO = 118, A0 = -210, SPAN = 240;
+  const ticks = [];
+  for (let i = 0; i < N; i++) {
+    const a = (A0 + SPAN * i / (N - 1)) * Math.PI / 180, long = i % 5 === 0;
+    const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    l.setAttribute('x1', (CX + (long ? RI - 6 : RI) * Math.cos(a)).toFixed(1)); l.setAttribute('y1', (CY + (long ? RI - 6 : RI) * Math.sin(a)).toFixed(1));
+    l.setAttribute('x2', (CX + RO * Math.cos(a)).toFixed(1)); l.setAttribute('y2', (CY + RO * Math.sin(a)).toFixed(1));
+    el('gsvg').appendChild(l); ticks.push(l);
+  }
+  let gaugeKey = '';
+  function drawGauge() {
+    const sm = rc.phase === 'waiting' ? null : rc.summary();
+    const vl = sm && sm.vl != null ? sm.vl : null, rir = sm && sm.rir != null ? String(sm.rir) : null;
+    const key = [rc.phase, vl == null ? '' : vl.toFixed(3), rir, S.target, SET.n].join('|');
+    if (key === gaugeKey) return;
+    gaugeKey = key;
+    const lit = vl == null ? 0 : Math.round(Math.min(vl / 0.5, 1) * (N - 1));
+    ticks.forEach((t, i) => t.setAttribute('class', i < lit - 2 ? 'on' : i < lit ? 'hot' : ''));
+    el('gval').textContent = rir ?? '–';
+    const now = rir == null ? null : rir === '4+' ? 4 : +rir;
+    el('gscale').querySelectorAll('span').forEach(s => { s.classList.toggle('now', +s.dataset.v === now); s.classList.toggle('tgt', +s.dataset.v === S.target); });
+    el('gcap').textContent = vl == null ? (rc.phase === 'active' ? 'Measuring your first reps' : 'Waiting for a set')
+      : `Reps ${Math.round(vl * 100)}% slower than your first`;
+    el('gsub').textContent = rc.phase === 'done' ? `Set ${SET.n} ended with ${rir ?? '–'} in reserve.`
+      : S.target >= 0 ? `The band buzzes at ${S.target} left. Outlined chip = your target.` : 'Buzz is off.';
+  }
+
+  /* ---------- per-set snapshot: speeds and the buzz rep aren't kept in history ---------- */
+  const snaps = {};
+  function snapshot() {
+    if (rc.phase !== 'active') return;
+    const sm = rc.summary(), s = snaps[SET.n] || (snaps[SET.n] = { speeds: null, buzzedAtRep: null });
+    if (sm.ref) s.speeds = sm.speeds.slice(-40).map(v => Math.round(v / sm.ref * 100) / 100);
+    if (SET.buzzed && s.buzzedAtRep == null) s.buzzedAtRep = rc.reps.length;
+  }
+
+  /* ---------- AI coach ---------- */
+  const HAS_AGENT = typeof Agent !== 'undefined';
+  const url = HAS_AGENT ? Agent.endpoint(location, NATIVE) : null;
+  const isOn = () => REPLAY || localStorage.getItem('reserve.coach') === 'on';
+  const LABEL = { keep: 'Keep it up.', raise_target: 'Stop a little earlier.', lower_target: 'Push a little closer.', rest_longer: 'Rest longer.', rest_less: 'Rest less.', stop: 'Call it there today.' };
+  const cache = new Map();
+  let lastAdvice = null, busy = false, seenTop = null, recorded = null, queued = null;
+
+  function rawState(question) {
+    const drift = el('drift').className.includes('warn') ? 'warn' : el('drift').textContent ? 'watch' : null;
+    return {
+      mode: REPLAY ? 'replay' : 'live', question, goal: S.goal, target: S.target,
+      history: history.slice(0, 4).map(h => Object.assign({}, h, { recovPct: h.recov }, snaps[h.n] || {})),
+      now: { hr: S.hr, hrv: S.rmssd ?? null, breaths: parseFloat(el('rr').textContent) || null, trust: S.trust },
+      previous: question === 'set' && history.length > 1 ? lastAdvice : null,
+      stopAllowed: S.trust === 'poor' || drift === 'warn',
+    };
+  }
+  function show(res, question) {
+    const out = res.out;
+    el('coachhead').textContent = out.headline;
+    el('coachtext').textContent = out.feedback;
+    el('coachsrc').textContent = res.source === 'live' ? 'live answer' : res.source === 'recorded' ? 'recorded answer' : 'offline coach';
+    const nx = out.next || {};
+    el('coachaction').textContent = LABEL[nx.action] || '';
+    el('coachdetail').textContent = nx.detail || '';
+    el('coachnext').hidden = !nx.action;
+    const t = nx.target, ap = el('coachapply');
+    ap.hidden = !((nx.action === 'raise_target' || nx.action === 'lower_target') && t != null && t !== S.target);
+    if (!ap.hidden) { ap.textContent = `Set the buzz to ${t} left`; ap.onclick = () => { const b = document.querySelector(`#target button[data-v="${t}"]`); if (b) b.click(); ap.hidden = true; }; }
+    if (question === 'set') {
+      lastAdvice = nx.action ? { action: nx.action, target: t ?? null } : null;
+      if (VOICE.on && VOICE.unlocked) speak(out.headline);
+    }
+    if (question === 'workout') {
+      const box = document.querySelector('#summary .coachtake') || document.querySelector('#summary .sumcard').insertBefore(document.createElement('div'), el('sumtiles'));
+      box.className = 'coachtake';
+      box.textContent = '';
+      const h = document.createElement('b'); h.textContent = `Coach's take: ${out.headline} `;
+      box.append(h, document.createTextNode(out.feedback));
+    }
+  }
+  async function ask(question) {
+    if (!HAS_AGENT) return;
+    if (busy) { if (question === 'set' || question === 'workout') queued = question; return; }
+    if (!isOn()) { el('coachoptin').hidden = false; return; }
+    if (!history.length) { el('coachhead').textContent = 'Finish a set first, then ask me.'; el('coachtext').textContent = 'I need at least one set to compare against.'; return; }
+    const payload = Agent.buildPayload(rawState(question));
+    const key = JSON.stringify(payload);
+    if (cache.has(key)) return show(cache.get(key), question);
+    busy = true; el('coach').classList.add('thinking'); el('coachchips').querySelectorAll('button').forEach(b => { b.disabled = true; });
+    let res = await Agent.ask(payload, { url });
+    if (res.source !== 'live' && REPLAY) res = (await recordedFor(payload)) || res;
+    busy = false; el('coach').classList.remove('thinking'); el('coachchips').querySelectorAll('button').forEach(b => { b.disabled = false; });
+    cache.set(key, res);
+    show(res, question);
+    if (queued) { const q = queued; queued = null; ask(q); }
+  }
+  // replay only: answers the real model gave for the demo sets, saved at build time (scripts/record_coach.mjs)
+  async function recordedFor(payload) {
+    try {
+      if (!recorded) recorded = await (await fetch('coach_recorded.json')).json();
+      const hit = recorded[Agent.recordKey(payload)];
+      return hit ? { source: 'recorded', out: hit } : null;
+    } catch (e) { return null; }
+  }
+
+  el('coachchips').addEventListener('click', e => { const q = e.target.dataset && e.target.dataset.q; if (q) ask(q); });
+  el('coachon').onclick = () => { localStorage.setItem('reserve.coach', 'on'); el('coachoptin').hidden = true; if (history.length) ask('set'); };
+  if (!isOn()) el('coachoptin').hidden = false;
+  el('finish').addEventListener('click', () => { if (history.length) setTimeout(() => ask('workout'), 50); });
+
+  /* ---------- rail and replay end ---------- */
+  document.querySelectorAll('.rail a[data-go]').forEach(a => { a.onclick = e => { e.preventDefault(); const t = document.querySelector(a.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  el('railfinish').onclick = e => { e.preventDefault(); el('finish').click(); };
+  window.addEventListener('reserve:replay-end', () => { el('replayagain').hidden = false; });
+  el('replayagain').onclick = () => location.reload();
+
+  setInterval(() => {
+    snapshot(); drawGauge();
+    if (history[0] && history[0] !== seenTop) { seenTop = history[0]; ask('set'); }
+  }, 250);
+  drawGauge();
+})();
