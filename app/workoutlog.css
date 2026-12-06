@@ -1,0 +1,21 @@
+/* Splits and progress card (#34): a full-width row on look.css's grid. */
+.wlcard { grid-column: 1 / -1; padding: 18px 20px; gap: 10px; }
+.wlcard h2 { margin: 0; }
+.wlrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--dim); font-size: 13px; }
+.wlcard select, .wlcard input { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font: inherit; min-width: 0; }
+.wlcard input { flex: 1 1 180px; }
+.wlcard button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.wlcard button:disabled { opacity: .45; cursor: default; }
+.wlcard .wlyes { border-color: var(--bad); color: var(--bad); }
+.wlbadge { align-self: flex-start; margin: 0; padding: 3px 11px; border-radius: 99px; border: 1px solid #4a3a73; color: var(--acc); font-size: 12.5px; font-weight: 600; }
+.wllegend { color: var(--faint); font-size: 12px; }
+.wlcard canvas#wlchart { display: block; width: 100%; height: 190px; flex: none; margin-top: 6px; }
+.wlbests { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--dim); font-size: 13px; }
+.wlcmp { margin: 0; color: var(--text); font-size: 14px; }
+.wlempty { margin: 0; color: var(--dim); font-size: 14px; }
+.wlfoot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--faint); font-size: 12px; }
+.wlsure { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--dim); font-size: 13px; }
+.wlmsg { color: var(--good); }
+@media (max-width: 700px) { .wlcard { padding: 14px; } .wlcard canvas#wlchart { height: 160px; } }
+.wlcard [hidden] { display: none !important; }
+.wlbests { margin-top: 4px; }
