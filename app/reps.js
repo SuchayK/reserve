@@ -30,9 +30,10 @@
       while (this.win.length && this.win[0][0] < t - 4) this.win.shift();
       if (++this.n % 10 === 0 || !this.axis) this.axis = this._pca() || this.axis;
       if (!this.axis) return false;
-      const p = v[0] * this.axis[0] + v[1] * this.axis[1] + v[2] * this.axis[2];
-      this.base = this.base == null ? p : this.base + (p - this.base) / 75;   // ~1.5 s baseline at 50 Hz
-      this.lp += ((p - this.base) - this.lp) * 0.3;
+      // baseline is a 3-D vector (~1.5 s average), so a change of axis never creates a step
+      if (this.base == null) this.base = v.slice(); else for (let i = 0; i < 3; i++) this.base[i] += (v[i] - this.base[i]) / 75;
+      const p = (v[0] - this.base[0]) * this.axis[0] + (v[1] - this.base[1]) * this.axis[1] + (v[2] - this.base[2]) * this.axis[2];
+      this.lp += (p - this.lp) * 0.3;
       const s = this.lp; this.sig.push([t, s]); while (this.sig.length && this.sig[0][0] < t - 4) this.sig.shift();
       let sd = 0; { const a = this.sig.map(q => q[1]); const m = a.reduce((u, w) => u + w, 0) / a.length; sd = Math.sqrt(a.reduce((u, w) => u + (w - m) ** 2, 0) / a.length); }
       const thr = Math.max(this.o.minThr, 0.35 * sd);
@@ -84,6 +85,7 @@
       for (const p of b) for (let i = 0; i < 3; i++) m[i] += p[i + 1] / n;
       const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
       for (const p of b) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i][j] += (p[i + 1] - m[i]) * (p[j + 1] - m[j]) / n;
+      if (C[0][0] + C[1][1] + C[2][2] < 0.002) return null;   // not moving: keep the current axis
       let v = this.axis ? this.axis.slice() : [0.6, 0.6, 0.5];
       for (let k = 0; k < 15; k++) { const w = [0, 1, 2].map(i => C[i][0] * v[0] + C[i][1] * v[1] + C[i][2] * v[2]); const nn = Math.hypot(...w) || 1; v = w.map(q => q / nn); }
       if (this.axis && v[0] * this.axis[0] + v[1] * this.axis[1] + v[2] * this.axis[2] < 0) v = v.map(q => -q);
