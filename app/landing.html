@@ -89,76 +89,102 @@
   .mini svg { display: block; width: 100%; height: 40px; margin-top: 8px; }
   .sample .fine { margin-top: 14px; font-size: 13px; line-height: 1.45; color: var(--dim); }
 
-  section.s { margin-top: 28px; }
-  section.full { margin-top: 28px; background: linear-gradient(180deg, rgba(20,30,14,.62), rgba(20,30,14,.5)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-block: 1px solid var(--rule); }
-  section.full .panel { padding-left: 0; padding-right: 0; }
-  .hero + section.s, .top + section.s { margin-top: 56px; }
-  .panel { padding: 56px 56px 52px; }
-  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: center; }
+  /* below the hero: bento grid */
+  .w { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .sec { padding: 56px 0 0; }
+  .sh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 56px; align-items: end; margin-bottom: 22px; }
+  .sh h2 { max-width: 18ch; }
+  .sh .lede { margin: 0; max-width: 560px; }
   .lede { color: var(--dim); font-size: 19px; line-height: 1.5; max-width: 600px; margin-top: 18px; }
-  .rows > div { display: grid; grid-template-columns: 130px 1fr; gap: 20px; padding: 16px 0; border-top: 1px solid var(--rule); }
-  .rows > div:last-child { border-bottom: 1px solid var(--rule); }
-  .rows b { font-weight: 600; }
-  .rows span { color: var(--dim); }
-  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 44px; margin-top: 40px; }
-  .cols > div { padding-top: 18px; border-top: 1px solid rgba(255,255,255,.26); }
-  .cols h3 { margin-bottom: 10px; }
-  .cols p { color: var(--dim); font-size: 16px; }
-  .cols.tiles { gap: 14px; }
-  .cols.tiles > div { padding: 22px 22px 24px; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; background: linear-gradient(170deg, rgba(120,150,90,.2), rgba(40,64,30,.34)); }
-  .cols .step { display: block; margin-bottom: 10px; font-size: 15px; font-weight: 600; }
-  .chart { margin-top: 40px; padding: 22px 24px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(170deg, rgba(40,58,30,.55), rgba(24,36,18,.6)); }
-  .chart h3 { font-size: 18px; font-weight: 500; }
-  .chart .cap { font-size: 13px; color: var(--dim); margin-top: 4px; }
-  .chart svg { display: block; width: 100%; height: auto; margin-top: 10px; }
-  .pipe { margin-top: 34px; font-size: 15px; color: var(--dim); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .pipe span { padding: 9px 14px; font-size: 14px; border-radius: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); color: var(--bone); }
-  .pipe i { font-style: normal; color: var(--faint); }
+  .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+  .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; }
+  .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+  .r2 { grid-row: span 2; } .r3 { grid-row: span 3; }
+  .t { position: relative; display: flex; flex-direction: column; padding: 26px; border-radius: var(--r); min-width: 0; overflow: hidden; border: 1px solid var(--edge); }
+  .t.glass { padding: 26px; }
+  .t.deep { background: linear-gradient(170deg, rgba(20,30,14,.8), rgba(30,44,22,.72)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+  .t.solid { background: var(--bone); color: #1c2517; border-color: transparent; }
+  .t.solid .dim, .t.solid p { color: #34452a; }
+  .t.line { background: transparent; border-color: rgba(255,255,255,.26); }
+  .t.photo { justify-content: flex-end; border-color: var(--edge); color: var(--bone); }
+  .t.photo > .bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .t.photo > .shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(18,26,13,.92) 0, rgba(18,26,13,.55) 46%, rgba(18,26,13,.1) 100%); }
+  .t.photo > *:not(.bg):not(.shade) { position: relative; }
+  .t h3 { font-size: 22px; line-height: 1.2; margin-bottom: 10px; }
+  .t p { color: var(--dim); font-size: 16px; line-height: 1.5; }
+  .t .k { font-size: 14px; font-weight: 500; color: var(--dim); }
+  .t.solid .k { color: #3d5a22; }
+  .big { font-size: clamp(64px, 8vw, 112px); line-height: .9; font-weight: 300; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .num { font-size: 44px; line-height: 1; font-weight: 300; letter-spacing: -.03em; color: var(--bone); font-variant-numeric: tabular-nums; margin-bottom: 18px; }
+  .ico { width: 56px; height: 56px; margin-bottom: 18px; display: block; flex: none; }
+  .push { margin-top: auto; padding-top: 18px; }
+  .t .note { margin-top: 14px; font-size: 14px; max-width: none; color: var(--faint); }
+  .t .tag { margin-left: 10px; font-size: 13px; }
+  .solid .tag, .t .tag { color: inherit; }
+  .grow { flex: 1; }
 
-  table.map { font-variant-numeric: tabular-nums; width: 100%; margin-top: 36px; border-collapse: collapse; }
-  table.map th { font-size: 14px; font-weight: 500; color: var(--dim); text-align: left; padding: 0 0 12px; }
-  table.map td { padding: 10px 0; border-top: 1px solid var(--rule); vertical-align: middle; }
-  table.map td.r { width: 34%; font-size: 17px; color: var(--dim); }
-  table.map td.n { width: 20%; font-size: clamp(40px, 5vw, 56px); line-height: 1.1; font-weight: 500; letter-spacing: -.02em; }
-  table.map td.m { padding-right: 4px; }
-  table.map td.m i { display: block; height: 8px; border-radius: 4px; background: var(--amber); min-width: 6px; }
+  /* bars (html, so text stays readable at any width) */
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 220px; margin-top: 18px; position: relative; }
+  .bars > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 14px; color: var(--dim); gap: 8px; }
+  .bars i { display: block; width: 100%; max-width: 30px; border-radius: 6px 6px 3px 3px; background: var(--amber); opacity: .5; transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .bars .on i { opacity: 1; }
+  .bars .on { color: var(--bone); font-weight: 600; }
+  .bars .ln { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(255,255,255,.4); height: 0; flex: none; pointer-events: none; }
+  .meter { display: grid; gap: 8px; margin-top: 18px; }
+  .meter div { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; font-size: 14px; color: var(--dim); }
+  .meter i { display: block; height: 10px; border-radius: 5px; background: var(--amber); }
+  .meter .g i { opacity: .35; background: var(--bone); }
+  .trace { display: block; width: 100%; height: 84px; margin-top: 16px; }
+  .rec { display: grid; gap: 16px; margin-top: 8px; }
+  .rec .row { display: grid; grid-template-columns: 110px 1fr; gap: 6px 20px; align-items: center; }
+  .rec .row b { font-weight: 600; font-size: 17px; }
+  .rec .track { grid-column: 2; height: 12px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .rec .track i { display: block; height: 100%; border-radius: 6px; background: var(--amber); transform-origin: 0 50%; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+  .rec .row span { grid-column: 2; font-size: 15px; color: var(--dim); }
+  .rec .row b { grid-row: 1 / span 2; align-self: start; }
+  .rec .row .track { grid-row: 1; }
+  .rec .row span { grid-row: 2; }
 
-  .quote { margin-top: 36px; padding: 28px 30px; border-radius: 16px; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(170deg, rgba(40,58,30,.55), rgba(24,36,18,.62)); }
-  .quote .k { font-size: 14px; color: var(--dim); }
-  .quote .samplehead { font-size: 26px; line-height: 1.2; margin-top: 10px; font-weight: 500; letter-spacing: -.01em; }
-  .quote p { color: var(--dim); margin-top: 10px; }
-  .quote .next { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--dim); }
+  /* protocol flow */
+  .flow { display: grid; grid-template-columns: 1fr auto 1.4fr auto 1.2fr auto 1fr auto 1fr; gap: 10px; align-items: stretch; }
+  .flow span { display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px 12px; border-radius: 10px; font-size: 15px; font-weight: 500; line-height: 1.3; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.07); }
+  .flow span.hot { background: var(--amber); border-color: #efc060; color: #231a05; font-weight: 600; }
+  .flow i { align-self: center; font-style: normal; color: var(--faint); font-size: 18px; }
+  .pair { display: flex; gap: 14px; align-items: flex-end; margin-top: 4px; }
+  .pair svg { flex: none; }
+  .pair .lab { font-size: 14px; color: var(--dim); line-height: 1.35; margin-top: 6px; }
+
+  /* velocity ladder */
+  .ladder { display: grid; gap: 0; }
+  .ladder > div { display: grid; grid-template-columns: 1fr 112px; grid-template-rows: auto 12px; gap: 8px 16px; align-items: center; padding: 16px 0; border-top: 1px solid var(--rule); }
+  .ladder > div:first-child { border-top: 0; padding-top: 4px; }
+  .ladder .r { font-size: 18px; color: var(--dim); }
+  .ladder .n { grid-row: 1 / span 2; grid-column: 2; text-align: right; font-size: clamp(44px, 5vw, 64px); line-height: 1; font-weight: 300; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .ladder .m { display: block; height: 10px; border-radius: 5px; background: var(--amber); min-width: 6px; transform-origin: 0 50%; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .ladder .hd { display: flex; justify-content: space-between; font-size: 14px; color: var(--dim); padding-bottom: 12px; }
+
+  .quote .samplehead { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.15; margin: 12px 0 10px; font-weight: 500; letter-spacing: -.015em; color: var(--bone); }
+  .quote .next { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 16px; color: var(--dim); }
   .quote .next::before { content: "Next: "; font-weight: 600; color: var(--bone); }
-  .qs { margin-top: 24px; }
-  .qs ul { list-style: none; padding: 0; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
-  .qs li { padding: 10px 0; border-top: 1px solid var(--rule); font-size: 15px; color: var(--dim); }
+  .qs { list-style: none; padding: 0; display: grid; margin-top: 4px; }
+  .qs li { padding: 12px 0; border-top: 1px solid var(--rule); font-size: 16px; color: var(--bone); }
+  .qs li:first-child { border-top: 0; }
 
-  .bandfig { position: relative; margin-top: 36px; border-radius: 16px; border: 1px solid var(--edge); overflow: hidden; aspect-ratio: 16 / 5; }
-  .bandfig::after { content: ""; position: absolute; inset: 0; background: #56723a; mix-blend-mode: color; opacity: .7; }
-  .bandfig .photo { position: absolute; inset: 0; background: url(assets/img/band.jpg) 70% 50% / cover no-repeat; filter: saturate(.8) brightness(.9); }
-  .cap { margin-top: 12px; font-size: 13px; color: var(--faint); }
-  .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 28px; margin-top: 30px; }
-  .four > div { padding: 16px 16px 18px; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; background: linear-gradient(170deg, rgba(120,150,90,.2), rgba(40,64,30,.34)); }
-  .four b { display: block; font-weight: 600; margin-bottom: 6px; }
-  .four span.d { color: var(--dim); font-size: 15px; line-height: 1.5; }
-  .people { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 32px; }
-  .people div { padding: 2px 24px; border-left: 1px solid rgba(255,255,255,.22); }
-  .people div:first-child { padding-left: 0; border-left: 0; }
-  .people b { display: block; font-weight: 600; }
-  .people span { color: var(--dim); font-size: 15px; }
-  .closer { margin: 28px auto 0; padding: 48px 56px; display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
-  .closer h2 { max-width: 18ch; }
-  footer { padding: 32px 0 48px; color: var(--faint); font-size: 14px; line-height: 1.5; }
-  footer .fnote { flex-basis: 100%; max-width: 760px; font-size: 13px; }
+  .sensor h3 { margin-bottom: 8px; font-size: 20px; }
+  .sensor p { font-size: 15px; }
+  .mono { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 10px; font-weight: 600; font-size: 19px; border: 1px solid rgba(255,255,255,.28); }
+  .closer { padding: 44px 40px; flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; min-height: 240px; }
+  .t.photo.closer { justify-content: space-between; }
+  .closer h2 { max-width: 16ch; }
+  .tail { padding-bottom: 8px; }
+  footer { padding: 32px 0 48px; color: var(--faint); font-size: 14px; line-height: 1.5; margin-top: 28px; }
   footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
-  main .s .wrap, .closer-wrap { }
   [id] { scroll-margin-top: 24px; }
 
-  @media (max-width: 1100px) { .tabs { display: none; } }
+  @media (max-width: 1100px) { .tabs { display: none; } .flow { grid-template-columns: 1fr; } .flow i { transform: rotate(90deg); justify-self: center; } .c3 { grid-column: span 6; } }
   @media (max-width: 900px) {
     .links { display: none; }
     .menu { display: grid; }
-    
     .bar { top: 16px; } .bar .wrap { padding: 0 20px; }
     .hero { height: max(780px, 100svh); }
     .pl { top: 275px; transform: none; left: calc(396px - 0.9395 * (100cqh - 275px)); width: calc(1.558 * (100cqh - 275px)); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%); mask-image: linear-gradient(180deg, transparent 0, #000 12%); }
@@ -170,44 +196,39 @@
     .ctas .btn { min-height: 54px; }
     .ctas .tlink { justify-self: center; padding: 4px 0; }
     .sample { position: relative; right: auto; top: auto; width: auto; margin: 4px 16px 0; z-index: 5; }
-    .top + section.s { margin-top: 28px; }
-    .panel { padding: 36px 22px 34px; }
-    .two { grid-template-columns: 1fr; gap: 26px; }
-    .cols { grid-template-columns: 1fr; gap: 24px; }
-    .four { grid-template-columns: 1fr 1fr; gap: 12px; }
-    .pipe { flex-direction: column; align-items: flex-start; gap: 8px; }
-    .pipe i { display: none; }
-    .chart svg text { font-size: 16px; }
-    .chart { padding: 18px 14px 10px; }
-    .people { grid-template-columns: 1fr; row-gap: 16px; }
-    .people div, .people div:first-child { padding: 0 0 0 16px; border-left: 1px solid rgba(255,255,255,.22); }
-    .bandfig { aspect-ratio: 4 / 3; }
-    .closer { padding: 34px 22px; }
+    .w { padding: 0 16px; }
     .wrap { padding: 0 16px; }
+    .sec { padding-top: 40px; }
+    .sh { grid-template-columns: 1fr; gap: 12px; }
+    .bento > * { grid-column: span 12; grid-row: auto; }
+    .bento > .c3 { grid-column: span 6; }
+    .t, .t.glass { padding: 22px; }
+    .t.photo { min-height: 260px; }
+    .closer { padding: 32px 22px; }
   }
   @media (max-width: 560px) {
-    .rows > div { grid-template-columns: 1fr; gap: 2px; }
-    .qs ul { grid-template-columns: 1fr; }
-    .four { grid-template-columns: 1fr; }
     .copy h1 { font-size: 40px; }
-    table.map td.r { width: 60%; font-size: 15px; } table.map td.n { width: 40%; } table.map th:last-child { display: none; }
-    table.map td.m { display: none; }
-    .quote { padding: 22px; } .quote .samplehead { font-size: 22px; }
+    .bento > .c3 { grid-column: span 12; }
+    .bars { height: 180px; gap: 5px; }
+    .rec .row { grid-template-columns: 1fr; }
+    .rec .row b, .rec .track, .rec .row span { grid-column: 1; grid-row: auto; }
+    .ladder > div { grid-template-columns: 1fr 84px; }
     footer .wrap { flex-direction: column; gap: 6px; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
 
-  /* scroll motion (applied by the second script; all of it is skipped under reduced motion) */
+  /* scroll motion (the second script switches it on; skipped under reduced motion) */
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .odo { display: inline-flex; vertical-align: top; height: 1em; overflow: hidden; line-height: 1; }
   .odo > span { display: block; height: 1em; }
   .odo .c { display: block; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
   .odo .c i { display: block; height: 1em; font-style: normal; }
-  #protocol .pipe span { position: relative; overflow: hidden; }
-  #protocol .pipe span::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--amber); transform-origin: 0 50%; transform: scaleX(var(--f, 1)); }
-  #protocol .cols > div { position: relative; }
-  #protocol .cols > div::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--bone); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+  .mo .t { opacity: 0; translate: 0 18px; transition: opacity .6s ease, translate .6s cubic-bezier(.2,.7,.2,1); }
+  .mo .t.in { opacity: 1; translate: 0 0; }
+  .mo .t:not(.in) .bars i { transform: scaleY(0); }
+  .mo .t:not(.in) .ladder .m, .mo .t:not(.in) .rec .track i { transform: scaleX(0); }
 </style>
+
 </head>
 <body>
 <main>
@@ -247,118 +268,111 @@
 </aside>
 </div>
 
-<section class="s" id="log"><div class="wrap"><div class="glass panel two">
-  <div>
-    <h2>Splits, sets, weight. The boring part, done.</h2>
-    <p class="lede">Reserve is a training log first. The band fills in what you would otherwise count by hand.</p>
+<section class="sec" id="log"><div class="w">
+  <div class="sh"><h2>Splits, sets, weight. The boring part, done.</h2><p class="lede">Reserve is a training log first. The band fills in what you would otherwise count by hand.</p></div>
+  <div class="bento">
+    <div class="t photo c4 r2"><div class="bg" style="background-image:url(assets/img/gym.jpg);background-position:50% 60%"></div><div class="shade"></div>
+      <div class="big" aria-hidden="true">5</div><p class="k" style="margin-top:10px;color:var(--bone)">Splits, exercises, sets, rest and progress, on one device.</p></div>
+    <div class="t glass c4"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="8" width="44" height="10" rx="3" fill="none" stroke="#f1f3ea" stroke-width="2"/><rect x="6" y="23" width="44" height="10" rx="3" fill="#dca32f"/><rect x="6" y="38" width="44" height="10" rx="3" fill="none" stroke="#f1f3ea" stroke-width="2"/></svg><h3>Splits</h3><p>Tag each workout with its split. Sessions are saved on your device only.</p></div>
+    <div class="t deep c4"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><path d="M10 14h36M10 28h36M10 42h36" stroke="#f1f3ea" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14" r="3.5" fill="#dca32f"/><circle cx="10" cy="28" r="3.5" fill="#f1f3ea"/><circle cx="10" cy="42" r="3.5" fill="#f1f3ea"/></svg><h3>Exercises</h3><p>Add the lifts you do and keep them in order.</p></div>
+    <div class="t line c8"><div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>Weight &times; reps</h3><p>Log each set with its weight and reps. The band can fill in the reps it counted.</p></div>
+      <svg width="190" height="64" viewBox="0 0 190 64" aria-hidden="true"><rect x="1" y="12" width="76" height="40" rx="8" fill="none" stroke="#f1f3ea" stroke-opacity=".6" stroke-width="2"/><path d="M92 22l20 20M112 22L92 42" stroke="#f1f3ea" stroke-width="2.4" stroke-linecap="round"/><rect x="127" y="12" width="62" height="40" rx="8" fill="#dca32f"/></svg></div></div>
+    <div class="t solid c5"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="20" fill="none" stroke="#1c2517" stroke-opacity=".18" stroke-width="6"/><path d="M28 8a20 20 0 1 1-17.3 10" fill="none" stroke="#3d5a22" stroke-width="6" stroke-linecap="round"/></svg><h3>Rest</h3><p>Time between sets, from the rest timer.</p></div>
+    <div class="t glass c7"><div style="display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h3>Progress</h3><p>See your sessions add up over time.</p><p class="note">Drawn illustration.</p></div>
+      <svg width="220" height="96" viewBox="0 0 220 96" aria-hidden="true"><g fill="#dca32f"><rect x="2" y="64" width="28" height="30" rx="4" opacity=".5"/><rect x="40" y="54" width="28" height="40" rx="4" opacity=".5"/><rect x="78" y="46" width="28" height="48" rx="4" opacity=".5"/><rect x="116" y="34" width="28" height="60" rx="4" opacity=".5"/><rect x="154" y="22" width="28" height="72" rx="4" opacity=".75"/><rect x="192" y="6" width="26" height="88" rx="4"/></g></svg></div></div>
   </div>
-  <div class="rows">
-    <div><b>Splits</b><span>Tag each workout with its split. Sessions are saved on your device only.</span></div>
-    <div><b>Exercises</b><span>Add the lifts you do and keep them in order.</span></div>
-    <div><b>Weight &times; reps</b><span>Log each set with its weight and reps. The band can fill in the reps it counted.</span></div>
-    <div><b>Rest</b><span>Time between sets, from the rest timer.</span></div>
-    <div><b>Progress</b><span>See your sessions add up over time.</span></div>
-  </div>
-</div></div></section>
+</div></section>
 
-<section class="s" id="band-adds"><div class="wrap"><div class="glass panel">
-  <h2>Your reps get slower before they fail.</h2>
-  <p class="lede">You can feel it, but you cannot count it mid-set. The band can.</p>
-  <div class="cols">
-    <div><h3>Reps left, then a buzz</h3><p>Each rep's speed is compared with your first reps. Pick 0 to 3 reps in reserve. When the estimate reaches it, the band vibrates and you can rack the weight without looking.</p></div>
-    <div><h3>Recovery timing</h3><p>After the set, Reserve watches your heart rate come back down and buzzes again when you have recovered for your goal. Strength waits for 90% of the rise to be gone, at least 2 min. Muscle: 70%, at least 60 s. Endurance: 40%, at least 30 s.</p></div>
-    <div><h3>Live heart rate</h3><p>Heart rate and beat intervals stream from the optical sensor while you lift.</p></div>
+<section class="sec" id="band-adds"><div class="w">
+  <div class="sh"><h2>Your reps get slower before they fail.</h2><p class="lede">You can feel it, but you cannot count it mid-set. The band can.</p></div>
+  <div class="bento">
+    <div class="t glass c7 r2"><h3>Rep speed</h3><div class="k">Sample set, each rep against your first three reps. Drawn illustration, not the demo recording.</div>
+      <div class="bars" style="flex:1;min-height:220px" role="img" aria-label="Sample rep speed bars, each rep against the first three reps, falling from 100% to about 73% by rep 9. A drawn illustration.">
+        <div><i style="height:100%"></i>1</div><div><i style="height:99%"></i>2</div><div><i style="height:100%"></i>3</div><div><i style="height:93%"></i>4</div><div><i style="height:88%"></i>5</div><div><i style="height:85%"></i>6</div><div><i style="height:80%"></i>7</div><div><i style="height:77%"></i>8</div><div class="on"><i style="height:73%"></i>9</div></div>
+      <p class="note" style="margin-top:auto;padding-top:16px">Reps left is a training estimate from rep speed. Not a medical measurement.</p></div>
+    <div class="t solid c5"><div class="k">Reps left, then a buzz</div><div class="big" style="margin:8px 0 14px">0&ndash;3</div><p>Each rep's speed is compared with your first reps. Pick 0 to 3 reps in reserve. When the estimate reaches it, the band vibrates and you can rack the weight without looking.</p></div>
+    <div class="t deep c5"><h3>Live heart rate</h3><p>Heart rate and beat intervals stream from the optical sensor while you lift.</p>
+      <svg class="trace" viewBox="0 0 136 44" preserveAspectRatio="none" role="img" aria-label="Heart rate trace over the last minute of a sample set. A drawn illustration."><polyline vector-effect="non-scaling-stroke" points="4.0,35.3 7.8,34.6 11.5,32.6 15.3,25.8 19.1,26.4 22.8,27.1 26.6,28.5 30.4,30.5 34.1,31.9 37.9,31.9 41.6,31.2 45.4,31.2 49.2,30.5 52.9,29.8 56.7,30.5 60.5,29.8 64.2,30.5 68.0,31.2 71.8,31.9 75.5,31.9 79.3,31.2 83.1,29.8 86.8,27.8 90.6,26.4 94.4,25.1 98.1,24.4 101.9,23.7 105.6,23.7 109.4,23.7 113.2,23.0 116.9,22.4 120.7,21.7 124.5,20.3 128.2,18.3 132.0,16.2" fill="none" stroke="#dca32f" stroke-width="2.4" stroke-linejoin="round"/></svg><div class="k">Illustration</div></div>
+    <div class="t line c12"><h3>Recovery timing</h3><p style="max-width:720px">After the set, Reserve watches your heart rate come back down and buzzes again when you have recovered for your goal.</p>
+      <div class="rec" style="margin-top:22px">
+        <div class="row"><b>Strength</b><div class="track"><i style="width:90%"></i></div><span>Waits for 90% of the rise to be gone, at least 2 min.</span></div>
+        <div class="row"><b>Muscle</b><div class="track"><i style="width:70%"></i></div><span>70%, at least 60 s.</span></div>
+        <div class="row"><b>Endurance</b><div class="track"><i style="width:40%"></i></div><span>40%, at least 30 s.</span></div></div></div>
   </div>
-  <div class="chart"><h3>Rep speed</h3><div class="cap">Sample set, each rep against your first three reps. Drawn illustration, not the demo recording.</div><svg viewBox="0 0 520 176" role="img" aria-label="Sample rep speed bars, each rep against the first three reps, falling from 100% to about 73% by rep 9. A drawn illustration."><line x1="44" y1="10" x2="508" y2="10" stroke="rgba(255,255,255,.14)"/><text x="36" y="14" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">100%</text><line x1="44" y1="38" x2="508" y2="38" stroke="rgba(255,255,255,.14)"/><text x="36" y="42" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">80%</text><line x1="44" y1="66" x2="508" y2="66" stroke="rgba(255,255,255,.14)"/><text x="36" y="70" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">60%</text><line x1="44" y1="94" x2="508" y2="94" stroke="rgba(255,255,255,.14)"/><text x="36" y="98" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">40%</text><line x1="44" y1="122" x2="508" y2="122" stroke="rgba(255,255,255,.14)"/><text x="36" y="126" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">20%</text><line x1="44" y1="150" x2="508" y2="150" stroke="rgba(255,255,255,.14)"/><text x="36" y="154" text-anchor="end" font-size="12" fill="rgba(241,243,234,.75)">0%</text><rect x="73" y="10.0" width="6" height="140.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="76" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">1</text><rect x="123" y="11.4" width="6" height="138.6" rx="3" fill="#dca32f" opacity="0.55"/><text x="126" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">2</text><rect x="173" y="10.0" width="6" height="140.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="176" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">3</text><rect x="223" y="19.8" width="6" height="130.2" rx="3" fill="#dca32f" opacity="0.55"/><text x="226" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">4</text><rect x="273" y="26.8" width="6" height="123.2" rx="3" fill="#dca32f" opacity="0.55"/><text x="276" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">5</text><rect x="323" y="31.0" width="6" height="119.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="326" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">6</text><rect x="373" y="38.0" width="6" height="112.0" rx="3" fill="#dca32f" opacity="0.55"/><text x="376" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">7</text><rect x="423" y="42.2" width="6" height="107.8" rx="3" fill="#dca32f" opacity="0.55"/><text x="426" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">8</text><rect x="473" y="47.8" width="6" height="102.2" rx="3" fill="#dca32f" opacity="1"/><text x="476" y="168" text-anchor="middle" font-size="12" fill="rgba(241,243,234,.8)">9</text></svg></div>
-  <p class="note">Reps left is a training estimate from rep speed. Not a medical measurement.</p>
-</div></div></section>
+</div></section>
 
-<section class="s" id="safety"><div class="wrap"><div class="glass panel">
-  <h2>It watches for what you cannot see mid-set.</h2>
-  <p class="lede">These are training estimates from the band's signals. They are not medical advice, and they cannot replace stopping when something feels wrong.</p>
-  <div class="cols tiles">
-    <div><h3>Heart-rate trust</h3><p>A moving wrist, as when you grip and lift, disturbs the optical reading. A good, fair or poor meter weighs reading confidence, signal quality and wrist movement. When it is poor, the heart rate greys out and recovery timing pauses.</p></div>
-    <div><h3>Breath hold<span class="tag">Experimental</span></h3><p>While your wrist is still, such as in a plank, it looks for beat intervals shortening and the pulse wave weakening. It says &ldquo;possible breath hold&rdquo; and no more. It is not validated.</p></div>
-    <div><h3>Fatigue drift</h3><p>Each set is compared with set 1. Reserve warns at 30% fewer reps, or at twice the recovery time.</p></div>
+<section class="sec" id="safety"><div class="w">
+  <div class="sh"><h2>It watches for what you cannot see mid-set.</h2><p class="lede">These are training estimates from the band's signals. They are not medical advice, and they cannot replace stopping when something feels wrong.</p></div>
+  <div class="bento">
+    <div class="t glass c7"><h3>Heart-rate trust</h3><p>A moving wrist, as when you grip and lift, disturbs the optical reading. A good, fair or poor meter weighs reading confidence, signal quality and wrist movement. When it is poor, the heart rate greys out and recovery timing pauses.</p>
+      <div class="meter" role="img" aria-label="A drawn illustration of the trust meter: good, fair and poor"><div><span>Good</span><i style="width:100%"></i></div><div><span>Fair</span><i style="width:62%"></i></div><div class="g"><span>Poor</span><i style="width:28%"></i></div></div><div class="k" style="margin-top:12px">Illustration</div></div>
+    <div class="t solid c5"><h3>Breath hold<span class="tag">Experimental</span></h3><p>While your wrist is still, such as in a plank, it looks for beat intervals shortening and the pulse wave weakening. It says &ldquo;possible breath hold&rdquo; and no more. It is not validated.</p>
+      <svg class="trace" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true" style="height:56px;margin-top:auto"><path d="M4 20H196" stroke="#1c2517" stroke-opacity=".25" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M12 8v24M50 8v24M84 10v20M114 12v16M140 14v12M160 15v10M176 16v8M188 17v6" stroke="#3d5a22" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>
+    <div class="t deep c12"><div style="display:flex;gap:40px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h3>Fatigue drift</h3><p>Each set is compared with set 1. Reserve warns at 30% fewer reps, or at twice the recovery time.</p></div>
+      <div class="bars" style="height:150px;flex:1;min-width:260px;margin:0;max-width:460px" role="img" aria-label="A drawn illustration: reps per set falling below the line at 30% fewer than set 1"><div><i style="height:100%;opacity:.55"></i>Set 1</div><div><i style="height:90%;opacity:.55"></i>Set 2</div><div><i style="height:80%;opacity:.55"></i>Set 3</div><div class="on"><i style="height:66%"></i>Set 4</div><span class="ln" style="top:23%"></span></div></div>
+      <div class="k" style="margin-top:10px">Illustration. The dashed line marks 30% fewer reps than set 1.</div></div>
   </div>
-</div></div></section>
+</div></section>
 
-<section class="s" id="protocol"><div class="wrap"><div class="glass panel">
-  <h2>The SDK does not stream motion. We got it anyway.</h2>
-  <p class="lede">Rep counting needs the accelerometer, and the band's SDK does not stream it. So we mapped the band's Bluetooth protocol ourselves.</p>
-  <div class="pipe" aria-label="Pipeline"><span>band</span><i>&rarr;</i><span>raw accel, pulled every 1 s</span><i>&rarr;</i><span>Sensor Bio parser</span><i>&rarr;</i><span>50 samples/s</span><i>&rarr;</i><span>reps</span></div>
-  <div class="cols" style="margin-top:28px">
-    <div><span class="step">Pull</span><p>Reserve requests the raw accelerometer data from the band once a second.</p></div>
-    <div><span class="step">Decode</span><p>The packets go through Sensor Bio's own parser, so the values match what the band records.</p></div>
-    <div><span class="step">Count</span><p>From 50 samples a second, Reserve finds each rep and times how fast it moves.</p></div>
+<section class="sec" id="protocol"><div class="w">
+  <div class="sh"><h2>The SDK does not stream motion. We got it anyway.</h2><p class="lede">Rep counting needs the accelerometer, and the band's SDK does not stream it. So we mapped the band's Bluetooth protocol ourselves.</p></div>
+  <div class="bento">
+    <div class="t glass c12" aria-label="Pipeline"><div class="flow"><span>band</span><i>&rarr;</i><span>raw accel, pulled every 1 s</span><i>&rarr;</i><span>Sensor Bio parser</span><i>&rarr;</i><span>50 samples/s</span><i>&rarr;</i><span class="hot">reps</span></div></div>
+    <div class="t deep c4"><div class="num">01</div><h3>Pull</h3><p>Reserve requests the raw accelerometer data from the band once a second.</p></div>
+    <div class="t deep c4"><div class="num">02</div><h3>Decode</h3><p>The packets go through Sensor Bio's own parser, so the values match what the band records.</p></div>
+    <div class="t solid c4"><div class="num" style="color:#1c2517">03</div><h3>Count</h3><p>From 50 samples a second, Reserve finds each rep and times how fast it moves.</p></div>
+    <div class="t glass c12"><div style="display:flex;gap:36px;align-items:center;flex-wrap:wrap"><div class="pair" aria-hidden="true">
+      <svg width="132" height="92" viewBox="0 0 132 92"><rect x="14" y="6" width="104" height="64" rx="8" fill="none" stroke="#f1f3ea" stroke-width="2.4"/><path d="M4 80h124" stroke="#f1f3ea" stroke-width="3" stroke-linecap="round"/><path d="M30 52l16-16 14 10 20-24 16 14" fill="none" stroke="#dca32f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <svg width="52" height="92" viewBox="0 0 52 92"><rect x="4" y="2" width="44" height="88" rx="9" fill="none" stroke="#f1f3ea" stroke-width="2.4"/><path d="M12 56l10-10 8 6 10-14" fill="none" stroke="#dca32f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+      <p style="flex:1;min-width:240px;font-size:17px;color:var(--bone)">The laptop server (Python and bleak) and the Android app (Kotlin BLE client) both do this and feed the same dashboard.</p></div></div>
   </div>
-  <p class="note">The laptop server (Python and bleak) and the Android app (Kotlin BLE client) both do this and feed the same dashboard.</p>
-</div></div></section>
+</div></section>
 
-<section class="s full" id="table"><div class="wrap"><div class="panel">
-  <h2>Velocity-based training, from the wrist.</h2>
-  <p class="lede">Reserve takes the median speed of your first three reps as the baseline and compares it with the average of your last two. The slowdown maps to reps in reserve.</p>
-  <table class="map"><tr><th>Slower than your baseline</th><th>Reps left</th><th></th></tr>
-    <tr><td class="r">under 10%</td><td class="n">4+</td><td class="m" aria-hidden="true"><i style="width:100%"></i></td></tr>
-    <tr><td class="r">10&ndash;20%</td><td class="n">3</td><td class="m" aria-hidden="true"><i style="width:75%"></i></td></tr>
-    <tr><td class="r">20&ndash;30%</td><td class="n">2</td><td class="m" aria-hidden="true"><i style="width:50%"></i></td></tr>
-    <tr><td class="r">30&ndash;40%</td><td class="n">1</td><td class="m" aria-hidden="true"><i style="width:25%"></i></td></tr>
-    <tr><td class="r">40% or more</td><td class="n">0</td><td class="m" aria-hidden="true"><i style="width:2%"></i></td></tr></table>
-  <p class="note">A training estimate from rep speed, not a medical measurement.</p>
-</div></div></section>
-
-<section class="s" id="coach"><div class="wrap"><div class="glass panel">
-  <div class="two">
-    <div>
-      <h2>Ask it about the set you just did.</h2>
-      <p class="lede">After every set, the coach compares it with your earlier sets: rep speed, the reps you had left when the band buzzed, your heart rate and how fast you recovered. It tells you what happened and what to change.</p>
-    </div>
-    <div class="rows">
-      <div><b>It follows up</b><span>It checks whether you took its last advice and says how that went.</span></div>
-      <div><b>It can act</b><span>If it suggests a new buzz target, one tap applies it.</span></div>
-      <div><b>It stays honest</b><span>Every number it says must come from your data, or a built-in answer is shown instead.</span></div>
-    </div>
+<section class="sec" id="table"><div class="w">
+  <div class="bento">
+    <div class="t solid c5"><h2 style="font-size:clamp(30px,3vw,40px);max-width:14ch">Velocity-based training, from the wrist.</h2><p style="margin-top:16px;font-size:18px">Reserve takes the median speed of your first three reps as the baseline and compares it with the average of your last two. The slowdown maps to reps in reserve.</p><p class="note" style="margin-top:auto;padding-top:18px;color:#3d5a22">A training estimate from rep speed, not a medical measurement.</p></div>
+    <div class="t glass c7"><div class="ladder"><div class="hd"><span>Slower than your baseline</span><span>Reps left</span></div>
+      <div><span class="r">under 10%</span><span class="n">4+</span><i class="m" style="width:100%"></i></div>
+      <div><span class="r">10&ndash;20%</span><span class="n">3</span><i class="m" style="width:75%"></i></div>
+      <div><span class="r">20&ndash;30%</span><span class="n">2</span><i class="m" style="width:50%"></i></div>
+      <div><span class="r">30&ndash;40%</span><span class="n">1</span><i class="m" style="width:25%"></i></div>
+      <div><span class="r">40% or more</span><span class="n">0</span><i class="m" style="width:4%"></i></div></div></div>
   </div>
-  <div class="quote" id="sample">
-    <div class="k">Coach &middot; Recorded answer, demo set 1</div>
-    <p class="samplehead" id="samplehead">Strong set with consistent speed and plenty in reserve</p>
-    <p id="sampletext">You kept the tempo steady across reps. You still had 4 reps left, so you can push a bit harder.</p>
-    <div class="next" id="samplenext">Set the buzz to trigger at 1 rep in reserve to increase intensity.</div>
-    <div class="qs"><div class="k">Questions you can ask in the demo</div>
-      <ul><li>How was that set?</li><li>Should I change the weight?</li><li>How long should I rest?</li><li>What do my heart numbers mean?</li></ul></div>
-  </div>
-  <p class="note">The answer above comes from the real model. On the web demo, live answers come from Groq running gpt-oss-120b behind a Vercel function. Offline, or when an answer fails the number check, a built-in coach answers instead. The Android app currently uses the built-in coach.</p>
-</div></div></section>
+</div></section>
 
-<section class="s" id="band"><div class="wrap"><div class="glass panel">
-  <h2>One band. Four signals.</h2>
-  <p class="lede">Everything comes from the Sensor Bio band, over Bluetooth to the laptop or to our Android app.</p>
-  <div class="bandfig"><div class="photo" role="img" aria-label="Illustration of a wrist band on a wrist, on a dumbbell handle"></div></div>
-  <p class="cap">Illustration, not a product photo.</p>
-  <div class="four">
-    <div><b>Accelerometer</b><span class="d">Rep count and rep speed, 50 samples a second.</span></div>
-    <div><b>Optical sensor</b><span class="d">Heart rate, beat intervals, HRV and breathing.</span></div>
-    <div><b>Haptic motor</b><span class="d">The buzz at your target, and when you have recovered.</span></div>
-    <div><b>LED</b><span class="d">Blinking red at your target, green when you have recovered.</span></div>
+<section class="sec" id="coach"><div class="w">
+  <div class="sh"><h2>Ask it about the set you just did.</h2><p class="lede">After every set, the coach compares it with your earlier sets: rep speed, the reps you had left when the band buzzed, your heart rate and how fast you recovered. It tells you what happened and what to change.</p></div>
+  <div class="bento">
+    <div class="t glass quote c7 r3" id="sample"><div class="k">Coach &middot; Recorded answer, demo set 1</div>
+      <p class="samplehead" id="samplehead">Strong set with consistent speed and plenty in reserve</p>
+      <p id="sampletext">You kept the tempo steady across reps. You still had 4 reps left, so you can push a bit harder.</p>
+      <div class="next" id="samplenext">Set the buzz to trigger at 1 rep in reserve to increase intensity.</div></div>
+    <div class="t deep c5"><h3>It follows up</h3><p>It checks whether you took its last advice and says how that went.</p></div>
+    <div class="t deep c5"><h3>It can act</h3><p>If it suggests a new buzz target, one tap applies it.</p></div>
+    <div class="t deep c5"><h3>It stays honest</h3><p>Every number it says must come from your data, or a built-in answer is shown instead.</p></div>
+    <div class="t line c5"><div class="k">Questions you can ask in the demo</div><ul class="qs"><li>How was that set?</li><li>Should I change the weight?</li><li>How long should I rest?</li><li>What do my heart numbers mean?</li></ul></div>
+    <div class="t glass c7"><p>The answer above comes from the real model. On the web demo, live answers come from Groq running gpt-oss-120b behind a Vercel function. Offline, or when an answer fails the number check, a built-in coach answers instead. The Android app currently uses the built-in coach.</p></div>
   </div>
-</div></div></section>
+</div></section>
 
-<section class="s" id="team"><div class="wrap"><div class="glass panel">
-  <h2>Built by three people for Hack the Waveform.</h2>
-  <div class="people">
-    <div><b>Suchay Kommisetty</b><span>Band protocol, Android app, dashboard features</span></div>
-    <div><b>Gatik Goyal</b><span>Bio Spotter feature brief, Android band reliability</span></div>
-    <div><b>Toyeshh Medikonda</b><span>Design, AI coach, web demo</span></div>
+<section class="sec" id="band"><div class="w">
+  <div class="sh"><h2>One band. Four signals.</h2><p class="lede">Everything comes from the Sensor Bio band, over Bluetooth to the laptop or to our Android app.</p></div>
+  <div class="bento">
+    <div class="t photo c6 r2" style="min-height:360px"><div class="bg" style="background-image:url(assets/img/band.jpg);background-position:72% 50%;filter:saturate(.8) brightness(.95)"></div><div class="bg" style="background:#56723a;mix-blend-mode:color;opacity:.7"></div><div class="shade" style="background:linear-gradient(0deg,rgba(18,26,13,.8) 0,rgba(18,26,13,0) 40%)"></div><p class="k" style="color:var(--bone)">Illustration, not a product photo.</p></div>
+    <div class="t glass sensor c3"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><path d="M4 14q6-10 12 0t12 0 12 0 12 0M4 28q6-10 12 0t12 0 12 0 12 0M4 42q6-10 12 0t12 0 12 0 12 0" fill="none" stroke="#f1f3ea" stroke-width="2" opacity=".8"/><path d="M4 28q6-10 12 0t12 0" fill="none" stroke="#dca32f" stroke-width="3"/></svg><h3>Accelerometer</h3><p>Rep count and rep speed, 50 samples a second.</p></div>
+    <div class="t deep sensor c3"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><circle cx="20" cy="28" r="7" fill="#9bd47a"/><circle cx="38" cy="28" r="7" fill="#9bd47a" opacity=".5"/><circle cx="20" cy="28" r="14" fill="none" stroke="#9bd47a" stroke-opacity=".4" stroke-width="2"/></svg><h3>Optical sensor</h3><p>Heart rate, beat intervals, HRV and breathing.</p></div>
+    <div class="t solid sensor c3"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="18" y="14" width="20" height="28" rx="6" fill="#1c2517"/><path d="M8 18v20M48 18v20M3 24v8M53 24v8" stroke="#3d5a22" stroke-width="3" stroke-linecap="round"/></svg><h3>Haptic motor</h3><p>The buzz at your target, and when you have recovered.</p></div>
+    <div class="t line sensor c3"><svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><circle cx="18" cy="28" r="9" fill="#e5604d"/><circle cx="40" cy="28" r="9" fill="#9bd47a"/></svg><h3>LED</h3><p>Blinking red at your target, green when you have recovered.</p></div>
   </div>
-</div></div></section>
+</div></section>
 
-<section class="s"><div class="wrap"><div class="glass closer">
-  <h2>Watch a recorded set count down.</h2>
-  <a class="btn solid" href="demo.html">Try the replay</a>
-</div></div></section>
+<section class="sec tail"><div class="w">
+  <div class="t photo closer"><div class="bg" style="background-image:url(assets/img/aerial.jpg);background-position:60% 50%;filter:saturate(1.2)"></div><div class="shade" style="background:linear-gradient(90deg,rgba(18,26,13,.88),rgba(18,26,13,.35))"></div>
+    <h2>Watch a recorded set count down.</h2><a class="btn solid" href="demo.html">Try the replay</a></div>
+</div></section>
 </main>
 
-<footer><div class="wrap"><span>Reserve &middot; Team 8 &middot; Hack the Waveform 2026, SHP &times; Sensor Bio</span><span>Training estimates, not medical advice.</span><span class="fnote">The aerial is a generated picture, and the rep path and the sample set on the first screen are drawn to show rep speed falling over a set. No band is needed for the replay. Reps left is an estimate from rep speed, a couple of seconds behind real time.</span></div></footer>
+<footer id="team"><div class="wrap"><span>Reserve &middot; Team 8 &middot; Hack the Waveform 2026, SHP &times; Sensor Bio</span><span>Training estimates, not medical advice.</span></div></footer>
 <script>
 (() => { const b = document.querySelector('.menu'), m = document.getElementById('sheet'); const set = o => { m.hidden = !o; b.setAttribute('aria-expanded', String(o)); }; b.addEventListener('click', () => set(m.hidden)); m.addEventListener('click', e => { if (e.target.closest('a')) set(false); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); })();
 // swap in the recorded coach answer for set 1 of the demo replay; the static text above is the same answer
@@ -439,50 +453,19 @@ fetch('coach_recorded.json').then(r => r.ok ? r.json() : null).then(rec => {
   if (seen()) play(t => roll(qOf(t), rOf(t)), t0);
   else new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); play(t => roll(qOf(t), rOf(t)), performance.now()); } }, { threshold: .4 }).observe(card);
 
-  // ---- 3. scroll-linked pieces ----
+  // ---- 3. scroll-linked pieces: hero depth, heading wipes, tiles rise in ----
   const hero = $('.hero'), layers = [$('.pl img'), $('.pl svg')];
-  const wipes = $$('main .panel h2, main .closer h2').map(el => ({ el, mx: 0 }));
-  const photo = $('.bandfig .photo'); let photoMx = 0;
-  photo.style.scale = '1.12';
-  const chart = $('#band-adds .chart svg'), bars = $$('rect[rx]', chart);
-  bars.forEach(r => { r.style.transformBox = 'fill-box'; r.style.transformOrigin = '50% 100%'; r.style.transform = 'scaleY(0)'; });
-  const bx = bars.map(r => +r.getAttribute('x') + 3), by = bars.map(r => +r.getAttribute('y')), bh = bars.map(r => +r.getAttribute('height'));
-  const line = mk('polyline', { fill: 'none', stroke: '#dca32f', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
-  const tip = mk('circle', { r: 4.5, fill: '#fff', stroke: '#dca32f', 'stroke-width': 2 });
-  const ring = mk('circle', { r: 11, fill: 'rgba(220,163,47,.3)', stroke: '#dca32f', 'stroke-width': 2 });
-  chart.append(line, ring, tip); let chartMx = 0;
-  const rows = $$('table.map td.m i'); rows.forEach(i => { i.style.transformOrigin = '0 50%'; i.style.transform = 'scaleX(0)'; }); let tableMx = 0;
-  const chips = $$('#protocol .pipe span'), stepCols = $$('#protocol .cols > div');
-  const lit = [...chips, ...stepCols].map(el => ({ el, mx: 0 })); lit.forEach(l => l.el.style.setProperty('--f', 0));
+  const wipes = $$('main .sec h2, main .closer h2').map(el => ({ el, mx: 0 }));
+  document.documentElement.classList.add('mo');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  $$('.t').forEach(t => io.observe(t));
 
   const frame = () => {
     tick = false;
     const y = scrollY, vh = innerHeight, rect = el => el.getBoundingClientRect();
-    // hero photo + path: depth as you leave the first screen
     const h = clamp(y / (hero.offsetHeight * .8)), ty = Math.min(y * .12, 50), sc = 1 + .12 * h;
     layers.forEach(l => { l.style.translate = '0 ' + ty + 'px'; l.style.scale = sc; });
-    // heading wipes
     wipes.forEach(w => { w.mx = Math.max(w.mx, clamp((vh * .92 - rect(w.el).top) / (vh * .2))); w.el.style.clipPath = w.mx >= 1 ? '' : 'inset(0 ' + (100 - 100 * smooth(w.mx)) + '% 0 0)'; });
-    // band photo: wipe down, then drift against the scroll
-    const pr = rect(photo.parentElement);
-    photoMx = Math.max(photoMx, clamp((vh * .92 - pr.top) / (vh * .35)));
-    photo.style.clipPath = photoMx >= 1 ? '' : 'inset(0 0 ' + (100 - 100 * smooth(photoMx)) + '% 0)';
-    photo.style.translate = '0 ' + ((clamp((vh - pr.top) / (vh + pr.height)) - .5) * -30) + 'px';
-    // rep-speed chart: bars grow behind a marker that slides down the slowdown to the buzz point
-    chartMx = Math.max(chartMx, clamp((vh * .9 - rect(chart).top) / (vh * .5)));
-    const pos = chartMx * 9, mi = clamp(pos - 1, 0, 8);
-    bars.forEach((r, k) => { r.style.transform = 'scaleY(' + out(clamp(pos - k)) + ')'; });
-    const k0 = Math.min(Math.floor(mi), 7), f = mi - k0, topK = by[k0], topN = 150 - bh[k0 + 1] * clamp(f);
-    const px = bx[k0] + (bx[k0 + 1] - bx[k0]) * f, py = chartMx < 1 / 9 ? 150 - bh[0] * clamp(pos) : topK + (topN - topK) * f;
-    const pts = []; for (let k = 0; k <= k0; k++) if (pos >= 1 || k === 0) pts.push(bx[k] + ',' + (k === 0 ? 150 - bh[0] * clamp(pos) : by[k]));
-    pts.push(px + ',' + py); line.setAttribute('points', pts.join(' '));
-    tip.setAttribute('cx', px); tip.setAttribute('cy', py); ring.setAttribute('cx', px); ring.setAttribute('cy', py);
-    ring.setAttribute('r', 11 * smooth(clamp((chartMx - .92) / .08)));
-    // velocity table: bars scrub in row by row
-    tableMx = Math.max(tableMx, clamp((vh * .9 - rect(rows[0]).top) / (vh * .5)));
-    rows.forEach((r, i) => { r.style.transform = 'scaleX(' + out(clamp(tableMx * 6 - i)) + ')'; });
-    // protocol: the pipeline and the three steps fill in order as you reach them
-    lit.forEach(l => { l.mx = Math.max(l.mx, clamp((vh * .88 - rect(l.el).top) / (vh * .22))); l.el.style.setProperty('--f', l.mx); });
   };
   let tick = false;
   const queue = () => { if (!tick) { tick = true; requestAnimationFrame(frame); } };
