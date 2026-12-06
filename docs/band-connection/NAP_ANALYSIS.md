@@ -72,3 +72,13 @@ Also documented mid-batch flush idea (`BandSignal.midBatchLagSavings`) — emitt
 - Real IMU pulls: **71**
 - Lag: med **1.9** · mean **2.03** · max **3.1**
 - Pull interval: med **0.98s**
+
+## Mid-pull IMU emit (installed during nap)
+
+BandClient now decodes **CRC-good raw packets as they arrive** and emits `imu` with `partial:true` *before* end-of-batch / ack. Ack rules unchanged.
+
+Measured ~45 s window after install:
+
+- Partial IMU messages: **44** (~**1422** rows)
+- Pulls marked `streamed:true`, **0** bad
+- Timestamp lag field still med **~2.0 s** (band buffer floor) — but UI receives many small `imu` chunks during each pull instead of one blob at the end → better *perceived* responsiveness
