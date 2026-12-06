@@ -107,6 +107,7 @@
   <span id="status" class="pill">waiting for server</span>
   <span id="lag" class="pill" title="How far behind real time the motion data is">motion delay –</span>
   <span id="batt" class="pill">battery –</span>
+  <button id="voice" class="pill" title="Spoken cues: set started, reps left, rack it, ready for the next set">voice on</button>
   <span class="spacer"></span>
   <span class="pill team">Team 8 · Hack the Waveform</span>
 </header>
@@ -179,6 +180,7 @@
 
 <script src="reps.js"></script>
 <script src="deglitch.js"></script>
+<script src="cues.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -211,6 +213,30 @@ function send(o) {
   if (NATIVE) { try { window.ReserveNative.send(JSON.stringify(o)); } catch (e) { console.error('native send failed', e); } return; }
   if (ws && ws.readyState === 1) ws.send(JSON.stringify(o));
 }
+// ---------- spoken cues ----------
+// Browsers only allow speech after one click on the page; the Android app speaks natively via {cmd:"say"}.
+const VOICE = { unlocked: NATIVE, on: localStorage.getItem('reserve.voice') !== 'off' };
+function speak(text) {
+  if (NATIVE) return send({ cmd: 'say', text });
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text); u.rate = 1.05;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+const cues = new Cues(speak);
+const nowS = () => Date.now() / 1000;
+function renderVoice() {
+  cues.muted = !VOICE.on || !VOICE.unlocked;
+  const b = $('voice'); b.textContent = !VOICE.on ? 'voice off' : VOICE.unlocked ? 'voice on' : 'voice: click anywhere to enable';
+  b.className = 'pill' + (VOICE.on && VOICE.unlocked ? ' live' : VOICE.on ? ' warn' : '');
+}
+document.addEventListener('pointerdown', () => {
+  if (VOICE.unlocked) return; VOICE.unlocked = true;
+  if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+  renderVoice();
+}, true);
+$('voice').onclick = () => { VOICE.on = !VOICE.on; localStorage.setItem('reserve.voice', VOICE.on ? 'on' : 'off'); renderVoice(); if (VOICE.on && VOICE.unlocked) speak('Voice on'); };
+renderVoice();
+
 function buzz(why, pattern = 'pulse', seconds = 1) { send({ cmd: 'buzz', why, pattern, seconds, intensity: 100 }); }
 function setStatus(s, cls) { const el = $('status'); el.textContent = s; el.className = 'pill ' + cls; }
 function trimT(arr, tNow, win) { let i = 0; while (i < arr.length && arr[i][0] < tNow - win) i++; if (i) arr.splice(0, i); }
@@ -274,11 +300,14 @@ function addIMU(p) {
 function startSet() {
   if (REST.on) finishRest();
   SET.hrStart = baselineHR(); SET.hrPeak = S.hr; SET.buzzed = false; SET.n = history.length + 1;   // HR where this set began
+  SET.spokenRir = 99;
+  cues.say(`start${SET.n}`, `Set ${SET.n} started`, nowS());
   $('hrrise').textContent = '+0';
 }
 function endSet() {
   const sm = rc.summary();
   history.unshift({ n: SET.n, reps: rc.reps.length, rir: sm.rir ?? '–', vl: sm.vl, peak: SET.hrPeak, start: SET.hrStart, rest: null });
+  cues.say(`end${SET.n}`, `Set ${SET.n} done. ${rc.reps.length} reps.`, nowS());
   REST.on = true; REST.ready = false; REST.t0 = Date.now(); REST.hrEnd = Math.max(S.hr || 0, SET.hrPeak || 0) || null; REST.hrBase = SET.hrStart; REST.readyAt = null;
   renderHistory();
 }
@@ -296,7 +325,11 @@ function renderSet() {
     $('rir').textContent = `~${sm.rir} left`;
     $('rir').style.color = sm.vl < 0.2 ? css('--good') : sm.vl < 0.35 ? css('--mid') : css('--bad');
     $('rirsub').textContent = rc.phase === 'done' ? 'estimated reps you had left at the end' : 'estimated reps left before failure';
-    if (rc.phase === 'active' && !SET.buzzed && S.target >= 0 && L.length >= 4 && rirNum(sm.rir) <= S.target) { SET.buzzed = true; buzz('target', 'on', 1); }
+    if (rc.phase === 'active' && L.length >= 4) {
+      const rn = rirNum(sm.rir);
+      if (!SET.buzzed && S.target >= 0 && rn <= S.target) { SET.buzzed = true; buzz('target', 'on', 1); cues.say(`rack${SET.n}`, 'Rack it', nowS(), true); }
+      else if (!SET.buzzed && rn < SET.spokenRir) { SET.spokenRir = rn; if (rn <= 3) cues.say(`rir${SET.n}_${rn}`, Cues.repsLeft(rn), nowS()); }
+    }
   } else { $('vloss').textContent = '–'; $('rir').textContent = rc.phase === 'active' ? 'measuring…' : '–'; $('rir').style.color = ''; }
   if (rc.phase === 'waiting') $('hrrise').textContent = '–';
 }
@@ -315,7 +348,7 @@ function tickRest() {
   $('restbar').style.width = (prog * 100).toFixed(0) + '%';
   $('restbar').style.background = prog >= 1 ? css('--good') : css('--mid');
   $('restk').textContent = `HR ${end} → ${now} bpm · baseline ${base}`;
-  if (!REST.ready && prog >= 1) { REST.ready = true; REST.readyAt = el; buzz('recovered', 'pulse', 2); }
+  if (!REST.ready && prog >= 1) { REST.ready = true; REST.readyAt = el; buzz('recovered', 'pulse', 2); cues.say(`ready${history.length + 1}`, `Recovered. Ready for set ${history.length + 1}`, nowS(), true); }
   $('reststatus').textContent = REST.ready ? `Ready for the next set (recovered in ${fmt(REST.readyAt)}).` : `Recovering: ${Math.round(recovered * 100)}% of the heart-rate rise is gone${S.rmssd ? ` · HRV ${S.rmssd} ms` : ''}${el < 45 ? ` · minimum rest ${fmt(45)}` : ''}.`;
   $('reststatus').style.color = REST.ready ? css('--good') : '';
 }

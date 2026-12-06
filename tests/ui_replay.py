@@ -48,7 +48,7 @@ def main():
         pg.on("console", lambda m: m.type == "error" and errors.append(m.text))
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.clock.install(time=t0)
-        pg.clock.pause_at(t0 * 1000)
+        pg.clock.pause_at(t0)   # Python takes seconds here
         if a.native:
             pg.add_init_script("window.__sent = []; window.ReserveNative = { send: s => window.__sent.push([Date.now() / 1000, JSON.parse(s)]) };")
         else:
