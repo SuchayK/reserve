@@ -97,6 +97,7 @@
   .sumtiles div { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:9px 12px; }
   .sumtiles b { display:block; font-size:24px; font-variant-numeric:tabular-nums; margin-top:2px; }
   .sumgrid { display:grid; grid-template-columns:1.6fr 1fr; gap:18px; }
+  .sumcol { min-width:0; }
   .sumcol h2 { font-size:11.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; font-weight:600; margin:6px 0 6px; }
   .sumcol h2 .k { text-transform:none; letter-spacing:0; font-weight:500; color:var(--faint); margin-left:8px; }
   .tablewrap { overflow-x:auto; }
@@ -629,8 +630,9 @@ function drawPoincare(pc) {
   for (const [a, b] of pc.pts) { g.beginPath(); g.arc(sx(a), sy(b), 2.6, 0, 7); g.fill(); }
   if (pc.sd1 != null) {   // SD1/SD2 ellipse around the mean, rotated 45 degrees
     const m = pc.pts.reduce((s, p) => s + p[0], 0) / pc.pts.length, k = (W - pad - 8) / (hi - lo);
+    g.save(); g.beginPath(); g.rect(pad, 0, W - pad, H - pad); g.clip();
     g.strokeStyle = css('--acc'); g.lineWidth = 1.5; g.beginPath();
-    g.ellipse(sx(m), sy(m), pc.sd2 * 2 * k, pc.sd1 * 2 * k, -Math.PI / 4, 0, 7); g.stroke();
+    g.ellipse(sx(m), sy(m), pc.sd2 * 2 * k, pc.sd1 * 2 * k, -Math.PI / 4, 0, 7); g.stroke(); g.restore();
     g.fillStyle = css('--acc'); g.font = '11px sans-serif'; g.fillText(`SD1 ${Math.round(pc.sd1)} ms · SD2 ${Math.round(pc.sd2)} ms`, pad + 6, 16);
   }
 }

@@ -75,7 +75,7 @@
       const a = bbi[i], b = bbi[i + 1];
       if (a > 250 && b > 250 && a < 2000 && b < 2000 && Math.abs(b - a) <= 0.2 * a) pts.push([a, b]);
     }
-    if (pts.length < 5) return { pts, sd1: null, sd2: null };
+    if (pts.length < 20) return { pts, sd1: null, sd2: null };   // too few beats for a meaningful spread
     const v = arr => { const m = arr.reduce((x, y) => x + y, 0) / arr.length; return arr.reduce((x, y) => x + (y - m) ** 2, 0) / arr.length; };
     const sd1 = Math.sqrt(v(pts.map(([a, b]) => (b - a) / Math.SQRT2)));
     const sd2 = Math.sqrt(v(pts.map(([a, b]) => (b + a) / Math.SQRT2)));
