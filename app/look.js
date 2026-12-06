@@ -97,7 +97,7 @@
     let res = await Agent.ask(payload, { url });
     if (res.source !== 'live' && REPLAY) res = (await recordedFor(payload)) || res;
     busy = false; el('coach').classList.remove('thinking'); el('coachchips').querySelectorAll('button').forEach(b => { b.disabled = false; });
-    cache.set(key, res);
+    if (res.source !== 'offline') cache.set(key, res);   // an offline answer (rate limit, timeout) may go live on a retry
     show(res, question);
     if (queued) { const q = queued; queued = null; ask(q); }
   }
@@ -112,6 +112,7 @@
 
   el('coachchips').addEventListener('click', e => { const q = e.target.dataset && e.target.dataset.q; if (q) ask(q); });
   el('coachon').onclick = () => { localStorage.setItem('reserve.coach', 'on'); el('coachoptin').hidden = true; if (history.length) ask('set'); };
+  if (!url && !REPLAY) el('coachoptin').querySelector('span').textContent = 'The AI coach is off. Here it runs on this device: nothing is sent anywhere.';
   if (!isOn()) el('coachoptin').hidden = false;
   el('finish').addEventListener('click', () => { if (history.length) setTimeout(() => ask('workout'), 50); });
 

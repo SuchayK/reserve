@@ -47,7 +47,7 @@ async function live(payload, key) {
   let last = 'upstream';
   for (const model of MODELS) {
     let r;
-    try { r = await groq(model, messages, key); } catch (e) { return { reason: e.name === 'AbortError' ? 'timeout' : 'upstream' }; }
+    try { r = await groq(model, messages, key); } catch (e) { last = e.name === 'AbortError' ? 'timeout' : 'upstream'; continue; }   // two 5 s tries fit the client's 12 s
     if (r.content === undefined) {
       last = 'upstream';
       if (r.status === 429 || r.status >= 500) continue;
