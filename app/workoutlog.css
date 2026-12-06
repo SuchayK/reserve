@@ -1,4 +1,4 @@
-/* Splits and progress card (#34): a full-width row on look.css's grid. */
+/* Today's workout card (#34, #42): the first full-width row under the coach on look.css's grid. */
 .wlcard { grid-column: 1 / -1; padding: 18px 20px; gap: 10px; }
 .wlcard h2 { margin: 0; }
 .wlrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--dim); font-size: 13px; }
@@ -19,3 +19,33 @@
 @media (max-width: 700px) { .wlcard { padding: 14px; } .wlcard canvas#wlchart { height: 160px; } }
 .wlcard [hidden] { display: none !important; }
 .wlbests { margin-top: 4px; }
+
+/* The card takes grid row 3, so every look.css row below it moves down by one. */
+@media (min-width: 701px) {
+  .wlcard { grid-row: 3; }
+  .m-set { grid-row: 4 / span 2; } .m-hr { grid-row: 4; } .m-speed { grid-row: 5; } .m-gauge { grid-row: 4 / span 2; }
+  .m-repsig, .m-rest { grid-row: 6; } .sect { grid-row: 7; } .tiles > .tile:not(.m-hr) { grid-row: 8; }
+  .m-accel, .m-ppg, .m-hrline { grid-row: 9; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .m-gauge { grid-row: 6; } .m-repsig { grid-row: 7; } .m-rest { grid-row: 8; }
+  .sect { grid-row: 9; } .tiles > .tile:not(.m-hr) { grid-row: 10; } .m-accel, .m-ppg, .m-hrline { grid-row: auto; }
+}
+.wlcard .wlrow button.wlunit { min-width: 52px; font-weight: 700; }
+.wlpicks { display: flex; flex-wrap: wrap; gap: 6px; }
+.wlcard button.wlpick { padding: 4px 10px; font-size: 12.5px; color: var(--dim); }
+.wlexs { display: flex; flex-direction: column; gap: 10px; }
+.wlexb { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--panel2); }
+.wlexb.now { border-color: var(--acc); }
+.wlexh { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.wlcard button.wlexn { background: none; border: 0; padding: 0; font-weight: 700; font-size: 15px; }
+.wlnow { color: var(--acc); font-size: 12px; font-weight: 600; flex: 1; }
+.wlcard button.wlrm { margin-left: auto; padding: 3px 9px; font-size: 12px; color: var(--dim); }
+.wlscroll { overflow-x: auto; }
+.wltable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.wltable th { text-align: left; font-weight: 600; color: var(--faint); font-size: 11.5px; padding: 3px 8px 3px 0; white-space: nowrap; }
+.wltable td { padding: 3px 8px 3px 0; color: var(--dim); white-space: nowrap; }
+.wlcard .wltable input { width: 72px; flex: none; padding: 4px 7px; }
+.wlcard .wltable input.wlr { width: 56px; }
+.wlcard .wltable input.wlfake { border-style: dashed; font-style: italic; color: var(--acc); }
+.wltot { margin: 0; font-weight: 600; color: var(--text); font-size: 14px; }
