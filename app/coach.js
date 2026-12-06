@@ -55,5 +55,44 @@
     return { level, reasons: R };
   };
 
+  // ---- heart-rate recovery in the first 60 s after a set (HRR60) ----
+  // hrs: [[t, bpm], ...] for the session; tEnd: when the set ended (s). until: when the rest was cut short (next set), if any.
+  // peak = highest HR from 5 s before to 15 s after the end (HR keeps climbing briefly), at60 = median HR 55-65 s after.
+  Coach.hrr60 = function (hrs, tEnd, until = Infinity) {
+    if (until < tEnd + 60) return null;
+    const win = (a, b) => hrs.filter(p => p[0] >= tEnd + a && p[0] <= tEnd + b).map(p => p[1]);
+    const pk = win(-5, 15), late = win(55, 65).sort((x, y) => x - y);
+    if (!pk.length || !late.length) return null;
+    const peak = Math.max(...pk), at60 = late[late.length >> 1];
+    return { peak, at60, drop: peak - at60 };
+  };
+
+  // ---- Poincare plot statistics of beat intervals: SD1 (short-term, beat-to-beat) and SD2 (longer-term) ----
+  // bbi: beat intervals in ms, in order. Pairs whose change is over 20% are treated as artefacts and skipped.
+  Coach.poincare = function (bbi) {
+    const pts = [];
+    for (let i = 0; i + 1 < bbi.length; i++) {
+      const a = bbi[i], b = bbi[i + 1];
+      if (a > 250 && b > 250 && a < 2000 && b < 2000 && Math.abs(b - a) <= 0.2 * a) pts.push([a, b]);
+    }
+    if (pts.length < 5) return { pts, sd1: null, sd2: null };
+    const v = arr => { const m = arr.reduce((x, y) => x + y, 0) / arr.length; return arr.reduce((x, y) => x + (y - m) ** 2, 0) / arr.length; };
+    const sd1 = Math.sqrt(v(pts.map(([a, b]) => (b - a) / Math.SQRT2)));
+    const sd2 = Math.sqrt(v(pts.map(([a, b]) => (b + a) / Math.SQRT2)));
+    return { pts, sd1, sd2 };
+  };
+
+  // ---- totals for the summary card; sets: [{ reps, t0, tEnd, rest }] in order ----
+  Coach.totals = function (sets) {
+    if (!sets.length) return null;
+    const rests = sets.map(s => s.rest).filter(r => r != null);
+    return {
+      sets: sets.length,
+      reps: sets.reduce((a, s) => a + s.reps, 0),
+      duration: sets[sets.length - 1].tEnd - sets[0].t0,
+      avgRest: rests.length ? rests.reduce((a, b) => a + b, 0) / rests.length : null,
+    };
+  };
+
   if (typeof module !== 'undefined') module.exports = Coach; else root.Coach = Coach;
 })(this);

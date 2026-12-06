@@ -40,3 +40,21 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   assert(T({ conf: [20], hrAge: 1, moveSd: 0.3 }).reasons.length === 2, 'reasons listed');
   console.log('trust ok');
 }
+
+// summary: HRR60, Poincare, totals
+{
+  const hrs = []; for (let t = 0; t <= 200; t++) hrs.push([t, t < 100 ? 80 + t * 0.4 : Math.max(90, 120 - (t - 100) * 0.5)]);
+  const r = Coach.hrr60(hrs, 100);
+  assert(r && r.peak === 120 && r.at60 === 90 && r.drop === 30, 'hrr60 ' + JSON.stringify(r));
+  assert(Coach.hrr60(hrs, 100, 140) === null, 'rest shorter than 60 s: no HRR60');
+  assert(Coach.hrr60(hrs.filter(p => p[0] < 150), 100) === null, 'no data at 60 s');
+  const bbi = []; for (let i = 0; i < 100; i++) bbi.push(800 + 50 * Math.sin(i / 8) + (i % 2 ? 10 : -10));
+  bbi.splice(50, 0, 1500);   // artefact
+  const p = Coach.poincare(bbi);
+  assert(p.pts.length === 98, 'artefact pairs dropped: ' + p.pts.length);
+  assert(p.sd1 > 10 && p.sd1 < 20 && p.sd2 > 40, `sd1 ${p.sd1} sd2 ${p.sd2}`);
+  assert(Coach.poincare([800, 810]).sd1 === null, 'too few beats');
+  const T = Coach.totals([{ reps: 11, t0: 60, tEnd: 85, rest: 53 }, { reps: 21, t0: 138, tEnd: 185, rest: 9 }, { reps: 6, t0: 195, tEnd: 205, rest: null }]);
+  assert(T.sets === 3 && T.reps === 38 && T.duration === 145 && T.avgRest === 31, 'totals ' + JSON.stringify(T));
+  console.log('summary ok');
+}
