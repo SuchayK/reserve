@@ -40,19 +40,26 @@
   // moveSd: accel magnitude spread over the last 2 s (g); snr: optical SNR readings from the last ~10 s (-1 = none;
   // more negative looks worse in our recordings, so only a consistently very low median counts); jump: |HR - recent median| in bpm.
   // Returns level good / fair / poor (worst component wins) and short reasons.
-  Coach.trust = function ({ conf = [], hrAge = Infinity, moveSd = 0, snr = [], jump = 0 } = {}) {
+  // prev = the level currently shown; thresholds shift with it (hysteresis) so readings near a boundary don't flicker.
+  // Missing optical data (no SNR, no pulse wave) never counts against the HR. A gap in HR readings is "fair" at first
+  // (the shown HR is just getting old) and only "poor" after a minute (nothing is arriving, e.g. the server stopped).
+  Coach.trust = function ({ conf = [], hrAge = Infinity, moveSd = 0, snr = [], jump = 0, prev = null } = {}) {
     const R = [], lv = { good: 0, fair: 1, poor: 2 }; let level = 'good';
     const worse = (l, why) => { if (lv[l] > lv[level]) level = l; R.push(why); };
-    if (hrAge > 10) worse('poor', 'no pulse reading');
-    else if (conf.length) {
-      const c = [...conf].sort((a, b) => a - b)[conf.length >> 1];
-      if (c < 40) worse('poor', `low confidence (${c}%)`); else if (c < 70) worse('fair', `confidence ${c}%`);
+    let confMed = null;
+    const wasGood = prev == null || prev === 'good', wasPoor = prev === 'poor';
+    if (hrAge > 60) worse('poor', 'no heart-rate readings');
+    else if (hrAge > 10) worse('fair', `no new heart-rate reading for ${Math.round(hrAge)} s`);
+    if (hrAge <= 60 && conf.length) {
+      const c = confMed = [...conf].sort((a, b) => a - b)[conf.length >> 1];
+      if (c < (wasPoor ? 45 : 40)) worse('poor', `low confidence (${c}%)`);
+      else if (c < (wasGood ? 65 : 72)) worse('fair', `confidence ${c}%`);
     }
-    if (moveSd >= 0.15) worse('fair', 'wrist moving');
+    if (moveSd >= (wasGood ? 0.18 : 0.12)) worse('fair', 'wrist moving');
     const sv = snr.filter(v => v !== -1).sort((a, b) => a - b);
     if (sv.length >= 3 && sv[sv.length >> 1] <= -230) worse('fair', 'weak optical signal');
     if (jump > 25) worse('fair', 'heart rate jumped');
-    return { level, reasons: R };
+    return { level, reasons: R, conf: confMed };
   };
 
   // ---- heart-rate recovery in the first 60 s after a set (HRR60) ----
@@ -119,7 +126,7 @@
       this.beats = []; this.wave = []; this.stillSince = null; this.state = 'off'; this.possibleAt = null; this.since = null; this.releasedAt = null; this.info = null;
     }
     beat(t, ms) { this.beats.push([t, ms]); this._trim(t); }
-    pulse(t, v) { this.wave.push([t, v]); }
+    pulse(t, v) { this.wave.push([t, v]); if (this.wave[0][0] < t - 65) this._trim(t); }   // keep ~60 s even when no beats arrive
     still(t, isStill) { if (!isStill) this.stillSince = null; else if (this.stillSince == null) this.stillSince = t; }
     _trim(t) { while (this.beats.length && this.beats[0][0] < t - 60) this.beats.shift(); while (this.wave.length && this.wave[0][0] < t - 60) this.wave.shift(); }
     static med(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; }

@@ -1,0 +1,62 @@
+{
+ "set|1:23:4": {
+  "headline": "Strong set with consistent speed and plenty in reserve",
+  "feedback": "You kept the tempo steady across reps. You still had 4 reps left, so you can push a bit harder.",
+  "followed_previous": null,
+  "next": {
+   "action": "lower_target",
+   "target": 1,
+   "detail": "Set the buzz to trigger at 1 rep in reserve to increase intensity."
+  }
+ },
+ "how_was_it|1:23:4": {
+  "headline": "Set 1: 23 reps, 4 reps in reserve \u2013 strong work",
+  "feedback": "You kept the speed steady and finished well above the buzz point. Add a little weight to keep progressing.",
+  "followed_previous": null,
+  "next": {
+   "action": "lower_target",
+   "target": 1,
+   "detail": "Lower the buzz target to 1 RIR to train nearer failure."
+  }
+ },
+ "weight|1:23:4": {
+  "headline": "You have plenty of reps left in reserve, consider a small weight increase.",
+  "feedback": "Your set ended with 4 reps in reserve, well above the target of 2. Adding a little load will keep the stimulus strong.",
+  "followed_previous": null,
+  "next": {
+   "action": "lower_target",
+   "target": 1,
+   "detail": "Reduce the reserve target by one rep to challenge the muscles more."
+  }
+ },
+ "heart|1:23:4": {
+  "headline": "Your heart rate rose modestly during the set and is settling back toward baseline",
+  "feedback": "You started at 71\u202fbpm, peaked at 92\u202fbpm, and are now at 81\u202fbpm. This shows a normal, manageable cardiovascular load.",
+  "followed_previous": null,
+  "next": {
+   "action": "keep",
+   "target": null,
+   "detail": "Continue with your current load and rest intervals; the heart rate response is within a healthy range."
+  }
+ },
+ "how_was_it|2:22:4|1:23:4": {
+  "headline": "Slightly fewer reps but speed stayed steady, you held the tempo well",
+  "feedback": "You kept the same reps\u2011in\u2011reserve and the speed profile was consistent. The set was a touch shorter, but no loss in power.",
+  "followed_previous": "yes",
+  "next": {
+   "action": "keep",
+   "target": null,
+   "detail": "Maintain the current target and load; you\u2019re on track."
+  }
+ },
+ "weight|2:22:4|1:23:4": {
+  "headline": "Your reps stayed consistent and you have plenty of reps in reserve",
+  "feedback": "The set was as fast as the previous one and you still have 4 reps left. You can safely increase the load a bit.",
+  "followed_previous": null,
+  "next": {
+   "action": "keep",
+   "target": null,
+   "detail": "Add a small weight increment for the next set to keep the stimulus growing."
+  }
+ }
+}
