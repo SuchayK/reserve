@@ -17,6 +17,9 @@
   html, body { height:100%; }
   body { background:var(--bg); color:var(--text); font:14px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; padding:12px 18px 14px; display:flex; flex-direction:column; gap:9px; overflow:hidden; }
   header { display:flex; align-items:center; gap:12px; flex:none; }
+  /* fixed-width status pills so changing text never moves the layout */
+  #status, #lag, #batt { overflow:hidden; text-overflow:ellipsis; text-align:center; font-variant-numeric:tabular-nums; flex:none; }
+  #status { width:158px; } #lag { width:142px; } #batt { width:100px; }
   .brand { display:flex; align-items:baseline; gap:10px; }
   .brand h1 { font-size:21px; font-weight:750; letter-spacing:-.2px; }
   .brand h1 span { color:var(--acc); }
@@ -140,7 +143,10 @@
     html, body { height:auto; }
     body { overflow-x:hidden; overflow-y:auto; padding:10px 10px 28px; display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:15px; }
     header, .m-hr, .card { grid-column:1 / -1; }
-    header { flex-wrap:wrap; gap:6px 8px; }
+    header { flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -10px; padding:0 10px 2px; }
+    header::-webkit-scrollbar { display:none; }
+    header > *, header .brand { flex:none; }
+    #status { width:124px; }
     .brand .tag, header .spacer, header .team { display:none; }
     .tiles, .grid, .col, .pair { display:contents; }
     .m-hr { order:1; } .m-set { order:2; } .m-rest { order:3; } .m-speed { order:4; } .m-repsig.resting { order:4; } .m-accel { order:5; } .m-repsig { order:6; }
@@ -367,7 +373,7 @@ function handle(m) {
     case 'buzzed': if (m.why === 'breath') break; toast((m.why === 'recovered' ? 'Recovered: band buzzed, next set when ready' : m.why === 'resttime' ? 'Rest time is up: band buzzed, next set when ready' : m.why === 'target' ? 'Target reached: band buzzed, rack it' : 'Band buzzed') + (m.sim ? ' (replay)' : ''), m.why === 'recovered' || m.why === 'resttime' ? 'ready' : ''); break;
     case 'pull':
       { const el = $('lag');
-        if (m.catchup > 50) { el.textContent = `catching up on stored motion data (${m.n} packets)…`; el.className = 'pill warn'; }
+        if (m.catchup > 50) { el.textContent = `catching up (${m.n})`; el.title = 'Catching up on motion data stored on the band'; el.className = 'pill warn'; }
         else if (m.lag != null) { el.textContent = `motion delay ${m.lag.toFixed(1)} s`; el.className = 'pill' + (m.lag > 4 ? ' warn' : ''); } }
       break;
   }
