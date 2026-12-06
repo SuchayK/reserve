@@ -40,15 +40,21 @@
   // moveSd: accel magnitude spread over the last 2 s (g); snr: optical SNR readings from the last ~10 s (-1 = none;
   // more negative looks worse in our recordings, so only a consistently very low median counts); jump: |HR - recent median| in bpm.
   // Returns level good / fair / poor (worst component wins) and short reasons.
-  Coach.trust = function ({ conf = [], hrAge = Infinity, moveSd = 0, snr = [], jump = 0 } = {}) {
+  // prev = the level currently shown; thresholds shift with it (hysteresis) so readings near a boundary don't flicker.
+  // Missing optical data (no SNR, no pulse wave) never counts against the HR. A gap in HR readings is "fair" at first
+  // (the shown HR is just getting old) and only "poor" after a minute (nothing is arriving, e.g. the server stopped).
+  Coach.trust = function ({ conf = [], hrAge = Infinity, moveSd = 0, snr = [], jump = 0, prev = null } = {}) {
     const R = [], lv = { good: 0, fair: 1, poor: 2 }; let level = 'good';
     const worse = (l, why) => { if (lv[l] > lv[level]) level = l; R.push(why); };
-    if (hrAge > 10) worse('poor', 'no pulse reading');
-    else if (conf.length) {
+    const wasGood = prev == null || prev === 'good', wasPoor = prev === 'poor';
+    if (hrAge > 60) worse('poor', 'no heart-rate readings');
+    else if (hrAge > 10) worse('fair', `no new heart-rate reading for ${Math.round(hrAge)} s`);
+    if (hrAge <= 60 && conf.length) {
       const c = [...conf].sort((a, b) => a - b)[conf.length >> 1];
-      if (c < 40) worse('poor', `low confidence (${c}%)`); else if (c < 70) worse('fair', `confidence ${c}%`);
+      if (c < (wasPoor ? 45 : 40)) worse('poor', `low confidence (${c}%)`);
+      else if (c < (wasGood ? 65 : 72)) worse('fair', `confidence ${c}%`);
     }
-    if (moveSd >= 0.15) worse('fair', 'wrist moving');
+    if (moveSd >= (wasGood ? 0.18 : 0.12)) worse('fair', 'wrist moving');
     const sv = snr.filter(v => v !== -1).sort((a, b) => a - b);
     if (sv.length >= 3 && sv[sv.length >> 1] <= -230) worse('fair', 'weak optical signal');
     if (jump > 25) worse('fair', 'heart rate jumped');

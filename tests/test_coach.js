@@ -34,7 +34,15 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
   assert(T({ conf: [90, 92, 95], hrAge: 1 }).level === 'good', 'good signal');
   assert(T({ conf: [60, 65, 62], hrAge: 1 }).level === 'fair', 'middling confidence');
   assert(T({ conf: [20, 30, 90], hrAge: 1 }).level === 'poor', 'median confidence below 40');
-  assert(T({ conf: [95], hrAge: 30 }).level === 'poor', 'stale HR');
+  assert(T({ conf: [95], hrAge: 30 }).level === 'fair', 'stale HR is only fair');
+  assert(T({ conf: [95], hrAge: 90 }).level === 'poor', 'no HR for a minute (server down) is poor');
+  // no pulse wave or SNR at all (e.g. demo_curls): judged on HR confidence alone, so a good HR stays good
+  assert(T({ conf: [90, 91, 89], hrAge: 1, snr: [], moveSd: 0 }).level === 'good', 'missing optical data is not poor');
+  assert(T({ conf: [90], hrAge: 1, snr: [-1, -1, -1, -1] }).level === 'good', 'SNR of -1 everywhere is not poor');
+  // hysteresis: confidence hovering around 68-70 doesn't flip the level back and forth
+  assert(T({ conf: [68], hrAge: 1, prev: 'good' }).level === 'good' && T({ conf: [68], hrAge: 1, prev: 'fair' }).level === 'fair', 'confidence hysteresis');
+  assert(T({ conf: [95], hrAge: 1, moveSd: 0.15, prev: 'good' }).level === 'good' && T({ conf: [95], hrAge: 1, moveSd: 0.15, prev: 'fair' }).level === 'fair', 'movement hysteresis');
+  assert(T({ conf: [42], hrAge: 1, prev: 'poor' }).level === 'poor' && T({ conf: [42], hrAge: 1, prev: 'fair' }).level === 'fair', 'poor hysteresis');
   assert(T({ conf: [95], hrAge: 1, moveSd: 0.3 }).level === 'fair', 'moving wrist');
   assert(T({ conf: [95], hrAge: 1, snr: [-1, -1, -240] }).level === 'good' && T({ conf: [95], hrAge: 1, snr: [-240, -250, -235, -1] }).level === 'fair', 'snr');
   assert(T({ conf: [20], hrAge: 1, moveSd: 0.3 }).reasons.length === 2, 'reasons listed');

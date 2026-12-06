@@ -395,12 +395,14 @@ function updateTrust() {
   const recent = S.hrs.filter(p => p[0] > t - 10).map(p => p[1]).sort((a, b) => a - b);
   const jump = recent.length >= 4 ? Math.abs(S.hr - recent[recent.length >> 1]) : 0;
   const tr = Coach.trust({ conf: S.confs.filter(p => p[0] > t - 6).map(p => p[1]), hrAge: t - S.lastHrT, moveSd: S.moveSd,
-                           snr: S.snrs.filter(p => p[0] > t - 10).map(p => p[1]), jump });
-  // get worse at once, get better only after 3 s, so the meter doesn't flicker
+                           snr: S.snrs.filter(p => p[0] > t - 10).map(p => p[1]), jump, prev: S.trust });
+  // a new level has to hold for 2 s before it's shown when worse, 3 s when better, so the meter doesn't flicker
   const rank = { good: 0, fair: 1, poor: 2 };
-  if (S.trust && rank[tr.level] < rank[S.trust] && t - S.trustHold < 3) return;
-  if (tr.level !== S.trust) S.trustHold = t;
-  S.trust = tr.level;
+  if (S.trust && tr.level !== S.trust) {
+    if (S.trustCand !== tr.level) { S.trustCand = tr.level; S.trustCandT = t; }
+    if (t - S.trustCandT < (rank[tr.level] > rank[S.trust] ? 2 : 3)) return;
+  }
+  S.trustCand = null; S.trust = tr.level;
   const lastConf = S.confs.length ? S.confs[S.confs.length - 1][1] : null;
   $('trust').className = 'sub trust ' + tr.level;
   $('hrconf').textContent = tr.level === 'good' ? `signal good${lastConf != null ? ` · confidence ${lastConf}%` : ''}`
